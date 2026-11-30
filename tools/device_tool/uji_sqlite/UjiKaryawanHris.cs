@@ -58,7 +58,7 @@ public static class UjiKaryawanHris
         {
             using (SQLiteConnection c = HdtDatabase.Buka(berkas))
             {
-                Cek("Q6 skema v6", Skalar(c, "PRAGMA user_version") == 6);
+                Cek("Q6 skema v6 atau lebih baru", Skalar(c, "PRAGMA user_version") >= 6);
                 Cek("Q7 kolom baru ada", AdaKolom(c, "karyawan_hris", "jabatan") && AdaKolom(c, "karyawan_hris", "grup")
                     && AdaKolom(c, "department_hris", "nama_tampil") && AdaKolom(c, "department_hris", "company") && AdaKolom(c, "department_hris", "is_group"));
                 KaryawanDb.Simpan(c, h, new DateTime(2026, 11, 30, 10, 0, 0));

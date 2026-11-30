@@ -10,7 +10,7 @@ namespace HrisDeviceTool.Data
     // Tidak menyimpan jalur absolut, jadi berkas bisa disalin antar PC.
     public static class HdtDatabase
     {
-        public const int VersiSkema = 6;
+        public const int VersiSkema = 7;
 
         private const string SkemaV1 = @"
 CREATE TABLE IF NOT EXISTS meta (kunci TEXT PRIMARY KEY, nilai TEXT);
@@ -231,6 +231,48 @@ CREATE TABLE IF NOT EXISTS salin_karyawan (
             using (SQLiteCommand a = new SQLiteCommand("ALTER TABLE " + tabel + " ADD COLUMN " + kolom + " " + tipe, c, t)) { a.ExecuteNonQuery(); }
         }
 
+        // Skema v7: pola shift bersama. Hanya menambah.
+        private const string SkemaV7 = @"
+CREATE TABLE IF NOT EXISTS pola_shift (
+    pola TEXT NOT NULL,
+    tanggal TEXT NOT NULL,
+    shift TEXT,
+    wajib INTEGER,
+    works INTEGER,
+    libur INTEGER,
+    off INTEGER,
+    sumber TEXT,
+    PRIMARY KEY (pola, tanggal)
+);
+CREATE TABLE IF NOT EXISTS jadwal_karyawan (
+    id_mesin TEXT PRIMARY KEY,
+    pola TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_jadwal_karyawan_pola ON jadwal_karyawan (pola);
+CREATE TABLE IF NOT EXISTS salin_pola (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    waktu TEXT,
+    dari TEXT,
+    sampai TEXT,
+    pola INTEGER,
+    karyawan INTEGER,
+    baris INTEGER,
+    peringatan TEXT
+);
+";
+
+        public static void MigrasiV7(SQLiteConnection c)
+        {
+            int versi = Convert.ToInt32(Skalar(c, "PRAGMA user_version"));
+            if (versi >= 7) { return; }
+            using (SQLiteTransaction t = c.BeginTransaction())
+            {
+                using (SQLiteCommand cmd = new SQLiteCommand(SkemaV7, c, t)) { cmd.ExecuteNonQuery(); }
+                using (SQLiteCommand cmd2 = new SQLiteCommand("PRAGMA user_version = 7", c, t)) { cmd2.ExecuteNonQuery(); }
+                t.Commit();
+            }
+        }
+
         public static void MigrasiV6(SQLiteConnection c)
         {
             int versi = Convert.ToInt32(Skalar(c, "PRAGMA user_version"));
@@ -332,7 +374,7 @@ CREATE TABLE IF NOT EXISTS salin_karyawan (
                 MigrasiV3(c);
                 MigrasiV4(c);
                 MigrasiV5(c);
-                MigrasiV6(c);
+                MigrasiV6(c); MigrasiV7(c);
                 return c;
             }
             catch
