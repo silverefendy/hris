@@ -10,7 +10,7 @@ namespace HrisDeviceTool.Data
     // Tidak menyimpan jalur absolut, jadi berkas bisa disalin antar PC.
     public static class HdtDatabase
     {
-        public const int VersiSkema = 7;
+        public const int VersiSkema = 8;
 
         private const string SkemaV1 = @"
 CREATE TABLE IF NOT EXISTS meta (kunci TEXT PRIMARY KEY, nilai TEXT);
@@ -261,6 +261,47 @@ CREATE TABLE IF NOT EXISTS salin_pola (
 );
 ";
 
+        // Skema v8: master user dan master template jari. Hanya menambah.
+        private const string SkemaV8 = @"
+CREATE TABLE IF NOT EXISTS user_master (
+    id_mesin TEXT NOT NULL PRIMARY KEY,
+    nama_mesin TEXT,
+    privilege INTEGER,
+    nomor_kartu TEXT,
+    dokumen_hris TEXT,
+    status TEXT NOT NULL DEFAULT 'draf',
+    sumber TEXT,
+    dibuat TEXT,
+    diubah TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_user_master_status ON user_master (status);
+CREATE INDEX IF NOT EXISTS ix_user_master_dokumen ON user_master (dokumen_hris);
+CREATE TABLE IF NOT EXISTS template_master (
+    id_mesin TEXT NOT NULL,
+    jari INTEGER NOT NULL,
+    versi INTEGER,
+    flag INTEGER,
+    panjang INTEGER,
+    hash TEXT,
+    data BLOB,
+    asal_mesin TEXT,
+    diubah TEXT,
+    PRIMARY KEY (id_mesin, jari)
+);
+";
+
+        public static void MigrasiV8(SQLiteConnection c)
+        {
+            int versi = Convert.ToInt32(Skalar(c, "PRAGMA user_version"));
+            if (versi >= 8) { return; }
+            using (SQLiteTransaction t = c.BeginTransaction())
+            {
+                using (SQLiteCommand cmd = new SQLiteCommand(SkemaV8, c, t)) { cmd.ExecuteNonQuery(); }
+                using (SQLiteCommand cmd2 = new SQLiteCommand("PRAGMA user_version = 8", c, t)) { cmd2.ExecuteNonQuery(); }
+                t.Commit();
+            }
+        }
+
         public static void MigrasiV7(SQLiteConnection c)
         {
             int versi = Convert.ToInt32(Skalar(c, "PRAGMA user_version"));
@@ -374,7 +415,7 @@ CREATE TABLE IF NOT EXISTS salin_pola (
                 MigrasiV3(c);
                 MigrasiV4(c);
                 MigrasiV5(c);
-                MigrasiV6(c); MigrasiV7(c);
+                MigrasiV6(c); MigrasiV7(c); MigrasiV8(c);
                 return c;
             }
             catch
