@@ -1,14 +1,14 @@
 """Endpoint baca-saja karyawan dan department untuk Device Tool.
 
 Autentikasi: header X-HRIS-Token (sama dengan endpoint agen dan jadwal shift). Tidak menulis apa pun.
-Data dibatasi: ID Finger, No Induk, nama, jabatan, department, grup. Tidak ada KTP, NPWP, BPJS,
-rekening, tanggal lahir, alamat, atau gaji.
+Data dibatasi: nomor dokumen, ID Finger, No Induk, nama, jabatan, department, grup. Tidak ada KTP, NPWP,
+BPJS, rekening, tanggal lahir, alamat, atau gaji.
 """
 import frappe
 
 from hris.hris_attendance.services.agent_auth import verify_agent_request
 
-KOLOM_KARYAWAN = ["id_finger", "no_induk", "nama", "jabatan", "department", "grup"]
+KOLOM_KARYAWAN = ["dokumen", "id_finger", "no_induk", "nama", "jabatan", "department", "grup"]
 KOLOM_DEPARTMENT = ["kode", "nama", "company", "induk", "is_group", "is_active"]
 
 
@@ -17,7 +17,7 @@ def bangun_karyawan():
     rows = frappe.get_all(
         "HRIS Employee",
         filters={"status": "Aktif", "attendance_device_id": ["is", "set"]},
-        fields=["attendance_device_id", "employee_number", "employee_name", "job_title", "department", "employee_group"],
+        fields=["name", "attendance_device_id", "employee_number", "employee_name", "job_title", "department", "employee_group"],
         order_by="name asc",
     )
     per_id = {}
@@ -31,7 +31,7 @@ def bangun_karyawan():
         if len(per_id[kode]) > 1:
             continue
         r = per_id[kode][0]
-        baris.append([kode, r.employee_number or "", r.employee_name or "", r.job_title or "",
+        baris.append([r.name, kode, r.employee_number or "", r.employee_name or "", r.job_title or "",
                       r.department or "", r.employee_group or ""])
     peringatan = []
     if ganda:
