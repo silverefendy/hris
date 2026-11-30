@@ -201,11 +201,11 @@ CREATE TABLE IF NOT EXISTS salin_shift (
 
         // Skema v6: salinan karyawan dan department dari HRIS (kolom tambahan dan tabel riwayat). Hanya menambah.
         private const string SkemaV6 = @"
-ALTER TABLE karyawan_hris ADD COLUMN jabatan TEXT;
-ALTER TABLE karyawan_hris ADD COLUMN grup TEXT;
-ALTER TABLE department_hris ADD COLUMN nama_tampil TEXT;
-ALTER TABLE department_hris ADD COLUMN company TEXT;
-ALTER TABLE department_hris ADD COLUMN is_group INTEGER;
+
+
+
+
+
 CREATE TABLE IF NOT EXISTS salin_karyawan (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     waktu TEXT,
@@ -215,13 +215,29 @@ CREATE TABLE IF NOT EXISTS salin_karyawan (
 );
 ";
 
+        // Tambah kolom hanya bila belum ada (migrasi aman diulang).
+        static void TambahKolom(SQLiteConnection c, SQLiteTransaction t, string tabel, string kolom, string tipe)
+        {
+            bool ada = false;
+            using (SQLiteCommand q = new SQLiteCommand("PRAGMA table_info(" + tabel + ")", c, t))
+            using (SQLiteDataReader r = q.ExecuteReader())
+            {
+                while (r.Read())
+                {
+                    if (string.Equals(Convert.ToString(r["name"]), kolom, StringComparison.OrdinalIgnoreCase)) { ada = true; }
+                }
+            }
+            if (ada) { return; }
+            using (SQLiteCommand a = new SQLiteCommand("ALTER TABLE " + tabel + " ADD COLUMN " + kolom + " " + tipe, c, t)) { a.ExecuteNonQuery(); }
+        }
+
         public static void MigrasiV6(SQLiteConnection c)
         {
             int versi = Convert.ToInt32(Skalar(c, "PRAGMA user_version"));
             if (versi >= 6) { return; }
             using (SQLiteTransaction t = c.BeginTransaction())
             {
-                using (SQLiteCommand cmd = new SQLiteCommand(SkemaV6, c, t)) { cmd.ExecuteNonQuery(); }
+                using (SQLiteCommand cmd = new SQLiteCommand(SkemaV6, c, t)) { cmd.ExecuteNonQuery(); } TambahKolom(c, t, "karyawan_hris", "jabatan", "TEXT"); TambahKolom(c, t, "karyawan_hris", "grup", "TEXT"); TambahKolom(c, t, "department_hris", "nama_tampil", "TEXT"); TambahKolom(c, t, "department_hris", "company", "TEXT"); TambahKolom(c, t, "department_hris", "is_group", "INTEGER");
                 using (SQLiteCommand cmd2 = new SQLiteCommand("PRAGMA user_version = 6", c, t)) { cmd2.ExecuteNonQuery(); }
                 t.Commit();
             }
