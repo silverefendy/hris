@@ -55,7 +55,7 @@ namespace HrisDeviceTool
             g.AllowUserToAddRows = false;
             g.AllowUserToDeleteRows = false;
             g.AllowUserToResizeRows = false;
-            g.RowHeadersVisible = false;
+            NomorBaris.Pasang(g);
             g.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             g.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             g.BackgroundColor = Color.White;
