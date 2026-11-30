@@ -135,7 +135,8 @@ namespace HrisDeviceTool
             grid.ReadOnly = true;
             grid.AllowUserToAddRows = false;
             grid.AllowUserToDeleteRows = false;
-            NomorBaris.Pasang(grid);
+            NomorBaris.Pasang(grid, delegate { return (long)(halaman - 1) * ukuran; });
+            grid.RowHeadersWidth = 64;
             grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells;
             DoubleBuf(grid);

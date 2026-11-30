@@ -32,9 +32,42 @@ namespace HrisDeviceTool.Data
             return Convert.ToString(o, CultureInfo.InvariantCulture).Trim();
         }
 
+        // Salinan logika PolaDb.Mencakup supaya berkas ini tidak bergantung pada PolaDb.
+        static bool PolaMencakup(SQLiteConnection c, DateTime dari, DateTime sampai)
+        {
+            try
+            {
+                string sd = null;
+                string ss = null;
+                using (SQLiteCommand cmd = new SQLiteCommand("SELECT dari, sampai FROM salin_pola ORDER BY id DESC LIMIT 1", c))
+                using (SQLiteDataReader r = cmd.ExecuteReader())
+                {
+                    if (r.Read()) { sd = Convert.ToString(r[0], CultureInfo.InvariantCulture); ss = Convert.ToString(r[1], CultureInfo.InvariantCulture); }
+                }
+                if (sd == null || ss == null) { return false; }
+                long n;
+                using (SQLiteCommand cmd = new SQLiteCommand("SELECT COUNT(*) FROM jadwal_karyawan", c))
+                {
+                    n = Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
+                }
+                if (n == 0) { return false; }
+                return string.CompareOrdinal(sd, dari.ToString(FmtTgl, CultureInfo.InvariantCulture)) <= 0
+                    && string.CompareOrdinal(ss, sampai.ToString(FmtTgl, CultureInfo.InvariantCulture)) >= 0;
+            }
+            catch (SQLiteException) { return false; }
+        }
+
         public static long JumlahJadwal(SQLiteConnection c, DateTime dari, DateTime sampai)
         {
-            using (SQLiteCommand cmd = new SQLiteCommand("SELECT COUNT(*) FROM jadwal_shift WHERE tanggal >= @a AND tanggal <= @b", c))
+            return JumlahJadwal(c, dari, sampai, true);
+        }
+
+        public static long JumlahJadwal(SQLiteConnection c, DateTime dari, DateTime sampai, bool izinkanPola)
+        {
+            string sqlJumlah = (izinkanPola && PolaMencakup(c, dari, sampai))
+                ? "SELECT COUNT(*) FROM jadwal_karyawan k JOIN pola_shift p ON p.pola = k.pola WHERE p.tanggal >= @a AND p.tanggal <= @b"
+                : "SELECT COUNT(*) FROM jadwal_shift WHERE tanggal >= @a AND tanggal <= @b";
+            using (SQLiteCommand cmd = new SQLiteCommand(sqlJumlah, c))
             {
                 cmd.Parameters.AddWithValue("@a", dari.ToString(FmtTgl, CultureInfo.InvariantCulture));
                 cmd.Parameters.AddWithValue("@b", sampai.ToString(FmtTgl, CultureInfo.InvariantCulture));
@@ -81,15 +114,22 @@ namespace HrisDeviceTool.Data
         // mesin: null = semua mesin; bila diisi, HANYA tap dari mesin itu yang dihitung.
         public static List<BarisHarian> Muat(SQLiteConnection c, DateTime dari, DateTime sampai, DateTime sekarang, string mesin)
         {
+            return Muat(c, dari, sampai, sekarang, mesin, true);
+        }
+
+        // izinkanPola = false memaksa jalur lama (jadwal_shift); dipakai uji perbandingan.
+        public static List<BarisHarian> Muat(SQLiteConnection c, DateTime dari, DateTime sampai, DateTime sekarang, string mesin, bool izinkanPola)
+        {
             dari = dari.Date;
             sampai = sampai.Date;
             Dictionary<string, AturanShift> aturan = BacaAturan(c);
 
+            bool lewatPola = izinkanPola && PolaMencakup(c, dari, sampai);
             List<JadwalBaris> jadwal = new List<JadwalBaris>();
             HashSet<string> ids = new HashSet<string>(StringComparer.Ordinal);
             using (SQLiteCommand cmd = new SQLiteCommand(
-                "SELECT id_mesin, tanggal, shift, wajib, works, libur, off, sumber FROM jadwal_shift " +
-                "WHERE tanggal >= @a AND tanggal <= @b ORDER BY tanggal, id_mesin", c))
+                (lewatPola ? "SELECT k.id_mesin, p.tanggal, p.shift, p.wajib, p.works, p.libur, p.off, p.sumber FROM jadwal_karyawan k JOIN pola_shift p ON p.pola = k.pola " : "SELECT id_mesin, tanggal, shift, wajib, works, libur, off, sumber FROM jadwal_shift ") +
+                (lewatPola ? "WHERE p.tanggal >= @a AND p.tanggal <= @b ORDER BY p.tanggal, k.id_mesin" : "WHERE tanggal >= @a AND tanggal <= @b ORDER BY tanggal, id_mesin"), c))
             {
                 cmd.Parameters.AddWithValue("@a", dari.ToString(FmtTgl, CultureInfo.InvariantCulture));
                 cmd.Parameters.AddWithValue("@b", sampai.ToString(FmtTgl, CultureInfo.InvariantCulture));
