@@ -90,7 +90,7 @@ namespace HrisDeviceTool
         bool mengisi;
         string idTerpilih = "";
 
-        public KaryawanPanel(EventHandler ambilUser, EventHandler ambilJari)
+        public KaryawanPanel(EventHandler ambilUser, EventHandler ambilJari, EventHandler salinHris)
         {
             Dock = DockStyle.Fill;
             Padding = new Padding(8);
@@ -111,11 +111,12 @@ namespace HrisDeviceTool
             kanan.Dock = DockStyle.Right;
             kanan.FlowDirection = FlowDirection.RightToLeft;
             kanan.WrapContents = false;
-            kanan.Width = 560;
+            kanan.Width = 760;
             Button bUser = Gaya.Tombol("Ambil user dari mesin...", 180, ambilUser);
             Gaya.Utama(bUser);
             kanan.Controls.Add(bUser);
             kanan.Controls.Add(Gaya.Tombol("Ambil sidik jari...", 140, ambilJari));
+            kanan.Controls.Add(Gaya.Tombol("Salin dari HRIS...", 150, salinHris));
             kanan.Controls.Add(Gaya.Tombol("Ekspor CSV", 100, delegate { if (!Peran.Boleh("OnEksporKaryawan")) return; AuditLog.Kat = "sistem"; Ekspor(); }));
             kanan.Controls.Add(Gaya.Tombol("Muat ulang", 100, delegate { Muat(); }));
             baris1.Controls.Add(lc);

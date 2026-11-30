@@ -10,7 +10,7 @@ namespace HrisDeviceTool.Data
     // Tidak menyimpan jalur absolut, jadi berkas bisa disalin antar PC.
     public static class HdtDatabase
     {
-        public const int VersiSkema = 5;
+        public const int VersiSkema = 6;
 
         private const string SkemaV1 = @"
 CREATE TABLE IF NOT EXISTS meta (kunci TEXT PRIMARY KEY, nilai TEXT);
@@ -199,6 +199,34 @@ CREATE TABLE IF NOT EXISTS salin_shift (
 );
 ";
 
+        // Skema v6: salinan karyawan dan department dari HRIS (kolom tambahan dan tabel riwayat). Hanya menambah.
+        private const string SkemaV6 = @"
+ALTER TABLE karyawan_hris ADD COLUMN jabatan TEXT;
+ALTER TABLE karyawan_hris ADD COLUMN grup TEXT;
+ALTER TABLE department_hris ADD COLUMN nama_tampil TEXT;
+ALTER TABLE department_hris ADD COLUMN company TEXT;
+ALTER TABLE department_hris ADD COLUMN is_group INTEGER;
+CREATE TABLE IF NOT EXISTS salin_karyawan (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    waktu TEXT,
+    karyawan INTEGER,
+    department INTEGER,
+    peringatan TEXT
+);
+";
+
+        public static void MigrasiV6(SQLiteConnection c)
+        {
+            int versi = Convert.ToInt32(Skalar(c, "PRAGMA user_version"));
+            if (versi >= 6) { return; }
+            using (SQLiteTransaction t = c.BeginTransaction())
+            {
+                using (SQLiteCommand cmd = new SQLiteCommand(SkemaV6, c, t)) { cmd.ExecuteNonQuery(); }
+                using (SQLiteCommand cmd2 = new SQLiteCommand("PRAGMA user_version = 6", c, t)) { cmd2.ExecuteNonQuery(); }
+                t.Commit();
+            }
+        }
+
         // Skema v5: jadwal shift salinan dari HRIS. Hanya menambah.
         public static void MigrasiV5(SQLiteConnection c)
         {
@@ -288,6 +316,7 @@ CREATE TABLE IF NOT EXISTS salin_shift (
                 MigrasiV3(c);
                 MigrasiV4(c);
                 MigrasiV5(c);
+                MigrasiV6(c);
                 return c;
             }
             catch

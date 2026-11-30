@@ -107,7 +107,7 @@ namespace HrisDeviceTool
 
     public class MainForm : Form
     {
-        const string Versi = "0.9.6 (laporan harian)";
+        const string Versi = "0.9.7 (salin karyawan)";
         static readonly string[] NamaJari = new string[] {
             "Kelingking kiri", "Jari manis kiri", "Jari tengah kiri", "Telunjuk kiri", "Jempol kiri",
             "Jempol kanan", "Telunjuk kanan", "Jari tengah kanan", "Jari manis kanan", "Kelingking kanan" };
@@ -270,7 +270,8 @@ namespace HrisDeviceTool
             tpKaryawan = new TabPage("Karyawan");
             karyawan = new KaryawanPanel(
                 delegate { if (!Peran.Boleh("OnSimpanUserMesin")) return; AuditLog.Kat = "sistem"; OnSimpanUserMesin(); },
-                delegate { if (!Peran.Boleh("OnSimpanTemplate")) return; AuditLog.Kat = "sidik-jari"; OnSimpanTemplate(null); });
+                delegate { if (!Peran.Boleh("OnSimpanTemplate")) return; AuditLog.Kat = "sidik-jari"; OnSimpanTemplate(null); },
+                delegate { if (!Peran.Boleh("OnSalinShift")) return; AuditLog.Kat = "sistem"; if (SalinKaryawan.Jalankan(this, st)) { karyawan.Muat(); } });
             tpKaryawan.Controls.Add(karyawan);
             tpLog = BuildTabLog();
 
