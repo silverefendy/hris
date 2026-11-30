@@ -13,7 +13,7 @@ namespace HrisDeviceTool
         {
             g.RowHeadersVisible = true;
             g.RowHeadersWidthSizeMode = DataGridViewRowHeadersWidthSizeMode.DisableResizing;
-            g.RowHeadersWidth = 60;
+            g.RowHeadersWidth = 48;
             g.RowPostPaint += delegate (object o, DataGridViewRowPostPaintEventArgs e)
             {
                 DataGridView gr = (DataGridView)o;

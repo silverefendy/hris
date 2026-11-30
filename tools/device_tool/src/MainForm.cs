@@ -107,7 +107,7 @@ namespace HrisDeviceTool
 
     public class MainForm : Form
     {
-        const string Versi = "0.9.10 (nomor baris)";
+        const string Versi = "0.9.11 (nomor list)";
         static readonly string[] NamaJari = new string[] {
             "Kelingking kiri", "Jari manis kiri", "Jari tengah kiri", "Telunjuk kiri", "Jempol kiri",
             "Jempol kanan", "Telunjuk kanan", "Jari tengah kanan", "Jari manis kanan", "Kelingking kanan" };
@@ -259,6 +259,7 @@ namespace HrisDeviceTool
             else { s.Col = col; s.Asc = true; }
             SetArrow(lv, s, names);
             lv.Sort();
+            NomorList.Hitung(lv);
         }
 
         void BuildUi()
@@ -547,6 +548,7 @@ namespace HrisDeviceTool
             lblInfoHead = Lbl("Pilih mesin di daftar kiri, lalu klik Ambil info mesin. Hanya membaca.", 190, 19);
             p.Controls.Add(lblInfoHead);
             lvInfo = MakeList(new string[] { "Kelompok", "Item", "Nilai" }, new int[] { 230, 190, 250 });
+            NomorList.Pasang(lvInfo);
             lvInfo.Location = new Point(15, 50);
             lvInfo.Size = new Size(695, 345);
             lvInfo.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
@@ -563,6 +565,7 @@ namespace HrisDeviceTool
             p.Controls.Add(Btn("Ekspor CSV", 195, 12, 110, delegate { if (!Peran.Boleh("OnEkspor")) return; AuditLog.Kat = "semua-mesin"; OnEkspor(); }));
             p.Controls.Add(Lbl("Hanya membaca. Baris kuning = selisih jam lebih dari 60 detik.", 15, 54));
             lvSum = MakeList(ColS, new int[] { 110, 75, 80, 60, 90, 55, 60, 120, 150 });
+            NomorList.Pasang(lvSum);
             lvSum.Location = new Point(15, 76);
             lvSum.Size = new Size(695, 319);
             lvSum.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
@@ -602,6 +605,7 @@ namespace HrisDeviceTool
             p.Controls.Add(lblCount);
 
             lvUser = MakeList(ColU, new int[] { 110, 290, 140, 90 });
+            NomorList.Pasang(lvUser);
             lvUser.Location = new Point(15, 124);
             lvUser.Size = new Size(695, 270);
             lvUser.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
@@ -1191,7 +1195,8 @@ namespace HrisDeviceTool
                     it.SubItems.Add(r[2]);
                     lvInfo.Items.Add(it);
                 }
-                lvInfo.EndUpdate();
+                NomorList.Hitung(lvInfo);
+            lvInfo.EndUpdate();
                 lblInfoHead.Text = "Mesin: " + m.Nama + " (" + m.Ip + "), dibaca " + DateTime.Now.ToString("HH:mm:ss");
                 Log("Info " + m.Nama + " dibaca (" + rows.Count + " baris, lihat tab Info mesin).");
             }
@@ -1250,6 +1255,7 @@ namespace HrisDeviceTool
                 }
                 lvSum.Items.Add(it);
             }
+            NomorList.Hitung(lvSum);
             lvSum.EndUpdate();
             Cursor = Cursors.Default;
             Log("Ringkasan semua mesin selesai.");
@@ -1384,6 +1390,7 @@ namespace HrisDeviceTool
                 lvUser.Items.Add(it);
                 shown++;
             }
+            NomorList.Hitung(lvUser);
             lvUser.EndUpdate();
             SetArrow(lvUser, sU, ColU);
             lblCount.Text = "menampilkan " + shown + " dari " + allUsers.Count + " user";

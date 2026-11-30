@@ -352,6 +352,7 @@ namespace HrisDeviceTool
             lv.Columns.Add("Hash", 90);
             lv.Columns.Add("Terkirim ke HRIS", 140);
             lv.Columns.Add("Terhapus permanen pada", 150);
+            NomorList.Pasang(lv);
             Controls.Add(lv);
 
             btnHapus = Tombol("Hapus ke sampah", 10, 518, 140);
@@ -409,6 +410,7 @@ namespace HrisDeviceTool
                 lv.Items.Add(li);
                 total += it.Ukuran;
             }
+            NomorList.Hitung(lv);
             lv.EndUpdate();
             lblInfo.Text = (sam ? "Di sampah: " : "Salinan aktif: ") + items.Count + " pasang berkas, total " + Salinan.Ukuran(total) + ". Folder: " + (sam ? Salinan.Sampah(st) : Salinan.Aktif(st));
         }

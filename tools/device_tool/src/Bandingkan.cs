@@ -167,6 +167,7 @@ namespace HrisDeviceTool
             lv.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             int[] w = new int[] { 80, 170, 170, 55, 55, 110, 110, 310 };
             for (int i = 0; i < Kol.Length; i++) lv.Columns.Add(Kol[i], w[i]);
+            NomorList.Pasang(lv);
             Controls.Add(lv);
         }
 
@@ -273,6 +274,7 @@ namespace HrisDeviceTool
                 else if (r.Kategori == "mirip") it.BackColor = Color.Honeydew;
                 lv.Items.Add(it);
             }
+            NomorList.Hitung(lv);
             lv.EndUpdate();
         }
 
