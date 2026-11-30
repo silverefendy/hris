@@ -23,6 +23,7 @@ namespace HrisDeviceTool
         DataGridView gRincian, gRekap, gStatus;
         DataGridView gHarian;
         CheckBox chkLibur;
+        CheckBox chkBelumTap;
         List<BarisHarian> harian = new List<BarisHarian>();
         List<BarisHarian> harianTampil = new List<BarisHarian>();
         bool harianKotor = true;
@@ -66,6 +67,13 @@ namespace HrisDeviceTool
             chkAbsen.Checked = true;
             chkAbsen.Location = new Point(900, 8);
             b1.Controls.Add(chkAbsen);
+            chkBelumTap = new CheckBox();
+            chkBelumTap.Text = "Sembunyikan belum ada tap";
+            chkBelumTap.AutoSize = true;
+            chkBelumTap.Checked = true;
+            chkBelumTap.Location = new Point(900, 30);
+            b1.Height = Math.Max(b1.Height, 56);
+            b1.Controls.Add(chkBelumTap);
 
             Panel b2 = new Panel();
             b2.Dock = DockStyle.Top;
@@ -160,6 +168,7 @@ namespace HrisDeviceTool
             chkNol.CheckedChanged += delegate { Tampil(); };
             chkLibur.CheckedChanged += delegate { if (sub.SelectedIndex == 3) { TampilHarian(); } };
             chkAbsen.CheckedChanged += delegate { if (sub.SelectedIndex == 3) { TampilHarian(); } };
+            chkBelumTap.CheckedChanged += delegate { if (sub.SelectedIndex == 3) { TampilHarian(); } };
             sub.SelectedIndexChanged += delegate { if (sub.SelectedIndex == 3) { if (harianKotor) { MuatHarian(); } else { TampilHarian(); } } else { Tampil(); } };
         }
 
@@ -443,6 +452,7 @@ namespace HrisDeviceTool
                 else if (st == "Libur") libur++;
                 if (chkLibur.Checked && st == "Libur" && b.Hasil.Catatan.Length == 0) continue;
                 if (chkAbsen.Checked && st == "Tidak Hadir") continue;
+                if (chkBelumTap.Checked && st == "Belum selesai" && !b.Hasil.AdaMasuk && !b.Hasil.AdaPulang) continue;
                 if (!CocokOrang(b.Id, q)) continue;
                 harianTampil.Add(b);
             }
