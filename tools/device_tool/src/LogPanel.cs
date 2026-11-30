@@ -21,6 +21,17 @@ namespace HrisDeviceTool
         Label lblPeringatan, lblInfo;
         TabControl sub;
         DataGridView gRincian, gRekap, gStatus;
+        DataGridView gHarian;
+        CheckBox chkLibur;
+        List<BarisHarian> harian = new List<BarisHarian>();
+        List<BarisHarian> harianTampil = new List<BarisHarian>();
+        bool harianKotor = true;
+        string stampMuat = "";
+        const int BatasHarian = 2000;
+        int hSortKol = -1;
+        bool hSortNaik = true;
+        CheckBox chkAbsen;
+        long jadwalAda;
         List<RincianTap> rincian = new List<RincianTap>();
         List<RekapOrang> rekap = new List<RekapOrang>();
         List<RincianTap> rincianTampil = new List<RincianTap>();
@@ -43,6 +54,18 @@ namespace HrisDeviceTool
             b1.Controls.Add(Tbl("Bulan lalu", 436, 90, delegate { Rentang(1); }));
             b1.Controls.Add(Tbl("7 hari terakhir", 532, 120, delegate { Rentang(2); }));
             b1.Controls.Add(Tbl("Muat ulang", 658, 100, delegate { Muat(); }));
+            chkLibur = new CheckBox();
+            chkLibur.Text = "Sembunyikan libur";
+            chkLibur.AutoSize = true;
+            chkLibur.Checked = true;
+            chkLibur.Location = new Point(770, 8);
+            b1.Controls.Add(chkLibur);
+            chkAbsen = new CheckBox();
+            chkAbsen.Text = "Sembunyikan tidak hadir";
+            chkAbsen.AutoSize = true;
+            chkAbsen.Checked = true;
+            chkAbsen.Location = new Point(900, 8);
+            b1.Controls.Add(chkAbsen);
 
             Panel b2 = new Panel();
             b2.Dock = DockStyle.Top;
@@ -84,12 +107,14 @@ namespace HrisDeviceTool
             gRincian = Gaya.Tabel(new string[] { "ID", "Nama", "Departemen", "Waktu", "Mesin", "Verifikasi", "Status", "Workcode" },
                 new int[] { 50, 140, 100, 130, 90, 60, 50, 60 });
             gRincian.Dock = DockStyle.Fill;
+            DoubleBuf(gRincian);
             UrutAngka(gRincian, 0, 5, 6, 7);
             t1.Controls.Add(gRincian);
             TabPage t2 = new TabPage("Rekap");
             gRekap = Gaya.Tabel(new string[] { "ID", "Nama", "Departemen", "Jumlah tap", "Hari hadir", "Tap terakhir", "Catatan" },
                 new int[] { 50, 150, 110, 60, 60, 130, 150 });
             gRekap.Dock = DockStyle.Fill;
+            DoubleBuf(gRekap);
             UrutAngka(gRekap, 0, 3, 4);
             t2.Controls.Add(gRekap);
             TabPage t3 = new TabPage("Status mesin");
@@ -101,6 +126,20 @@ namespace HrisDeviceTool
             sub.TabPages.Add(t1);
             sub.TabPages.Add(t2);
             sub.TabPages.Add(t3);
+            TabPage t4 = new TabPage("Harian");
+            gHarian = Gaya.Tabel(new string[] { "Tanggal", "ID", "Nama", "Departemen", "Shift", "Masuk", "Pulang", "Mesin masuk", "Mesin pulang", "Durasi", "Telat (mnt)", "Pulang cepat (mnt)", "Status", "Catatan" },
+                new int[] { 80, 50, 140, 100, 120, 80, 80, 90, 90, 55, 80, 120, 90, 280 });
+            gHarian.Dock = DockStyle.Fill;
+            DoubleBuf(gHarian);
+            gHarian.AllowUserToAddRows = false;
+            foreach (DataGridViewColumn kolom in gHarian.Columns) { kolom.SortMode = DataGridViewColumnSortMode.Programmatic; }
+            gHarian.VirtualMode = true;
+            gHarian.CellValueNeeded += delegate (object o, DataGridViewCellValueEventArgs e) { e.Value = NilaiHarian(e.RowIndex, e.ColumnIndex); };
+            gHarian.CellFormatting += delegate (object o, DataGridViewCellFormattingEventArgs e) { WarnaSelHarian(e); };
+            gHarian.ColumnHeaderMouseClick += delegate (object o, DataGridViewCellMouseEventArgs e) { UrutHarian(e.ColumnIndex); };
+            UrutAngka(gHarian, 1, 10, 11);
+            t4.Controls.Add(gHarian);
+            sub.TabPages.Add(t4);
 
             // Urutan penambahan menentukan susunan Dock: yang Fill lebih dulu.
             Controls.Add(sub);
@@ -119,6 +158,9 @@ namespace HrisDeviceTool
             cmbMesin.SelectedIndexChanged += delegate { if (!sibuk) Muat(); };
             txtCari.TextChanged += delegate { Tampil(); };
             chkNol.CheckedChanged += delegate { Tampil(); };
+            chkLibur.CheckedChanged += delegate { if (sub.SelectedIndex == 3) { TampilHarian(); } };
+            chkAbsen.CheckedChanged += delegate { if (sub.SelectedIndex == 3) { TampilHarian(); } };
+            sub.SelectedIndexChanged += delegate { if (sub.SelectedIndex == 3) { if (harianKotor) { MuatHarian(); } else { TampilHarian(); } } else { Tampil(); } };
         }
 
         static Label Lbl(string t, int x, int y)
@@ -200,6 +242,8 @@ namespace HrisDeviceTool
                     string mesin = cmbMesin.SelectedIndex > 0 ? (string)cmbMesin.SelectedItem : null;
                     rincian = LaporanLog.Rincian(c, dari, sampai, mesin);
                     rekap = LaporanLog.Rekap(c, dari, sampai, mesin, orang);
+                    stampMuat = StempelDb();
+            harianKotor = true;
                     IsiStatus(status);
                     if (status.Count == 0)
                     {
@@ -325,6 +369,307 @@ namespace HrisDeviceTool
             lblInfo.Text = "Periode " + dtDari.Value.ToString("dd-MM-yyyy") + " s/d " + dtSampai.Value.ToString("dd-MM-yyyy")
                 + ": " + rincian.Count + " tap, " + hadir + " ID hadir, " + nol + " ID tidak pernah tap.   Rincian menampilkan "
                 + gRincian.Rows.Count + " dari " + rincianTampil.Count + (rincianTampil.Count > BatasRincian ? " (dibatasi, ekspor memuat semua)" : "") + ".";
+            if (sub.SelectedIndex == 3) { if (harianKotor) { MuatHarian(); } else { TampilHarian(); } }
+        }
+
+        // ---- Tab Harian (tahap F bagian 3): jadwal shift salinan HRIS + log absensi lokal ----
+        void MuatHarian()
+        {
+            harianKotor = false;
+            harian = new List<BarisHarian>();
+            jadwalAda = 0;
+            Cursor = Cursors.WaitCursor;
+            try
+            {
+                string berkas = HdtDatabase.BerkasDefault();
+                if (File.Exists(berkas))
+                {
+                    using (SQLiteConnection c = HdtDatabase.Buka(berkas))
+                    {
+                        DateTime dari = dtDari.Value.Date;
+                        DateTime sampai = dtSampai.Value.Date;
+                        jadwalAda = LaporanHarian.JumlahJadwal(c, dari, sampai);
+                        harian = LaporanHarian.Muat(c, dari, sampai, DateTime.Now, cmbMesin.SelectedIndex > 0 ? (string)cmbMesin.SelectedItem : null);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                lblInfo.Text = "Gagal memuat laporan harian: " + ex.Message;
+                return;
+            }
+            finally
+            {
+                Cursor = Cursors.Default;
+            }
+            TampilHarian();
+        }
+
+        static string JamHarian(bool ada, DateTime w, DateTime tanggal)
+        {
+            if (!ada) { return "-"; }
+            string s = w.ToString("HH:mm", CultureInfo.InvariantCulture);
+            if (w.Date > tanggal.Date) { s += " (+1)"; }
+            return s;
+        }
+
+        static string DurasiHarian(HasilHari h)
+        {
+            if (!h.AdaMasuk || !h.AdaPulang) { return "-"; }
+            TimeSpan d = h.Pulang - h.Masuk;
+            return ((int)d.TotalHours).ToString(CultureInfo.InvariantCulture) + ":" + d.Minutes.ToString("00", CultureInfo.InvariantCulture);
+        }
+
+        static Color WarnaHarian(string status)
+        {
+            if (status == "Tidak Lengkap") { return Gaya.Oranye; }
+            if (status == "Tidak Hadir") { return Color.FromArgb(255, 205, 205); }
+            if (status == "Belum selesai") { return Color.FromArgb(255, 245, 190); }
+            return Color.Empty;
+        }
+
+        void TampilHarian()
+        {
+            string q = txtCari.Text.Trim();
+            harianTampil = new List<BarisHarian>();
+            int hadir = 0, lengkap = 0, absen = 0, belum = 0, libur = 0;
+            foreach (BarisHarian b in harian)
+            {
+                string st = b.Hasil.Status;
+                if (st == "Hadir") hadir++;
+                else if (st == "Tidak Lengkap") lengkap++;
+                else if (st == "Tidak Hadir") absen++;
+                else if (st == "Belum selesai") belum++;
+                else if (st == "Libur") libur++;
+                if (chkLibur.Checked && st == "Libur" && b.Hasil.Catatan.Length == 0) continue;
+                if (chkAbsen.Checked && st == "Tidak Hadir") continue;
+                if (!CocokOrang(b.Id, q)) continue;
+                harianTampil.Add(b);
+            }
+            UrutkanHarian();
+            gHarian.RowCount = 0;
+            gHarian.RowCount = harianTampil.Count;
+            gHarian.Invalidate();
+            gHarian.ClearSelection();
+
+            if (jadwalAda == 0)
+            {
+                lblInfo.Text = "Belum ada jadwal shift pada rentang ini. Gunakan tombol Salin shift dari HRIS di atas untuk rentang tanggal ini.";
+            }
+            else
+            {
+                lblInfo.Text = "Harian " + dtDari.Value.ToString("dd-MM-yyyy") + " s/d " + dtSampai.Value.ToString("dd-MM-yyyy")
+                    + ": Hadir " + hadir + ", Tidak Lengkap " + lengkap + ", Tidak Hadir " + absen + ", Belum selesai " + belum + ", Libur " + libur
+                    + ".   Tampil " + harianTampil.Count + " baris (semua). Klik judul kolom untuk mengurutkan. Tidak Hadir bisa palsu bila log mesin belum ditarik."
+                    + (cmbMesin.SelectedIndex > 0 ? " Mesin " + cmbMesin.SelectedItem + ": hanya tap dari mesin ini yang dihitung." : "");
+            }
+        }
+
+        object NilaiHarian(int baris, int kol)
+        {
+            if (baris < 0 || baris >= harianTampil.Count) { return ""; }
+            BarisHarian b = harianTampil[baris];
+            HasilHari h = b.Hasil;
+            Karyawan k;
+            switch (kol)
+            {
+                case 0: return b.Tanggal.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                case 1: return b.Id;
+                case 2: return orang.TryGetValue(b.Id, out k) ? k.Nama : "";
+                case 3: return orang.TryGetValue(b.Id, out k) ? k.Departemen : "";
+                case 4: return h.Shift.Length > 0 ? h.Shift : "-";
+                case 5: return JamHarian(h.AdaMasuk, h.Masuk, b.Tanggal);
+                case 6: return JamHarian(h.AdaPulang, h.Pulang, b.Tanggal);
+                case 7: return b.MesinMasuk.Length > 0 ? b.MesinMasuk : "-";
+                case 8: return b.MesinPulang.Length > 0 ? b.MesinPulang : "-";
+                case 9: return DurasiHarian(h);
+                case 10: return h.Telat;
+                case 11: return h.PulangCepat;
+                case 12: return h.Status;
+                case 13: return CatatanHarian(h);
+            }
+            return "";
+        }
+
+        void WarnaSelHarian(DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.RowIndex >= harianTampil.Count) { return; }
+            HasilHari h = harianTampil[e.RowIndex].Hasil;
+            Color w = Color.Empty;
+            if (e.ColumnIndex == 12) { w = WarnaHarian(h.Status); }
+            else if (e.ColumnIndex == 10 && h.Telat > 0) { w = Color.FromArgb(255, 235, 170); }
+            else if (e.ColumnIndex == 11 && h.PulangCepat > 0) { w = Color.FromArgb(255, 235, 170); }
+            if (w != Color.Empty) { e.CellStyle.BackColor = w; }
+        }
+
+        void UrutHarian(int kol)
+        {
+            if (hSortKol == kol) { hSortNaik = !hSortNaik; }
+            else { hSortKol = kol; hSortNaik = true; }
+            TampilHarian();
+        }
+
+        static int BandingTeks(string a, string b)
+        {
+            return string.Compare(a, b, StringComparison.OrdinalIgnoreCase);
+        }
+
+        static double MenitJam(bool ada, DateTime w)
+        {
+            return ada ? w.TimeOfDay.TotalMinutes : -1;
+        }
+
+        static double MenitDurasi(HasilHari h)
+        {
+            return (h.AdaMasuk && h.AdaPulang) ? (h.Pulang - h.Masuk).TotalMinutes : -1;
+        }
+
+        int BandingHarian(BarisHarian a, BarisHarian b, int kol)
+        {
+            HasilHari x = a.Hasil;
+            HasilHari y = b.Hasil;
+            Karyawan ka = null;
+            Karyawan kb = null;
+            switch (kol)
+            {
+                case 0: return a.Tanggal.CompareTo(b.Tanggal);
+                case 1:
+                    long la, lb;
+                    if (long.TryParse(a.Id, out la) && long.TryParse(b.Id, out lb)) { return la.CompareTo(lb); }
+                    return BandingTeks(a.Id, b.Id);
+                case 2:
+                    orang.TryGetValue(a.Id, out ka);
+                    orang.TryGetValue(b.Id, out kb);
+                    return BandingTeks(ka == null ? "" : ka.Nama, kb == null ? "" : kb.Nama);
+                case 3:
+                    orang.TryGetValue(a.Id, out ka);
+                    orang.TryGetValue(b.Id, out kb);
+                    return BandingTeks(ka == null ? "" : ka.Departemen, kb == null ? "" : kb.Departemen);
+                case 4: return BandingTeks(x.Shift, y.Shift);
+                case 5: return MenitJam(x.AdaMasuk, x.Masuk).CompareTo(MenitJam(y.AdaMasuk, y.Masuk));
+                case 6: return MenitJam(x.AdaPulang, x.Pulang).CompareTo(MenitJam(y.AdaPulang, y.Pulang));
+                case 7: return BandingTeks(a.MesinMasuk, b.MesinMasuk);
+                case 8: return BandingTeks(a.MesinPulang, b.MesinPulang);
+                case 9: return MenitDurasi(x).CompareTo(MenitDurasi(y));
+                case 10: return x.Telat.CompareTo(y.Telat);
+                case 11: return x.PulangCepat.CompareTo(y.PulangCepat);
+                case 12: return BandingTeks(x.Status, y.Status);
+                case 13: return BandingTeks(CatatanHarian(x), CatatanHarian(y));
+            }
+            return 0;
+        }
+
+        void UrutkanHarian()
+        {
+            if (hSortKol < 0) { return; }
+            int kol = hSortKol;
+            bool naik = hSortNaik;
+            harianTampil.Sort(delegate (BarisHarian a, BarisHarian b)
+            {
+                int r = BandingHarian(a, b, kol);
+                if (r == 0) { r = a.Tanggal.CompareTo(b.Tanggal); }
+                if (r == 0) { r = BandingTeks(a.Id, b.Id); }
+                return naik ? r : -r;
+            });
+            foreach (DataGridViewColumn c in gHarian.Columns) { c.HeaderCell.SortGlyphDirection = SortOrder.None; }
+            gHarian.Columns[kol].HeaderCell.SortGlyphDirection = naik ? SortOrder.Ascending : SortOrder.Descending;
+        }
+
+                static void DoubleBuf(DataGridView g)
+        {
+            try
+            {
+                System.Reflection.PropertyInfo p = typeof(DataGridView).GetProperty("DoubleBuffered",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                if (p != null) { p.SetValue(g, true, null); }
+            }
+            catch (Exception) { }
+        }
+
+        static string CatatanHarian(HasilHari h)
+        {
+            List<string> a = new List<string>();
+            if (h.Telat > 0) { a.Add("Telat " + h.Telat + " menit"); }
+            if (h.PulangCepat > 0) { a.Add("Pulang cepat " + h.PulangCepat + " menit"); }
+            if (h.Catatan.Length > 0) { a.Add(h.Catatan); }
+            return string.Join("; ", a.ToArray());
+        }
+
+        string CsvHarian()
+        {
+            StringBuilder sb = new StringBuilder();
+            sb.Append("Tanggal;ID;Nama;Departemen;Shift;Masuk;Pulang;Mesin masuk;Mesin pulang;Durasi;Telat (menit);Pulang cepat (menit);Status;Catatan\r\n");
+            foreach (BarisHarian b in harianTampil)
+            {
+                Karyawan k;
+                string nama = "", dept = "";
+                if (orang.TryGetValue(b.Id, out k)) { nama = k.Nama; dept = k.Departemen; }
+                HasilHari h = b.Hasil;
+                sb.Append(b.Tanggal.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)).Append(';')
+                  .Append(Sel(b.Id)).Append(';').Append(Sel(nama)).Append(';').Append(Sel(dept)).Append(';')
+                  .Append(Sel(h.Shift)).Append(';')
+                  .Append(h.AdaMasuk ? h.Masuk.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) : "").Append(';')
+                  .Append(h.AdaPulang ? h.Pulang.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) : "").Append(';')
+                  .Append(Sel(b.MesinMasuk)).Append(';').Append(Sel(b.MesinPulang)).Append(';')
+                  .Append(DurasiHarian(h) == "-" ? "" : DurasiHarian(h)).Append(';')
+                  .Append(h.Telat).Append(';').Append(h.PulangCepat).Append(';')
+                  .Append(Sel(h.Status)).Append(';').Append(Sel(CatatanHarian(h))).Append("\r\n");
+            }
+            return sb.ToString();
+        }
+
+        void EksporHarian()
+        {
+            if (harianKotor) { MuatHarian(); }
+            int jml = harianTampil.Count;
+            if (jml == 0) { MessageBox.Show("Tidak ada baris harian untuk diekspor.", "Ekspor CSV"); return; }
+            if (MessageBox.Show("Berkas CSV berisi data pribadi karyawan. Simpan di tempat yang aman.\r\n\r\nLanjutkan?",
+                "Ekspor CSV", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+            using (SaveFileDialog dlg = new SaveFileDialog())
+            {
+                dlg.Title = "Ekspor laporan harian";
+                dlg.Filter = "CSV (*.csv)|*.csv";
+                dlg.FileName = "harian_" + dtDari.Value.ToString("yyyyMMdd") + "_" + dtSampai.Value.ToString("yyyyMMdd") + ".csv";
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    File.WriteAllText(dlg.FileName, CsvHarian(), new UTF8Encoding(true));
+                    AuditLog.Tulis("Ekspor log", "harian " + jml + " baris");
+                    MessageBox.Show("Selesai:\r\n" + dlg.FileName, "Ekspor CSV");
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Gagal menyimpan: " + ex.Message, "Ekspor CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+        }
+
+        // Stempel database: berubah bila berkas database (atau -wal) ditulis. Dipakai agar pindah tab tidak memuat ulang bila data sama.
+        public static string StempelDb()
+        {
+            try
+            {
+                string b = HdtDatabase.BerkasDefault();
+                StringBuilder sb = new StringBuilder();
+                foreach (string f in new string[] { b, b + "-wal" })
+                {
+                    FileInfo fi = new FileInfo(f);
+                    sb.Append(fi.Exists ? fi.LastWriteTimeUtc.Ticks.ToString(CultureInfo.InvariantCulture) + ":" + fi.Length.ToString(CultureInfo.InvariantCulture) : "-").Append('|');
+                }
+                return sb.ToString();
+            }
+            catch (Exception)
+            {
+                return "";
+            }
+        }
+
+        // Dipanggil saat pindah ke tab Log absensi: memuat ulang hanya bila database berubah sejak muat terakhir.
+        public void MuatBilaBerubah()
+        {
+            string s = StempelDb();
+            if (s.Length > 0 && s == stampMuat) { return; }
+            Muat();
         }
 
         static string Sel(string s)
@@ -364,7 +709,8 @@ namespace HrisDeviceTool
 
         void Ekspor()
         {
-            if (sub.SelectedIndex > 1) { MessageBox.Show("Ekspor tersedia untuk tab Rincian dan Rekap.", "Ekspor CSV"); return; }
+            if (sub.SelectedIndex == 3) { EksporHarian(); return; }
+            if (sub.SelectedIndex > 1) { MessageBox.Show("Ekspor tersedia untuk tab Rincian, Rekap, dan Harian.", "Ekspor CSV"); return; }
             bool rek = sub.SelectedIndex == 1;
             int jml = rek ? rekapTampil.Count : rincianTampil.Count;
             if (jml == 0) { MessageBox.Show("Tidak ada baris untuk diekspor.", "Ekspor CSV"); return; }

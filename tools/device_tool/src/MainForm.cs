@@ -107,7 +107,7 @@ namespace HrisDeviceTool
 
     public class MainForm : Form
     {
-        const string Versi = "0.9.4 (salin shift)";
+        const string Versi = "0.9.6 (laporan harian)";
         static readonly string[] NamaJari = new string[] {
             "Kelingking kiri", "Jari manis kiri", "Jari tengah kiri", "Telunjuk kiri", "Jempol kiri",
             "Jempol kanan", "Telunjuk kanan", "Jari tengah kanan", "Jari manis kanan", "Kelingking kanan" };
@@ -128,6 +128,7 @@ namespace HrisDeviceTool
         TabPage tpKaryawan, tpLog, tpSemua;
         TabControl tabsUtama;
         KaryawanPanel karyawan;
+        string stampKaryawan = "";
         LogPanel logPanel;
         Panel pnlCatatan;
         Label lblCatatanAkhir;
@@ -278,9 +279,10 @@ namespace HrisDeviceTool
             tabsUtama.TabPages.Add(BuildTabMesin());
             tabsUtama.TabPages.Add(BuildTabPengaturan());
             tabsUtama.TabPages.Add(BuildTabBantuan());
+            tabsUtama.SelectedIndexChanged += delegate { UkurTab(); };
             tabsUtama.SelectedIndexChanged += delegate
             {
-                if (tabsUtama.SelectedTab == tpKaryawan) karyawan.Muat();
+                if (tabsUtama.SelectedTab == tpKaryawan) { string sk = LogPanel.StempelDb(); if (sk.Length == 0 || sk != stampKaryawan) { karyawan.Muat(); stampKaryawan = sk; } }
                 if (tabsUtama.SelectedTab == tpLog) RefreshRingkasLog();
             };
 
@@ -506,10 +508,24 @@ namespace HrisDeviceTool
             return p;
         }
 
+        // Pengukuran sementara: mencatat bila pindah tab sampai tampil memakan 100 ms atau lebih (lihat Buka catatan).
+        void UkurTab()
+        {
+            string nama = tabsUtama.SelectedTab == null ? "?" : tabsUtama.SelectedTab.Text;
+            System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
+            EventHandler idle = null;
+            idle = delegate
+            {
+                Application.Idle -= idle;
+                if (sw.ElapsedMilliseconds >= 100) { Log("Pindah tab " + nama + ": " + sw.ElapsedMilliseconds + " ms sampai tampil."); }
+            };
+            Application.Idle += idle;
+        }
+
         void RefreshRingkasLog()
         {
             if (lblRingkasLog == null) return;
-            if (logPanel != null && tabsUtama != null && tabsUtama.SelectedTab == tpLog) logPanel.Muat();
+            if (logPanel != null && tabsUtama != null && tabsUtama.SelectedTab == tpLog) logPanel.MuatBilaBerubah();
             try
             {
                 List<SalinanItem> l = Salinan.DaftarAktif(st);

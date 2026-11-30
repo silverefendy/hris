@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data.SQLite;
@@ -27,6 +27,18 @@ namespace HrisDeviceTool
             return b;
         }
 
+        // Tabel tanpa double buffering terasa berat saat scroll dan pindah tab; ini hanya mengubah cara menggambar.
+        public static void DoubleBufferGrid(DataGridView g)
+        {
+            try
+            {
+                System.Reflection.PropertyInfo p = typeof(DataGridView).GetProperty("DoubleBuffered",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                if (p != null) { p.SetValue(g, true, null); }
+            }
+            catch (Exception) { }
+        }
+
         public static void Utama(Button b)
         {
             b.FlatStyle = FlatStyle.Flat;
@@ -39,6 +51,7 @@ namespace HrisDeviceTool
         {
             DataGridView g = new DataGridView();
             g.ReadOnly = true;
+            DoubleBufferGrid(g);
             g.AllowUserToAddRows = false;
             g.AllowUserToDeleteRows = false;
             g.AllowUserToResizeRows = false;
