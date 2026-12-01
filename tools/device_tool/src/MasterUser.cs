@@ -35,6 +35,7 @@ namespace HrisDeviceTool.Data
         public int TanpaHris;
         public int HrisTanpaMesin;
         public int NamaDariHris;
+        public int NamaKosong;
         public int NamaTandaBaca;
         public int NamaTypo;
         public int NamaMirip;
@@ -205,9 +206,8 @@ namespace HrisDeviceTool.Data
                     }
                     else
                     {
-                        konflik = true;
-                        lap.KonflikNama++;
-                        b.Catatan.Add("tanpa nama di semua mesin");
+                        lap.NamaKosong++;
+                        b.Catatan.Add("nama kosong (diisi nanti)");
                     }
                 }
                 else

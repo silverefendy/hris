@@ -160,14 +160,14 @@ public static class UjiMasterUser
 
             MasterBaris b9 = Cari(lap, "12009");
             MasterBaris b10 = Cari(lap, "12010");
-            Cek("H8", "tanpa nama sama sekali dan tanpa HRIS jadi konflik; nama kosong di satu mesin tidak menghalangi",
-                b9 != null && b9.Status == "konflik" && b10 != null && b10.Status == "siap" && b10.Nama == "ANI", "");
+            Cek("H8", "tanpa nama sama sekali dan tanpa HRIS tetap siap (nama diisi nanti); nama kosong di satu mesin tidak menghalangi",
+                b9 != null && b9.Status == "siap" && b9.Nama == null && lap.NamaKosong == 1 && b10 != null && b10.Status == "siap" && b10.Nama == "ANI", "");
 
             Cek("H9", "ID 9869 dan 9990 tetap calon master (bukan ID uji)",
                 Cari(lap, "9869") != null && Cari(lap, "9990") != null && Cari(lap, "9990").Status == "siap", "");
 
-            Cek("H10", "hitungan: 9 siap, 8 konflik (nama 4, privilege 2, kartu 1, HRIS 1), 14 tanpa HRIS, 1 HRIS tanpa mesin",
-                lap.Siap == 9 && lap.Konflik == 8 && lap.KonflikNama == 4 && lap.KonflikPrivilege == 2
+            Cek("H10", "hitungan: 10 siap, 7 konflik (nama 3, privilege 2, kartu 1, HRIS 1), 14 tanpa HRIS, 1 HRIS tanpa mesin",
+                lap.Siap == 10 && lap.Konflik == 7 && lap.KonflikNama == 3 && lap.KonflikPrivilege == 2
                 && lap.KonflikKartu == 1 && lap.KonflikHris == 1 && lap.TanpaHris == 14 && lap.HrisTanpaMesin == 1,
                 lap.Siap + "/" + lap.Konflik + "/" + lap.KonflikNama + "/" + lap.KonflikPrivilege + "/" + lap.KonflikKartu + "/" + lap.KonflikHris + "/" + lap.TanpaHris + "/" + lap.HrisTanpaMesin);
 

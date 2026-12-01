@@ -49,6 +49,7 @@ public static class LaporanMaster
             Console.WriteLine("    karena nomor kartu               : " + lap.KonflikKartu);
             Console.WriteLine("    karena id_finger ganda di HRIS   : " + lap.KonflikHris);
             Console.WriteLine("Nama diisi dari HRIS (siap)          : " + lap.NamaDariHris);
+            Console.WriteLine("Nama kosong, diisi nanti (siap)    : " + lap.NamaKosong);
             Console.WriteLine("Nama beda tanda baca (siap)          : " + lap.NamaTandaBaca);
             Console.WriteLine("Nama typo (konflik ringan)           : " + lap.NamaTypo);
             Console.WriteLine("Nama mirip (konflik ringan)          : " + lap.NamaMirip);
