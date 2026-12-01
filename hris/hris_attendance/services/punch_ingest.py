@@ -1,7 +1,7 @@
 """Penyimpan punch bersama untuk semua jalur data.
 
 Agen Windows, pull pyzk, dan impor file memakai fungsi yang sama supaya hasilnya
-seragam. Duplikat ditolak oleh nama dokumen HRIS Raw Log (device-userid-waktu),
+seragam. Duplikat ditolak oleh field unik punch_key (mesin|ID|waktu) di HRIS Raw Log,
 sehingga pengiriman ulang aman.
 
 Catatan: insert melewati pemeriksaan izin, jadi pemanggil wajib sudah terautentikasi.

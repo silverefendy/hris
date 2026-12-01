@@ -216,7 +216,7 @@ def hitung_komponen(pay_type, amount, baris, pengali=PENGALI_LEMBUR):
             if len(kelompok) > 1 and rincian:
                 catatan.append(_("Pengali lembur berubah di periode ini: {0}.").format("; ".join(rincian)))
         if tidak_lengkap:
-            catatan.append(_("{0} hari Tidak Lengkap tidak dipotong (aturan gaji Bulanan untuk hari ini belum diputuskan).").format(len(tidak_lengkap)))
+            catatan.append(_("{0} hari Tidak Lengkap belum ada hasil tinjauan HRD: tidak dipotong sampai HRD memutuskan.").format(len(tidak_lengkap)))
         if belum_klas and frappe.conf.get("hris_absen_belum_klas_dipotong", 0):
             catatan.append(_("{0} hari Tidak Hadir belum diklasifikasi, dipotong sementara sampai HRD mengklasifikasi ({1}).").format(len(belum_klas), _tgl_ringkas(belum_klas)))
         elif belum_klas:
@@ -258,7 +258,7 @@ def hitung_komponen(pay_type, amount, baris, pengali=PENGALI_LEMBUR):
             if len(pengali_dipakai) > 1:
                 catatan.append(_("Pengali lembur berubah di periode ini ({0}); dipakai per tanggal lembur.").format(kali_teks))
         if tidak_lengkap:
-            catatan.append(_("{0} hari Tidak Lengkap tidak dibayar (aturan belum diputuskan).").format(len(tidak_lengkap)))
+            catatan.append(_("{0} hari Tidak Lengkap belum ada hasil tinjauan HRD: tidak dibayar sampai HRD memutuskan.").format(len(tidak_lengkap)))
         if tanpa_jam:
             catatan.append(_("{0} hari Hadir tanpa jam terjadwal: potongan atau lembur hari itu tidak dihitung.").format(tanpa_jam))
     else:
