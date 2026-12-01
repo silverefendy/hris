@@ -1,0 +1,18 @@
+{
+ "creation": "2026-12-01 16:00:00.000000",
+ "custom_format": 1,
+ "disabled": 0,
+ "doc_type": "HRIS Payroll Slip",
+ "docstatus": 0,
+ "doctype": "Print Format",
+ "html": "<style>\n  .hs { font-size: 12px; color: #000; }\n  .hs h3 { margin: 0 0 2px; text-align: center; }\n  .hs .sub { text-align: center; margin-bottom: 12px; }\n  .hs table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }\n  .hs td, .hs th { padding: 3px 6px; vertical-align: top; }\n  .hs .grid td, .hs .grid th { border: 1px solid #000; }\n  .hs .kanan { text-align: right; white-space: nowrap; }\n  .hs .bersih td { border: 2px solid #000; font-size: 14px; font-weight: bold; }\n  .hs .draf { border: 2px dashed #b00; color: #b00; text-align: center; font-size: 18px; font-weight: bold; padding: 4px; margin-bottom: 10px; }\n  .hs .tanda td { width: 50%; text-align: center; }\n  .hs .ruang { height: 60px; }\n</style>\n{%- macro rp(v) -%}Rp {{ '{0:,}'.format((v or 0)|round|int).replace(',', '.') }}{%- endmacro -%}\n{%- macro angka(v) -%}{{ '{0:g}'.format((v or 0)|float) }}{%- endmacro -%}\n{%- macro tgl(v) -%}{{ frappe.utils.formatdate(v, 'dd-MM-yyyy') if v else '-' }}{%- endmacro -%}\n{%- set no_induk = frappe.db.get_value('HRIS Employee', doc.employee, 'employee_number') -%}\n{%- set jabatan = frappe.db.get_value('HRIS Employee', doc.employee, 'job_title') -%}\n<div class=\"hs\">\n  {% if doc.status != 'Final' %}<div class=\"draf\">DRAFT - BELUM FINAL</div>{% endif %}\n  <h3>{{ (doc.company or '')|e }}</h3>\n  <div class=\"sub\">SLIP GAJI<br>Periode {{ tgl(doc.period_start) }} s/d {{ tgl(doc.period_end) }} &middot; Tanggal bayar {{ tgl(doc.pay_date) }}</div>\n\n  <table>\n    <tr><td width=\"18%\">Nama</td><td width=\"32%\">: {{ (doc.employee_name or '')|e }}</td><td width=\"18%\">Department</td><td width=\"32%\">: {{ (doc.department or '-')|e }}</td></tr>\n    <tr><td>No. Induk</td><td>: {{ (no_induk or '-')|e }}</td><td>Jenis Gaji</td><td>: {{ doc.pay_type or '-' }}</td></tr>\n    <tr><td>Jabatan</td><td>: {{ (jabatan or '-')|e }}</td><td>No. Slip</td><td>: {{ (doc.name or '-')|e }}</td></tr>\n  </table>\n\n  <table class=\"grid\">\n    <tr><th>Hari Kerja</th><th>Hadir</th><th>Tidak Hadir</th><th>Jam Lembur</th></tr>\n    <tr><td class=\"kanan\">{{ angka(doc.working_days) }}</td><td class=\"kanan\">{{ angka(doc.present_days) }}</td><td class=\"kanan\">{{ angka(doc.absent_days) }}</td><td class=\"kanan\">{{ angka(doc.overtime_hours) }}</td></tr>\n  </table>\n\n  {% for jenis, total in [('Pendapatan', doc.total_earning), ('Potongan', doc.total_deduction)] %}\n  <table class=\"grid\">\n    <tr><th colspan=\"2\">{{ jenis }}</th></tr>\n    {% for r in doc.components if r.component_type == jenis %}\n    <tr><td>{{ (r.component or '')|e }}</td><td class=\"kanan\" width=\"28%\">{{ rp(r.amount) }}</td></tr>\n    {% else %}\n    <tr><td colspan=\"2\">-</td></tr>\n    {% endfor %}\n    <tr><th>Total {{ jenis }}</th><th class=\"kanan\">{{ rp(total) }}</th></tr>\n  </table>\n  {% endfor %}\n\n  <table class=\"bersih\"><tr><td>GAJI BERSIH</td><td class=\"kanan\">{{ rp(doc.net_pay) }}</td></tr></table>\n\n  <table class=\"tanda\">\n    <tr><td>HRD</td><td>Karyawan</td></tr>\n    <tr><td class=\"ruang\"></td><td></td></tr>\n    <tr><td>(.............................)</td><td>({{ (doc.employee_name or '')|e }})</td></tr>\n  </table>\n</div>\n",
+ "idx": 0,
+ "modified": "2026-12-01 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HRIS Payroll",
+ "name": "HRIS Slip Gaji",
+ "owner": "Administrator",
+ "print_format_builder": 0,
+ "print_format_type": "Jinja",
+ "standard": "Yes"
+}
