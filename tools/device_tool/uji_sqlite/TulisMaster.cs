@@ -30,7 +30,7 @@ public static class TulisMasterTool
                 return 1;
             }
             MasterLaporan lap = MasterUser.Hitung(c);
-            HasilTulis h = MasterTulis.Terapkan(c, lap, tulis);
+            HasilTulisMaster h = MasterTulis.Terapkan(c, lap, tulis);
 
             Console.WriteLine();
             Console.WriteLine("Calon master                : " + h.Calon + " (draf " + h.Draf + ", konflik " + h.Konflik + ")");

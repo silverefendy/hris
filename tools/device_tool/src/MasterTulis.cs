@@ -4,7 +4,7 @@ using System.Data.SQLite;
 
 namespace HrisDeviceTool.Data
 {
-    public class HasilTulis
+    public class HasilTulisMaster
     {
         public int Calon;
         public int Ditambah;
@@ -34,9 +34,9 @@ namespace HrisDeviceTool.Data
             return s;
         }
 
-        public static HasilTulis Terapkan(SQLiteConnection c, MasterLaporan lap, bool tulis)
+        public static HasilTulisMaster Terapkan(SQLiteConnection c, MasterLaporan lap, bool tulis)
         {
-            HasilTulis h = new HasilTulis();
+            HasilTulisMaster h = new HasilTulisMaster();
             h.Ditulis = tulis;
             string waktu = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
             SQLiteTransaction t = null;
