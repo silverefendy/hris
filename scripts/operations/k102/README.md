@@ -2,7 +2,7 @@
 
 Dibuat: 7 November 2026.
 
-**Status (12 November 2026): migrasi produksi K-102 BELUM dijalankan.** Tabel HRIS Employee belum ada di `erp.ciptamebel.co.id` (diperiksa dengan SELECT). Semua uji dan gladi baru dilakukan di `hris-uji.local`.
+**Status (diperbarui 1 Desember 2026): migrasi produksi K-102 SELESAI pada 17 November 2026** (`cek_pasca` SEMUA OK). Rincian di `docs/progress/status.md`. Folder ini adalah arsip.
 
 Salinan skrip yang akan dipakai untuk migrasi Employee ke HRIS Employee (K-102)
 di server `erp.ciptamebel.co.id`. Skrip yang akan dijalankan sebenarnya berada di

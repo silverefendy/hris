@@ -235,3 +235,6 @@
 C4 tahap 5 (mesin hitung, tata letak, nama hari, Hitung Ulang otomatis) lulus uji dan di-push (7cd4ffb). Regresi SAMA 78, BEDA 0, ERROR 0, BARU 4.
 
 C4 dimigrasi ke produksi 21 Nov 13:23 WIB dan bench direstart 13:24 WIB. Regresi SAMA 82, BEDA 0, ERROR 0.
+
+## 2026-12-01 (dokumen)
+- Sinkronisasi dokumen yang usang (status K-102, tiga berkas keputusan, testing.md, status.md bagian 25 sampai 30 Nov). Tidak ada perubahan kode pada langkah ini.

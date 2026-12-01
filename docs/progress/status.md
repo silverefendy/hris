@@ -1,6 +1,6 @@
 # Status Proyek
 
-Diperbarui: 17 November 2026
+Diperbarui: 1 Desember 2026
 
 Acuan utama kesiapan go-live: [go-live.md](go-live.md).
 
@@ -340,3 +340,27 @@ Selesai di situs uji (commit 7cd4ffb). Rincian: docs/progress/c4-tahap5-tampilan
 
 ## 21 Nov 2026, 13:40 WIB: C4 live di produksi
 Migrate dan restart selesai. Menunggu uji browser produksi dan pemulihan Serial Number WP 221.
+
+## Pembaruan 25 sampai 30 Nov 2026 (sisi server, disusun 1 Des dari commit dan catatan sesi)
+
+| Item | Status |
+|---|---|
+| Generator ID Finger (`60d0f53`) | Uji skrip 6 OK dan uji browser lulus (25 Nov) |
+| `HRIS Device User` dan endpoint `push_device_users` (`5d6e16a`) | Uji skrip 7 OK dari 7 di site uji |
+| Report perbandingan user mesin dan Employee (`c62c3e8`), catatan kiriman agen (`068b9e1`) | Hasil uji belum tercatat |
+| Kartu Profil `HRIS Employee` (`818f4dc`, `3dd829c`) | Tampil di site uji |
+| Field baru `HRIS Employee` dan validasi No Induk (`52d9299`) | Hasil migrate dan uji belum tercatat |
+| Regresi 27 Nov (`7000205`) | SAMA 83, BEDA 0, ERROR 0; patokan 87 modul |
+| Endpoint jadwal shift (`e483515`) | Uji E1 sampai E7 lulus (28 Nov) |
+| Endpoint karyawan, department, pola shift (`0766368`, `5bc6d17`, `31e2798`) | Hasil uji server belum tercatat |
+| Produksi | Migrate terakhir yang tercatat 21 Nov; perubahan DocType sesudahnya belum tercatat diterapkan |
+
+## 1 Des 2026
+
+| Item | Status |
+|---|---|
+| ID Finger: abaikan 99000 ke atas, tambah sumber `HRIS Device User`, endpoint nomor untuk Device Tool (`e59dfb9`) | Uji skrip 15 dari 15 di site uji |
+| Catatan slip hari Tidak Lengkap (`e59dfb9`) | `uji_slip_harian` 15 dari 15, `uji_tidak_lengkap_slip` 13 dari 13 |
+| Uji endpoint karyawan dan pola shift (`e59dfb9`) | 12 dari 12 dan 8 dari 8 |
+| Regresi (14:37 WIB) | SAMA 86, BEDA 1 (`uji_id_finger`, jumlah uji bertambah), BARU 3, ERROR 0, UKUR 1; patokan belum disimpan |
+| Keputusan | [keputusan-2026-12-01.md](../decisions/keputusan-2026-12-01.md) |

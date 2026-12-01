@@ -120,3 +120,6 @@ def run():
 
     print()
     print("SEMUA LULUS" if gagal == 0 else "ADA YANG GAGAL: %d" % gagal)
+
+
+jalankan = run

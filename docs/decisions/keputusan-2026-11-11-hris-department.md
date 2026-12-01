@@ -1,6 +1,6 @@
 # Keputusan 11 November 2026: HRIS Department sebagai sumber utama (K-136, arah disetujui)
 
-Status: **arah disetujui Efendy 11 Nov 2026 (09:12 WIB); desain rinci belum disetujui; belum ada kode.** Nomor K-136 dipakai karena K-135 terakhir; ubah bila perlu.
+Status: **sudah diimplementasikan** (`HRIS Department`; disalin ke produksi 17 November, lihat `docs/progress/status.md`). Teks di bawah memuat rancangan awal. Nomor K-136 dipakai karena K-135 terakhir; ubah bila perlu.
 
 ## 1. Keputusan
 

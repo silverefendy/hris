@@ -1,6 +1,6 @@
 # Keputusan 9 November 2026: rancangan HRIS Payroll Slip (K-130)
 
-Dasar: [keputusan-2026-11-09.md](keputusan-2026-11-09.md) (K-128, K-129). Status: **rancangan disetujui Efendy, belum ada kode.**
+Dasar: [keputusan-2026-11-09.md](keputusan-2026-11-09.md) (K-128, K-129). Status: **rancangan disetujui Efendy; kode sudah ada dan teruji di site uji** (lihat `docs/progress/status.md`, 9 November). Teks di bawah adalah rancangan awal.
 
 ## K-130 Rancangan HRIS Payroll Slip
 

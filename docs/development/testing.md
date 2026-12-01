@@ -1,6 +1,6 @@
 # Testing
 
-Unit test per modul belum ditulis; folder `tests/` per modul sudah ada. Sementara itu pengujian dilakukan manual di bench kerja (lihat catatan di bawah). Uji bridge ke ERPNext menunggu bridge ada.
+Berkas uji `uji_*.py` ada di folder `tests/` per modul (sebagian lama masih di akar modul). Dijalankan dengan `bench --site <site-uji> execute <modul>.jalankan`; regresi penuh memakai `regresi_v2.sh` di server (di luar repo). Pola manual di bawah tetap dapat dipakai. Uji bridge ke ERPNext menunggu bridge ada.
 
 ## Pola uji manual di `bench console`
 1. Tulis skrip uji ke file sementara (`/tmp/uji_*.py`) lewat heredoc.

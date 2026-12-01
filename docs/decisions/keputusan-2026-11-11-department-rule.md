@@ -1,6 +1,6 @@
 # Keputusan 11 November 2026: Department Rule (P8, K-135, rancangan)
 
-Status: **rancangan, belum disetujui, belum ada kode.** Nomor K-135 dipakai karena K-134 terakhir; ubah bila perlu.
+Status: **sudah diimplementasikan** (`HRIS Department Rule`, lihat `docs/progress/status.md`, 11 sampai 12 November). Teks di bawah adalah rancangan awal. Nomor K-135 dipakai karena K-134 terakhir; ubah bila perlu.
 
 ## 1. Latar
 
