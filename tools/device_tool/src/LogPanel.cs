@@ -24,6 +24,13 @@ namespace HrisDeviceTool
         DataGridView gHarian;
         CheckBox chkLibur;
         CheckBox chkBelumTap;
+        ComboBox cmbDept, cmbGrup;
+        Dictionary<string, string> polaOrang = new Dictionary<string, string>(StringComparer.Ordinal);
+        bool isiFilter;
+        const string SemuaDept = "Semua department";
+        const string TanpaDept = "(tanpa department)";
+        const string SemuaGrup = "Semua grup";
+        const string TanpaGrup = "(tanpa grup)";
         List<BarisHarian> harian = new List<BarisHarian>();
         List<BarisHarian> harianTampil = new List<BarisHarian>();
         bool harianKotor = true;
@@ -74,6 +81,24 @@ namespace HrisDeviceTool
             chkBelumTap.Location = new Point(900, 30);
             b1.Height = Math.Max(b1.Height, 56);
             b1.Controls.Add(chkBelumTap);
+            b1.Controls.Add(Lbl("Department", 0, 36));
+            cmbDept = new ComboBox();
+            cmbDept.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbDept.Location = new Point(75, 32);
+            cmbDept.Width = 260;
+            cmbDept.DropDownWidth = 420;
+            cmbDept.Items.Add(SemuaDept);
+            cmbDept.SelectedIndex = 0;
+            b1.Controls.Add(cmbDept);
+            b1.Controls.Add(Lbl("Grup (pola)", 350, 36));
+            cmbGrup = new ComboBox();
+            cmbGrup.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbGrup.Location = new Point(430, 32);
+            cmbGrup.Width = 220;
+            cmbGrup.DropDownWidth = 320;
+            cmbGrup.Items.Add(SemuaGrup);
+            cmbGrup.SelectedIndex = 0;
+            b1.Controls.Add(cmbGrup);
 
             Panel b2 = new Panel();
             b2.Dock = DockStyle.Top;
@@ -169,6 +194,8 @@ namespace HrisDeviceTool
             chkLibur.CheckedChanged += delegate { if (sub.SelectedIndex == 3) { TampilHarian(); } };
             chkAbsen.CheckedChanged += delegate { if (sub.SelectedIndex == 3) { TampilHarian(); } };
             chkBelumTap.CheckedChanged += delegate { if (sub.SelectedIndex == 3) { TampilHarian(); } };
+            cmbDept.SelectedIndexChanged += delegate { if (!isiFilter && sub.SelectedIndex == 3) { TampilHarian(); } };
+            cmbGrup.SelectedIndexChanged += delegate { if (!isiFilter && sub.SelectedIndex == 3) { TampilHarian(); } };
             sub.SelectedIndexChanged += delegate { if (sub.SelectedIndex == 3) { if (harianKotor) { MuatHarian(); } else { TampilHarian(); } } else { Tampil(); } };
         }
 
@@ -399,6 +426,8 @@ namespace HrisDeviceTool
                         DateTime sampai = dtSampai.Value.Date;
                         jadwalAda = LaporanHarian.JumlahJadwal(c, dari, sampai);
                         harian = LaporanHarian.Muat(c, dari, sampai, DateTime.Now, cmbMesin.SelectedIndex > 0 ? (string)cmbMesin.SelectedItem : null);
+                        MuatPolaOrang(c);
+                        IsiFilterHarian();
                     }
                 }
             }
@@ -414,7 +443,91 @@ namespace HrisDeviceTool
             TampilHarian();
         }
 
-        static string JamHarian(bool ada, DateTime w, DateTime tanggal)
+        string TeksFilterHarian()
+        {
+            string s = "";
+            if (cmbDept.SelectedIndex > 0) { s += "[Department: " + cmbDept.SelectedItem + "] "; }
+            if (cmbGrup.SelectedIndex > 0) { s += "[Grup: " + cmbGrup.SelectedItem + "] "; }
+            return s;
+        }
+
+        void MuatPolaOrang(SQLiteConnection c)
+        {
+            polaOrang = new Dictionary<string, string>(StringComparer.Ordinal);
+            try
+            {
+                using (SQLiteCommand cmd = new SQLiteCommand("SELECT id_mesin, pola FROM jadwal_karyawan", c))
+                using (SQLiteDataReader r = cmd.ExecuteReader())
+                {
+                    while (r.Read()) { polaOrang[Convert.ToString(r[0])] = Convert.ToString(r[1]); }
+                }
+            }
+            catch (SQLiteException) { }
+        }
+
+        static void IsiCombo(ComboBox cmb, string semua, IEnumerable<string> isi, string kosong, string pilih)
+        {
+            cmb.BeginUpdate();
+            cmb.Items.Clear();
+            cmb.Items.Add(semua);
+            foreach (string s in isi) { cmb.Items.Add(s); }
+            if (kosong != null) { cmb.Items.Add(kosong); }
+            int i = pilih.Length > 0 ? cmb.Items.IndexOf(pilih) : 0;
+            cmb.SelectedIndex = i < 0 ? 0 : i;
+            cmb.EndUpdate();
+        }
+
+        void IsiFilterHarian()
+        {
+            string pilihD = cmbDept.SelectedIndex > 0 ? (string)cmbDept.SelectedItem : "";
+            string pilihG = cmbGrup.SelectedIndex > 0 ? (string)cmbGrup.SelectedItem : "";
+            SortedDictionary<string, bool> dept = new SortedDictionary<string, bool>(StringComparer.Ordinal);
+            SortedDictionary<string, bool> grup = new SortedDictionary<string, bool>(StringComparer.Ordinal);
+            bool kosongDept = false;
+            bool kosongGrup = false;
+            HashSet<string> sudah = new HashSet<string>(StringComparer.Ordinal);
+            foreach (BarisHarian bh in harian)
+            {
+                if (!sudah.Add(bh.Id)) { continue; }
+                Karyawan k;
+                string d = orang.TryGetValue(bh.Id, out k) ? k.Departemen : "";
+                if (string.IsNullOrEmpty(d)) { kosongDept = true; } else { dept[d] = true; }
+                string p;
+                if (polaOrang.TryGetValue(bh.Id, out p) && p.Length > 0) { grup[p] = true; } else { kosongGrup = true; }
+            }
+            isiFilter = true;
+            try
+            {
+                IsiCombo(cmbDept, SemuaDept, dept.Keys, kosongDept ? TanpaDept : null, pilihD);
+                IsiCombo(cmbGrup, SemuaGrup, grup.Keys, kosongGrup ? TanpaGrup : null, pilihG);
+            }
+            finally { isiFilter = false; }
+        }
+
+        bool LolosFilterHarian(BarisHarian b)
+        {
+            if (cmbDept.SelectedIndex > 0)
+            {
+                Karyawan k;
+                string d = orang.TryGetValue(b.Id, out k) ? k.Departemen : "";
+                if (d == null) { d = ""; }
+                string pilih = (string)cmbDept.SelectedItem;
+                bool cocok = pilih == TanpaDept ? d.Length == 0 : string.Equals(d, pilih, StringComparison.Ordinal);
+                if (!cocok) { return false; }
+            }
+            if (cmbGrup.SelectedIndex > 0)
+            {
+                string p;
+                bool ada = polaOrang.TryGetValue(b.Id, out p);
+                string pilih = (string)cmbGrup.SelectedItem;
+                bool cocok = pilih == TanpaGrup ? !ada : (ada && string.Equals(p, pilih, StringComparison.Ordinal));
+                if (!cocok) { return false; }
+            }
+            return true;
+        }
+
+        
+static string JamHarian(bool ada, DateTime w, DateTime tanggal)
         {
             if (!ada) { return "-"; }
             string s = w.ToString("HH:mm", CultureInfo.InvariantCulture);
@@ -445,6 +558,7 @@ namespace HrisDeviceTool
             foreach (BarisHarian b in harian)
             {
                 string st = b.Hasil.Status;
+                if (!LolosFilterHarian(b)) continue;
                 if (st == "Hadir") hadir++;
                 else if (st == "Tidak Lengkap") lengkap++;
                 else if (st == "Tidak Hadir") absen++;
@@ -468,7 +582,7 @@ namespace HrisDeviceTool
             }
             else
             {
-                lblInfo.Text = "Harian " + dtDari.Value.ToString("dd-MM-yyyy") + " s/d " + dtSampai.Value.ToString("dd-MM-yyyy")
+                lblInfo.Text = TeksFilterHarian() + "Harian " + dtDari.Value.ToString("dd-MM-yyyy") + " s/d " + dtSampai.Value.ToString("dd-MM-yyyy")
                     + ": Hadir " + hadir + ", Tidak Lengkap " + lengkap + ", Tidak Hadir " + absen + ", Belum selesai " + belum + ", Libur " + libur
                     + ".   Tampil " + harianTampil.Count + " baris (semua). Klik judul kolom untuk mengurutkan. Tidak Hadir bisa palsu bila log mesin belum ditarik."
                     + (cmbMesin.SelectedIndex > 0 ? " Mesin " + cmbMesin.SelectedItem + ": hanya tap dari mesin ini yang dihitung." : "");
