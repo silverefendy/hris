@@ -10,7 +10,7 @@ namespace HrisDeviceTool.Data
     // Tidak menyimpan jalur absolut, jadi berkas bisa disalin antar PC.
     public static class HdtDatabase
     {
-        public const int VersiSkema = 8;
+        public const int VersiSkema = 9;
 
         private const string SkemaV1 = @"
 CREATE TABLE IF NOT EXISTS meta (kunci TEXT PRIMARY KEY, nilai TEXT);
@@ -290,6 +290,34 @@ CREATE TABLE IF NOT EXISTS template_master (
 );
 ";
 
+        // Skema v9: log perubahan master user. Hanya menambah.
+        private const string SkemaV9 = @"
+CREATE TABLE IF NOT EXISTS master_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    waktu TEXT NOT NULL,
+    pengguna TEXT,
+    peran TEXT,
+    id_mesin TEXT NOT NULL,
+    kolom TEXT,
+    nilai_lama TEXT,
+    nilai_baru TEXT,
+    catatan TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_master_log_id ON master_log (id_mesin);
+";
+
+        public static void MigrasiV9(SQLiteConnection c)
+        {
+            int versi = Convert.ToInt32(Skalar(c, "PRAGMA user_version"));
+            if (versi >= 9) { return; }
+            using (SQLiteTransaction t = c.BeginTransaction())
+            {
+                using (SQLiteCommand cmd = new SQLiteCommand(SkemaV9, c, t)) { cmd.ExecuteNonQuery(); }
+                using (SQLiteCommand cmd2 = new SQLiteCommand("PRAGMA user_version = 9", c, t)) { cmd2.ExecuteNonQuery(); }
+                t.Commit();
+            }
+        }
+
         public static void MigrasiV8(SQLiteConnection c)
         {
             int versi = Convert.ToInt32(Skalar(c, "PRAGMA user_version"));
@@ -415,7 +443,7 @@ CREATE TABLE IF NOT EXISTS template_master (
                 MigrasiV3(c);
                 MigrasiV4(c);
                 MigrasiV5(c);
-                MigrasiV6(c); MigrasiV7(c); MigrasiV8(c);
+                MigrasiV6(c); MigrasiV7(c); MigrasiV8(c); MigrasiV9(c);
                 return c;
             }
             catch

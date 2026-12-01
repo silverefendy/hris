@@ -111,7 +111,7 @@ namespace HrisDeviceTool
             kanan.Dock = DockStyle.Right;
             kanan.FlowDirection = FlowDirection.RightToLeft;
             kanan.WrapContents = false;
-            kanan.Width = 760;
+            kanan.Width = 840;
             Button bUser = Gaya.Tombol("Ambil user dari mesin...", 180, ambilUser);
             Gaya.Utama(bUser);
             kanan.Controls.Add(bUser);
@@ -119,6 +119,7 @@ namespace HrisDeviceTool
             kanan.Controls.Add(Gaya.Tombol("Salin dari HRIS...", 150, salinHris));
             kanan.Controls.Add(Gaya.Tombol("Ekspor CSV", 100, delegate { if (!Peran.Boleh("OnEksporKaryawan")) return; AuditLog.Kat = "sistem"; Ekspor(); }));
             kanan.Controls.Add(Gaya.Tombol("Muat ulang", 100, delegate { Muat(); }));
+            kanan.Controls.Add(Gaya.Tombol("Master user...", 120, delegate { if (!Peran.Boleh("OnLihatMaster")) return; AuditLog.Kat = "sistem"; using (MasterForm mf = new MasterForm()) { mf.ShowDialog(this); } }));
             baris1.Controls.Add(lc);
             baris1.Controls.Add(txtCari);
             baris1.Controls.Add(kanan);
