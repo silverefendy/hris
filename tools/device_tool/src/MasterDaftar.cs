@@ -76,7 +76,7 @@ namespace HrisDeviceTool.Data
                     if (hitung.TryGetValue(m.Id, out h))
                     {
                         m.JumlahMesin = h.JumlahMesin;
-                        m.Catatan = string.Join("; ", h.Catatan.ToArray());
+                        if (m.Status == "draf" || m.Status == "konflik") { m.Catatan = string.Join("; ", h.Catatan.ToArray()); }
                     }
                     hasil.Add(m);
                 }

@@ -10,7 +10,8 @@ using HrisDeviceTool.Data;
 
 namespace HrisDeviceTool
 {
-    // Layar Master user: hanya melihat dan ekspor CSV. Tidak mengubah database dan tidak menyentuh mesin.
+    // Layar Master user: melihat, menyaring, mengekspor CSV, dan mengubah master (nama, konflik, nonaktif).
+    // Setiap perubahan tercatat di master_log. Tidak menyentuh mesin.
     public class MasterForm : Form
     {
         static readonly string[] NamaSaring = { "Semua", "Draf", "Konflik", "Belum ada di HRIS", "Nama kosong" };
@@ -24,10 +25,10 @@ namespace HrisDeviceTool
 
         public MasterForm()
         {
-            Text = "Master user (hanya melihat)";
+            Text = "Master user";
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(1100, 620);
-            MinimumSize = new Size(820, 420);
+            ClientSize = new Size(1150, 620);
+            MinimumSize = new Size(1000, 420);
             Padding = new Padding(8);
 
             Panel baris1 = new Panel();
@@ -45,9 +46,13 @@ namespace HrisDeviceTool
             kanan.Dock = DockStyle.Right;
             kanan.FlowDirection = FlowDirection.RightToLeft;
             kanan.WrapContents = false;
-            kanan.Width = 260;
+            kanan.Width = 720;
             kanan.Controls.Add(Gaya.Tombol("Ekspor CSV", 100, delegate { Ekspor(); }));
             kanan.Controls.Add(Gaya.Tombol("Muat ulang", 100, delegate { Muat(); }));
+            kanan.Controls.Add(Gaya.Tombol("Aktifkan", 80, delegate { Aktifkan(); }));
+            kanan.Controls.Add(Gaya.Tombol("Nonaktifkan", 100, delegate { Nonaktifkan(); }));
+            kanan.Controls.Add(Gaya.Tombol("Selesaikan konflik...", 160, delegate { Selesaikan(); }));
+            kanan.Controls.Add(Gaya.Tombol("Ubah nama...", 110, delegate { UbahNama(); }));
             baris1.Controls.Add(lc);
             baris1.Controls.Add(txtCari);
             baris1.Controls.Add(kanan);
@@ -116,6 +121,11 @@ namespace HrisDeviceTool
             rb.FlatAppearance.CheckedBackColor = gelap;
         }
 
+        static string Pengguna()
+        {
+            return Environment.UserName + "@" + Environment.MachineName;
+        }
+
         void Muat()
         {
             Cursor = Cursors.WaitCursor;
@@ -173,7 +183,113 @@ namespace HrisDeviceTool
             grid.ClearSelection();
             lblInfo.Text = semua.Count == 0
                 ? "Belum ada master user."
-                : "Menampilkan " + grid.Rows.Count + " dari " + semua.Count + " ID.   Layar ini hanya untuk melihat; perubahan belum tersedia.";
+                : "Menampilkan " + grid.Rows.Count + " dari " + semua.Count + " ID.   Pilih satu baris, lalu pakai tombol di kanan atas untuk mengubah.";
+        }
+
+        BarisMaster Terpilih()
+        {
+            if (grid.CurrentRow == null || grid.CurrentRow.Tag == null)
+            {
+                MessageBox.Show("Pilih satu baris dulu.", "Master user");
+                return null;
+            }
+            return (BarisMaster)grid.CurrentRow.Tag;
+        }
+
+        void PilihId(string id)
+        {
+            foreach (DataGridViewRow r in grid.Rows)
+            {
+                BarisMaster b = r.Tag as BarisMaster;
+                if (b != null && b.Id == id)
+                {
+                    grid.ClearSelection();
+                    grid.CurrentCell = r.Cells[0];
+                    r.Selected = true;
+                    return;
+                }
+            }
+        }
+
+        // Menjalankan satu aksi ubah pada database lokal, lalu memuat ulang dan memilih baris yang sama.
+        void Jalankan(string id, Func<SQLiteConnection, string> aksi, string namaAksi)
+        {
+            string pesan;
+            try
+            {
+                using (SQLiteConnection c = HdtDatabase.Buka(HdtDatabase.BerkasDefault()))
+                {
+                    pesan = aksi(c);
+                }
+            }
+            catch (Exception ex)
+            {
+                pesan = "Gagal: " + ex.Message;
+            }
+            if (pesan.Length > 0)
+            {
+                MessageBox.Show(pesan, "Master user", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            AuditLog.Kat = "sistem";
+            AuditLog.Tulis("Master user " + namaAksi, id);
+            Muat();
+            PilihId(id);
+        }
+
+        void UbahNama()
+        {
+            if (!Peran.Boleh("OnUbahMaster")) return;
+            BarisMaster b = Terpilih();
+            if (b == null) return;
+            string baru = MasterDialog.TanyaNama(this, b.Id, b.Nama);
+            if (baru == null) return;
+            Jalankan(b.Id, delegate (SQLiteConnection c) { return MasterUbah.UbahNama(c, b.Id, baru, Pengguna(), Peran.NamaAktif); }, "ubah nama");
+        }
+
+        void Selesaikan()
+        {
+            if (!Peran.Boleh("OnUbahMaster")) return;
+            BarisMaster b = Terpilih();
+            if (b == null) return;
+            if (b.Status == "nonaktif")
+            {
+                MessageBox.Show("Baris nonaktif. Aktifkan dulu.", "Master user");
+                return;
+            }
+            List<MesinMaster> rincian;
+            try
+            {
+                using (SQLiteConnection c = HdtDatabase.Buka(HdtDatabase.BerkasDefault())) { rincian = MasterUbah.RincianMesin(c, b.Id); }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal membaca rincian mesin: " + ex.Message, "Master user", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            string nama;
+            int priv;
+            if (!MasterDialog.Konflik(this, b.Id, rincian, b.Nama, b.Privilege, out nama, out priv)) return;
+            if (priv > 0 && !Peran.Boleh("OnKonfirmasiPrivilege")) return;
+            Jalankan(b.Id, delegate (SQLiteConnection c) { return MasterUbah.Selesaikan(c, b.Id, nama, priv, Pengguna(), Peran.NamaAktif); }, "selesaikan konflik");
+        }
+
+        void Nonaktifkan()
+        {
+            if (!Peran.Boleh("OnUbahMaster")) return;
+            BarisMaster b = Terpilih();
+            if (b == null) return;
+            if (MessageBox.Show("Nonaktifkan master ID " + b.Id + "?\r\n\r\nBaris tidak dihapus dan bisa diaktifkan kembali.", "Master user",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            Jalankan(b.Id, delegate (SQLiteConnection c) { return MasterUbah.Nonaktifkan(c, b.Id, Pengguna(), Peran.NamaAktif); }, "nonaktifkan");
+        }
+
+        void Aktifkan()
+        {
+            if (!Peran.Boleh("OnUbahMaster")) return;
+            BarisMaster b = Terpilih();
+            if (b == null) return;
+            Jalankan(b.Id, delegate (SQLiteConnection c) { return MasterUbah.Aktifkan(c, b.Id, Pengguna(), Peran.NamaAktif); }, "aktifkan");
         }
 
         void Ekspor()
