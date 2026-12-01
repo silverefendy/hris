@@ -48,6 +48,11 @@ public static class LaporanMaster
             Console.WriteLine("    karena privilege                 : " + lap.KonflikPrivilege);
             Console.WriteLine("    karena nomor kartu               : " + lap.KonflikKartu);
             Console.WriteLine("    karena id_finger ganda di HRIS   : " + lap.KonflikHris);
+            Console.WriteLine("Nama diisi dari HRIS (siap)          : " + lap.NamaDariHris);
+            Console.WriteLine("Nama beda tanda baca (siap)          : " + lap.NamaTandaBaca);
+            Console.WriteLine("Nama typo (konflik ringan)           : " + lap.NamaTypo);
+            Console.WriteLine("Nama mirip (konflik ringan)          : " + lap.NamaMirip);
+            Console.WriteLine("Nama beda total (tinjau HRD)         : " + lap.NamaBeda);
             Console.WriteLine("Calon master belum ada di HRIS       : " + lap.TanpaHris);
             Console.WriteLine("id_finger di HRIS tanpa user di mesin: " + lap.HrisTanpaMesin);
 

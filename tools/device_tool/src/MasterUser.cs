@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
+using System.Text;
 
 namespace HrisDeviceTool.Data
 {
@@ -13,6 +14,7 @@ namespace HrisDeviceTool.Data
         public string Dokumen;
         public int JumlahMesin;
         public string Status;
+        public string JenisNama = "";
         public List<string> Catatan = new List<string>();
         public List<string> Varian = new List<string>();
     }
@@ -32,6 +34,11 @@ namespace HrisDeviceTool.Data
         public int KonflikHris;
         public int TanpaHris;
         public int HrisTanpaMesin;
+        public int NamaDariHris;
+        public int NamaTandaBaca;
+        public int NamaTypo;
+        public int NamaMirip;
+        public int NamaBeda;
     }
 
     // Menyusun calon master user dari snapshot mesin. Hanya membaca, tidak menulis apa pun.
@@ -64,16 +71,60 @@ namespace HrisDeviceTool.Data
             return true;
         }
 
+        static string Norm(string s)
+        {
+            StringBuilder b = new StringBuilder();
+            foreach (char ch in s)
+            {
+                if (char.IsLetterOrDigit(ch)) { b.Append(char.ToUpperInvariant(ch)); }
+            }
+            return b.ToString();
+        }
+
+        static int Jarak(string a, string b)
+        {
+            int[,] d = new int[a.Length + 1, b.Length + 1];
+            for (int i = 0; i <= a.Length; i++) { d[i, 0] = i; }
+            for (int j = 0; j <= b.Length; j++) { d[0, j] = j; }
+            for (int i = 1; i <= a.Length; i++)
+            {
+                for (int j = 1; j <= b.Length; j++)
+                {
+                    int c = a[i - 1] == b[j - 1] ? 0 : 1;
+                    d[i, j] = Math.Min(Math.Min(d[i - 1, j] + 1, d[i, j - 1] + 1), d[i - 1, j - 1] + c);
+                }
+            }
+            return d[a.Length, b.Length];
+        }
+
+        // Benar bila semua kunci adalah awalan dari kunci terpanjang.
+        static bool Rantai(List<string> kunci)
+        {
+            string panjang = kunci[0];
+            foreach (string k in kunci)
+            {
+                if (k.Length > panjang.Length) { panjang = k; }
+            }
+            foreach (string k in kunci)
+            {
+                if (!panjang.StartsWith(k, StringComparison.Ordinal)) { return false; }
+            }
+            return true;
+        }
+
         public static MasterLaporan Hitung(SQLiteConnection c)
         {
             MasterLaporan lap = new MasterLaporan();
 
             Dictionary<string, List<string>> hris = new Dictionary<string, List<string>>();
-            using (SQLiteCommand cmd = new SQLiteCommand("SELECT dokumen, id_finger FROM karyawan_hris", c))
+            Dictionary<string, string> hrisNama = new Dictionary<string, string>();
+            using (SQLiteCommand cmd = new SQLiteCommand("SELECT dokumen, id_finger, nama FROM karyawan_hris", c))
             using (SQLiteDataReader r = cmd.ExecuteReader())
             {
                 while (r.Read())
                 {
+                    string dok = Convert.ToString(r.GetValue(0));
+                    hrisNama[dok] = r.IsDBNull(2) ? "" : Rapikan(Convert.ToString(r.GetValue(2)));
                     string idf = r.IsDBNull(1) ? "" : Rapikan(Convert.ToString(r.GetValue(1)));
                     if (idf.Length == 0) { continue; }
                     List<string> daftar;
@@ -82,7 +133,7 @@ namespace HrisDeviceTool.Data
                         daftar = new List<string>();
                         hris[idf] = daftar;
                     }
-                    daftar.Add(Convert.ToString(r.GetValue(0)));
+                    daftar.Add(dok);
                 }
             }
 
@@ -138,12 +189,26 @@ namespace HrisDeviceTool.Data
                 b.JumlahMesin = isi.Mesin.Count;
                 bool konflik = false;
 
+                List<string> dokHris;
+                bool adaHris = hris.TryGetValue(id, out dokHris);
+
                 // Nama
                 if (isi.Nama.Count == 0)
                 {
-                    konflik = true;
-                    lap.KonflikNama++;
-                    b.Catatan.Add("tanpa nama di semua mesin");
+                    string namaHris = null;
+                    if (adaHris && dokHris.Count == 1 && hrisNama.ContainsKey(dokHris[0])) { namaHris = hrisNama[dokHris[0]]; }
+                    if (!string.IsNullOrEmpty(namaHris))
+                    {
+                        b.Nama = namaHris;
+                        lap.NamaDariHris++;
+                        b.Catatan.Add("nama dari HRIS (tanpa nama di mesin)");
+                    }
+                    else
+                    {
+                        konflik = true;
+                        lap.KonflikNama++;
+                        b.Catatan.Add("tanpa nama di semua mesin");
+                    }
                 }
                 else
                 {
@@ -178,8 +243,6 @@ namespace HrisDeviceTool.Data
                     }
                     else
                     {
-                        konflik = true;
-                        lap.KonflikNama++;
                         string pilih = kunci[0];
                         foreach (string k in kunci)
                         {
@@ -187,34 +250,66 @@ namespace HrisDeviceTool.Data
                         }
                         b.Nama = asli[pilih];
                         foreach (string k in kunci) { b.Varian.Add(asli[k]); }
-                        b.Catatan.Add("nama berbeda (" + kunci.Count + " varian)");
+
+                        List<string> nk = new List<string>();
+                        foreach (string k in kunci)
+                        {
+                            string x = Norm(k);
+                            if (!nk.Contains(x)) { nk.Add(x); }
+                        }
+                        if (nk.Count == 1 || Rantai(nk))
+                        {
+                            b.JenisNama = "tanda_baca";
+                            lap.NamaTandaBaca++;
+                            b.Catatan.Add("nama beda tanda baca/spasi, dipakai varian terbanyak");
+                        }
+                        else
+                        {
+                            int min = int.MaxValue;
+                            for (int i = 0; i < nk.Count; i++)
+                            {
+                                for (int j = i + 1; j < nk.Count; j++) { min = Math.Min(min, Jarak(nk[i], nk[j])); }
+                            }
+                            if (min <= 2) { b.JenisNama = "typo"; lap.NamaTypo++; }
+                            else if (min <= 5) { b.JenisNama = "mirip"; lap.NamaMirip++; }
+                            else { b.JenisNama = "beda_total"; lap.NamaBeda++; }
+                            konflik = true;
+                            lap.KonflikNama++;
+                            b.Catatan.Add("nama berbeda (" + b.JenisNama + ", " + kunci.Count + " varian)");
+                        }
                     }
                 }
 
-                // Privilege: bila berbeda, konflik dan usulan terendah
+                // Privilege: mayoritas; seri jatuh ke terendah; bila berbeda tetap konflik
                 if (isi.Privilege.Count > 0)
                 {
-                    int terendah = isi.Privilege[0];
-                    bool beda = false;
+                    Dictionary<int, int> cp = new Dictionary<int, int>();
                     foreach (int p in isi.Privilege)
                     {
-                        if (p != isi.Privilege[0]) { beda = true; }
-                        if (p < terendah) { terendah = p; }
+                        int n;
+                        cp.TryGetValue(p, out n);
+                        cp[p] = n + 1;
                     }
-                    b.Privilege = terendah;
-                    if (beda)
+                    int pilihP = isi.Privilege[0];
+                    int maks = 0;
+                    foreach (KeyValuePair<int, int> kv in cp)
+                    {
+                        if (kv.Value > maks || (kv.Value == maks && kv.Key < pilihP))
+                        {
+                            maks = kv.Value;
+                            pilihP = kv.Key;
+                        }
+                    }
+                    b.Privilege = pilihP;
+                    if (cp.Count > 1)
                     {
                         konflik = true;
                         lap.KonflikPrivilege++;
-                        List<int> pilihan = new List<int>();
-                        foreach (int p in isi.Privilege)
-                        {
-                            if (!pilihan.Contains(p)) { pilihan.Add(p); }
-                        }
-                        pilihan.Sort();
+                        List<int> urut = new List<int>(cp.Keys);
+                        urut.Sort();
                         List<string> teks = new List<string>();
-                        foreach (int p in pilihan) { teks.Add(p.ToString()); }
-                        b.Catatan.Add("privilege berbeda: " + string.Join(",", teks.ToArray()) + " (usulan terendah)");
+                        foreach (int p in urut) { teks.Add(p + " (" + cp[p] + " mesin)"); }
+                        b.Catatan.Add("privilege berbeda: " + string.Join(", ", teks.ToArray()) + "; usulan " + pilihP + " (mayoritas, seri = terendah)");
                     }
                 }
 
@@ -238,18 +333,17 @@ namespace HrisDeviceTool.Data
                 }
 
                 // Dokumen HRIS
-                List<string> dok;
-                if (hris.TryGetValue(id, out dok))
+                if (adaHris)
                 {
-                    if (dok.Count == 1)
+                    if (dokHris.Count == 1)
                     {
-                        b.Dokumen = dok[0];
+                        b.Dokumen = dokHris[0];
                     }
                     else
                     {
                         konflik = true;
                         lap.KonflikHris++;
-                        b.Catatan.Add("id_finger sama dipakai " + dok.Count + " dokumen HRIS");
+                        b.Catatan.Add("id_finger sama dipakai " + dokHris.Count + " dokumen HRIS");
                     }
                 }
                 else

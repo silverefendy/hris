@@ -103,6 +103,16 @@ public static class UjiMasterUser
             U(c, "B", "12009", "  ", 0, null);
             U(c, "A", "12010", "", 0, null);
             U(c, "B", "12010", "ANI", 0, null);
+            U(c, "A", "12011", "ANI-RAHMA", 0, null);
+            U(c, "B", "12011", "ANI RAHMA", 0, null);
+            U(c, "A", "12012", "SITI", 0, null);
+            U(c, "B", "12012", "SITA", 0, null);
+            U(c, "A", "12013", "AGUSTINA", 0, null);
+            U(c, "B", "12013", "BAMBANG", 0, null);
+            U(c, "A", "12014", "IRA", 3, null);
+            U(c, "B", "12014", "IRA", 3, null);
+            U(c, "C", "12014", "IRA", 0, null);
+            U(c, "A", "12015", "", 0, null);
             U(c, "A", "9869", "ANDI", 0, null);
             U(c, "A", "9990", "BAYU", 0, null);
             U(c, "A", "99901", "UJI", 0, null);
@@ -111,11 +121,12 @@ public static class UjiMasterUser
             H(c, "EMP-7A", "Rini A", "12007");
             H(c, "EMP-7B", "Rini B", "12007");
             H(c, "EMP-13", "Zed", "13000");
+            H(c, "EMP-15", "Tono", "12015");
 
             MasterLaporan lap = MasterUser.Hitung(c);
 
-            Cek("H1", "ringkasan dasar: 16 ID berbeda tidak, 14 ID, 12 calon master, 1 ID uji, 1 bukan angka",
-                lap.BarisUserMesin == baris && lap.IdBerbeda == 14 && lap.Baris.Count == 12
+            Cek("H1", "ringkasan dasar: 19 ID, 17 calon master, 1 ID uji, 1 bukan angka",
+                lap.BarisUserMesin == baris && lap.IdBerbeda == 19 && lap.Baris.Count == 17
                 && lap.IdUji.Count == 1 && lap.IdUji[0] == "99901"
                 && lap.BukanAngka.Count == 1 && lap.BukanAngka[0].StartsWith("WPH-24060"),
                 lap.BarisUserMesin + "/" + lap.IdBerbeda + "/" + lap.Baris.Count);
@@ -130,11 +141,11 @@ public static class UjiMasterUser
                 b2 != null && b2.Status == "siap" && b2.Nama == "Muhammad Sarbaini SE" && Ada(b2, "terpotong"), "");
 
             MasterBaris b3 = Cari(lap, "12003");
-            Cek("H4", "12003: nama berbeda jadi konflik dengan 2 varian",
-                b3 != null && b3.Status == "konflik" && b3.Nama != null && b3.Varian.Count == 2, "");
+            Cek("H4", "12003: nama berbeda jadi konflik jenis mirip dengan 2 varian",
+                b3 != null && b3.Status == "konflik" && b3.Nama != null && b3.Varian.Count == 2 && b3.JenisNama == "mirip", "");
 
             MasterBaris b4 = Cari(lap, "12004");
-            Cek("H5", "12004: privilege berbeda jadi konflik, usulan terendah 0",
+            Cek("H5", "12004: privilege 0 vs 14 seri, konflik, usulan terendah 0",
                 b4 != null && b4.Status == "konflik" && b4.Privilege.HasValue && b4.Privilege.Value == 0 && Ada(b4, "privilege"), "");
 
             MasterBaris b5 = Cari(lap, "12005");
@@ -149,20 +160,40 @@ public static class UjiMasterUser
 
             MasterBaris b9 = Cari(lap, "12009");
             MasterBaris b10 = Cari(lap, "12010");
-            Cek("H8", "tanpa nama sama sekali jadi konflik; nama kosong di satu mesin tidak menghalangi",
+            Cek("H8", "tanpa nama sama sekali dan tanpa HRIS jadi konflik; nama kosong di satu mesin tidak menghalangi",
                 b9 != null && b9.Status == "konflik" && b10 != null && b10.Status == "siap" && b10.Nama == "ANI", "");
 
             Cek("H9", "ID 9869 dan 9990 tetap calon master (bukan ID uji)",
                 Cari(lap, "9869") != null && Cari(lap, "9990") != null && Cari(lap, "9990").Status == "siap", "");
 
-            Cek("H10", "hitungan: 7 siap, 5 konflik (nama 2, privilege 1, kartu 1, HRIS 1), 10 tanpa HRIS, 1 HRIS tanpa mesin",
-                lap.Siap == 7 && lap.Konflik == 5 && lap.KonflikNama == 2 && lap.KonflikPrivilege == 1
-                && lap.KonflikKartu == 1 && lap.KonflikHris == 1 && lap.TanpaHris == 10 && lap.HrisTanpaMesin == 1,
+            Cek("H10", "hitungan: 9 siap, 8 konflik (nama 4, privilege 2, kartu 1, HRIS 1), 14 tanpa HRIS, 1 HRIS tanpa mesin",
+                lap.Siap == 9 && lap.Konflik == 8 && lap.KonflikNama == 4 && lap.KonflikPrivilege == 2
+                && lap.KonflikKartu == 1 && lap.KonflikHris == 1 && lap.TanpaHris == 14 && lap.HrisTanpaMesin == 1,
                 lap.Siap + "/" + lap.Konflik + "/" + lap.KonflikNama + "/" + lap.KonflikPrivilege + "/" + lap.KonflikKartu + "/" + lap.KonflikHris + "/" + lap.TanpaHris + "/" + lap.HrisTanpaMesin);
 
             Cek("H11", "tidak menulis: user_master kosong, user_mesin tidak berubah",
                 Skalar(c, "SELECT COUNT(*) FROM user_master") == 0
                 && Skalar(c, "SELECT COUNT(*) FROM user_mesin") == baris, "");
+
+            MasterBaris b11 = Cari(lap, "12011");
+            Cek("H12", "12011: beda tanda baca saja jadi siap, tercatat tanda baca",
+                b11 != null && b11.Status == "siap" && b11.Nama != null && Ada(b11, "tanda baca") && lap.NamaTandaBaca == 1, "");
+
+            MasterBaris b12 = Cari(lap, "12012");
+            MasterBaris b13 = Cari(lap, "12013");
+            Cek("H13", "klasifikasi nama: SITI/SITA typo, AGUSTINA/BAMBANG beda total, keduanya konflik",
+                b12 != null && b12.Status == "konflik" && b12.JenisNama == "typo"
+                && b13 != null && b13.Status == "konflik" && b13.JenisNama == "beda_total"
+                && lap.NamaTypo == 1 && lap.NamaMirip == 1 && lap.NamaBeda == 1,
+                lap.NamaTypo + "/" + lap.NamaMirip + "/" + lap.NamaBeda);
+
+            MasterBaris b14 = Cari(lap, "12014");
+            Cek("H14", "12014: privilege 3,3,0 jadi konflik, usulan mayoritas 3",
+                b14 != null && b14.Status == "konflik" && b14.Privilege.HasValue && b14.Privilege.Value == 3 && Ada(b14, "mayoritas"), "");
+
+            MasterBaris b15 = Cari(lap, "12015");
+            Cek("H15", "12015: tanpa nama di mesin, nama diisi dari HRIS, siap",
+                b15 != null && b15.Status == "siap" && b15.Nama == "Tono" && b15.Dokumen == "EMP-15" && lap.NamaDariHris == 1, "");
         }
     }
 }
