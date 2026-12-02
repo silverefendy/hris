@@ -130,13 +130,14 @@ def _tgl_ringkas(baris, batas=5):
     return teks or "-"
 
 
-def hitung_komponen(pay_type, amount, baris, pengali=PENGALI_LEMBUR):
+def hitung_komponen(pay_type, amount, baris, pengali=PENGALI_LEMBUR, insentif=0):
     """Fungsi murni. baris = daftar dict hari kerja (status, scheduled_hours, late_deduction_hours,
     early_leave_deduction_hours, overtime_minutes, absence_deducted, absence_class).
 
     Mengembalikan {"error": teks} atau {"komponen", "ringkasan", "catatan", "tarif_jam"}.
     """
     gaji = _d(amount)
+    ins = _d(insentif)
     kali = _d(pengali)
     hadir = [b for b in baris if b.get("status") == "Hadir"]
     tidak_lengkap_semua = [b for b in baris if b.get("status") == "Tidak Lengkap"]
@@ -222,8 +223,29 @@ def hitung_komponen(pay_type, amount, baris, pengali=PENGALI_LEMBUR):
         elif belum_klas:
             catatan.append(_("{0} hari Tidak Hadir belum diklasifikasi: tidak dipotong sampai HRD mengklasifikasi.").format(len(belum_klas)))
     elif pay_type == "Harian":
+        from hris.hris_attendance.services.absence_rule import dibayar_harian
+
         hari_bayar = len(hadir) + len(tl_hadir)
-        tambah("Upah Harian", "Pendapatan", gaji * hari_bayar, "{0} hari Hadir x {1}".format(hari_bayar, _rp(_rupiah(gaji))))
+        cuti_bayar = sakit_bayar = 0
+        for b in absen:
+            pokok_ok, ins_ok = dibayar_harian(cstr(b.get("absence_class")), b.get("absence_deducted"))
+            if pokok_ok and ins_ok:
+                sakit_bayar += 1
+            elif pokok_ok:
+                cuti_bayar += 1
+        hari_pokok = hari_bayar + cuti_bayar + sakit_bayar
+        dasar_pokok = "{0} hari Hadir".format(hari_bayar)
+        if cuti_bayar:
+            dasar_pokok += " + {0} hari Cuti".format(cuti_bayar)
+        if sakit_bayar:
+            dasar_pokok += " + {0} hari Sakit lengkap".format(sakit_bayar)
+        tambah("Upah Harian", "Pendapatan", gaji * hari_pokok, "{0} x {1}".format(dasar_pokok, _rp(_rupiah(gaji))))
+        hari_insentif = hari_bayar + sakit_bayar
+        if ins > 0 and hari_insentif:
+            tambah("Insentif Harian", "Pendapatan", ins * hari_insentif,
+                   "{0} hari (Hadir + Sakit lengkap) x {1}".format(hari_insentif, _rp(_rupiah(ins))))
+        if cuti_bayar or sakit_bayar:
+            catatan.append(_("{0} hari Cuti dan {1} hari Sakit lengkap dibayar sesuai aturan Harian.").format(cuti_bayar, sakit_bayar))
         telat = cepat = lembur = Decimal(0)
         pengali_dipakai = set()
         tanpa_jam = 0
@@ -236,7 +258,7 @@ def hitung_komponen(pay_type, amount, baris, pengali=PENGALI_LEMBUR):
                 if tl > 0 or ce > 0 or lm > 0:
                     tanpa_jam += 1
                 continue
-            per_jam = gaji / jam
+            per_jam = (gaji + ins) / jam
             telat += tl * per_jam
             cepat += ce * per_jam
             kali_b = _d(b.get("pengali")) if b.get("pengali") else kali
@@ -334,6 +356,10 @@ def proses_karyawan(period, he_name):
     if len(baris_gaji) > 1:
         return "dilewati", _("Baris gaji berubah di tengah periode ({0} baris); belum didukung, tangani manual.").format(len(baris_gaji))
     gaji = baris_gaji[0]
+    gaji["incentive_amount"] = (
+        flt(frappe.db.get_value("HRIS Employee Pay", gaji.name, "incentive_amount"))
+        if frappe.db.has_column("HRIS Employee Pay", "incentive_amount") else 0
+    )
     if not boleh_baris(gaji.pay_type):
         return "dilewati", _("Tidak berhak memproses jenis gaji {0}.").format(gaji.pay_type)
 
@@ -369,7 +395,8 @@ def proses_karyawan(period, he_name):
     galat_tanggal = _pasang_pengali_harian(he.department, baris_hitung)
     if galat_tanggal:
         return "dilewati", galat_tanggal
-    hasil = hitung_komponen(gaji.pay_type, gaji.amount, baris_hitung, pengali=pengali_lembur_slip)
+    hasil = hitung_komponen(gaji.pay_type, gaji.amount, baris_hitung, pengali=pengali_lembur_slip,
+                            insentif=gaji.get("incentive_amount") or 0)
     if hasil.get("error"):
         return "dilewati", hasil["error"]
 

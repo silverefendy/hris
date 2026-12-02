@@ -8,7 +8,7 @@ EDIT_ROLES = {"HRIS HR Admin", "HRIS Manager", "System Manager"}
 # Hanya ini yang boleh diubah manusia (K-42). Sisanya hasil layanan hitung.
 EDITABLE = {
 	"review_status", "review_note", "adjustment_hours", "adjustment_reason",
-	"absence_class", "has_doctor_note", "has_supervisor_instruction", "annual_leave_exhausted",
+	"absence_class", "has_doctor_note", "has_doctor_photo", "has_supervisor_instruction", "annual_leave_exhausted",
 	"absence_deducted", "absence_note", "incomplete_outcome", "manual_check_in", "manual_check_out",
 }
 # Diisi controller sendiri.
@@ -153,6 +153,7 @@ class HRISWorkingHour(Document):
 		self.absence_deducted = dipotong(
 			self.absence_class,
 			ada_surat_dokter=self.has_doctor_note,
+			ada_foto_dokter=(self.get("has_doctor_photo") if self.meta.has_field("has_doctor_photo") else None),
 			ada_instruksi_atasan=self.has_supervisor_instruction,
 			cuti_tahunan_habis=self.annual_leave_exhausted,
 			manual=self.absence_deducted,

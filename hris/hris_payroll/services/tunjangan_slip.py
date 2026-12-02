@@ -44,7 +44,9 @@ def susun_tunjangan(he, pay_type, awal, akhir, baris_hitung, giliran=None):
     if not daftar:
         return hasil
     tanggal_hadir = sorted({
-        getdate(b["work_date"]) for b in baris_hitung if b.get("status") == "Hadir" and b.get("work_date")
+        getdate(b["work_date"]) for b in baris_hitung
+        if (b.get("status") == "Hadir" or (b.get("status") == "Tidak Lengkap" and b.get("incomplete_outcome") == "Dihitung Hadir"))
+        and b.get("work_date")
     })
     ikut_pajak = saklar_pajak_hidup()
     for k in daftar:

@@ -64,6 +64,7 @@
   "absence_section",
   "absence_class",
   "has_doctor_note",
+  "has_doctor_photo",
   "has_supervisor_instruction",
   "annual_leave_exhausted",
   "absence_break",
@@ -467,6 +468,13 @@
    "label": "Ada Surat Dokter"
   },
   {
+   "depends_on": "eval:doc.absence_class=='Sakit'",
+   "description": "Foto di lokasi bersama dokter. Sakit tanpa surat dokter dan foto dipotong gaji.",
+   "fieldname": "has_doctor_photo",
+   "fieldtype": "Check",
+   "label": "Ada Foto dengan Dokter"
+  },
+  {
    "depends_on": "eval:doc.absence_class=='Izin'",
    "fieldname": "has_supervisor_instruction",
    "fieldtype": "Check",
@@ -677,7 +685,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-21 12:51:44.612679",
+ "modified": "2026-12-02 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "HRIS Attendance",
  "name": "HRIS Working Hour",

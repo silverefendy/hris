@@ -1,6 +1,6 @@
 {
  "creation": "2026-11-07 09:00:00.000000",
- "modified": "2026-11-18 04:18:31.115173",
+ "modified": "2026-12-02 09:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "doctype": "DocType",
@@ -70,7 +70,15 @@
    "label": "Nominal",
    "reqd": 1,
    "in_list_view": 1,
-   "description": "Bulanan = gaji per bulan. Harian = upah per hari."
+   "description": "Bulanan = gaji per bulan. Harian = upah pokok per hari."
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.pay_type=='Harian'",
+   "description": "Khusus Harian: insentif per hari. Dibayar pada hari Hadir dan Sakit lengkap; dasar lembur dan potongan = nominal + insentif.",
+   "fieldname": "incentive_amount",
+   "fieldtype": "Currency",
+   "label": "Insentif Harian"
   },
   {
    "fieldname": "payroll_schedule",
@@ -135,6 +143,7 @@
   "column_break_1",
   "pay_type",
   "amount",
+  "incentive_amount",
   "payroll_schedule",
   "masa_section",
   "effective_from",

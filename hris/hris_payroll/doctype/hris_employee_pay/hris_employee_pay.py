@@ -12,6 +12,7 @@ TERKUNCI = (
     ("employee", "Karyawan"),
     ("pay_type", "Jenis Gaji"),
     ("amount", "Nominal"),
+    ("incentive_amount", "Insentif Harian"),
     ("payroll_schedule", "Jadwal Gaji"),
     ("effective_from", "Berlaku Dari"),
     ("effective_to", "Berlaku Sampai"),
@@ -90,6 +91,10 @@ class HRISEmployeePay(Document):
     def validate_baru(self):
         if flt(self.amount) <= 0:
             frappe.throw(_("Nominal harus lebih dari 0."))
+        if flt(self.get("incentive_amount")) < 0:
+            frappe.throw(_("Insentif Harian tidak boleh negatif."))
+        if flt(self.get("incentive_amount")) > 0 and self.pay_type != "Harian":
+            frappe.throw(_("Insentif Harian hanya untuk jenis gaji Harian."))
 
         emp = frappe.db.get_value(
             "HRIS Employee", self.employee, ["employee_name", "company"], as_dict=True
@@ -179,7 +184,7 @@ class HRISEmployeePay(Document):
             return
         berubah = []
         for fieldname, label in TERKUNCI:
-            if fieldname == "amount":
+            if fieldname in ("amount", "incentive_amount"):
                 beda = abs(flt(self.get(fieldname)) - flt(lama.get(fieldname))) > 0.0001
             else:
                 beda = cstr(self.get(fieldname) or "") != cstr(lama.get(fieldname) or "")
