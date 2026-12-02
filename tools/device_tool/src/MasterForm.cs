@@ -88,13 +88,17 @@ namespace HrisDeviceTool
                 baris2.Controls.Add(rb);
             }
 
+            Button bBaru = Gaya.Tombol("Karyawan baru...", 140, delegate { KaryawanBaru(); });
+            bBaru.Margin = new Padding(24, 3, 3, 3);
+            baris2.Controls.Add(bBaru);
+
             lblInfo = new Label();
             lblInfo.Dock = DockStyle.Top;
             lblInfo.Height = 24;
             lblInfo.TextAlign = ContentAlignment.MiddleLeft;
 
-            grid = Gaya.Tabel(new string[] { "ID", "Nama", "Privilege", "Kartu", "Dokumen HRIS", "Status", "Jml mesin", "Diubah", "Catatan" },
-                new int[] { 60, 150, 80, 50, 110, 70, 55, 120, 260 });
+            grid = Gaya.Tabel(new string[] { "ID", "Nama", "Privilege", "Kartu", "Dokumen HRIS", "No Induk", "Departemen", "Status", "Jml mesin", "Diubah", "Catatan" },
+                new int[] { 60, 150, 80, 50, 110, 90, 140, 70, 55, 120, 260 });
             grid.Dock = DockStyle.Fill;
             grid.SortCompare += delegate (object o, DataGridViewSortCompareEventArgs e)
             {
@@ -172,9 +176,9 @@ namespace HrisDeviceTool
                 if (!DaftarMaster.Cocok(b, saring, txtCari.Text)) continue;
                 DataGridViewRow r = new DataGridViewRow();
                 r.CreateCells(grid, b.Id, b.Nama, DaftarMaster.NamaPrivilege(b.Privilege), b.Kartu.Length > 0 ? "Ada" : "-",
-                    b.Dokumen, b.Status, b.JumlahMesin, b.Diubah, b.Catatan);
+                    b.Dokumen, b.NoInduk, b.Department, b.Status, b.JumlahMesin, b.Diubah, b.Catatan);
                 r.Tag = b;
-                if (b.Status == "konflik") { r.Cells[5].Style.BackColor = Gaya.Oranye; r.Cells[8].Style.BackColor = Gaya.Oranye; }
+                if (b.Status == "konflik") { r.Cells[7].Style.BackColor = Gaya.Oranye; r.Cells[10].Style.BackColor = Gaya.Oranye; }
                 baris.Add(r);
             }
             grid.Rows.AddRange(baris.ToArray());
@@ -290,6 +294,47 @@ namespace HrisDeviceTool
             BarisMaster b = Terpilih();
             if (b == null) return;
             Jalankan(b.Id, delegate (SQLiteConnection c) { return MasterUbah.Aktifkan(c, b.Id, Pengguna(), Peran.NamaAktif); }, "aktifkan");
+        }
+
+        void KaryawanBaru()
+        {
+            if (!Peran.Boleh("OnUbahMaster")) return;
+            List<string[]> dept;
+            string usulan;
+            string pesan;
+            try
+            {
+                using (SQLiteConnection c = HdtDatabase.Buka(HdtDatabase.BerkasDefault()))
+                {
+                    dept = MasterBaru.DaftarDepartment(c);
+                    usulan = MasterBaru.IdBerikutnya(c, 0, out pesan);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Gagal membaca database: " + ex.Message, "Karyawan baru", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (usulan.Length == 0)
+            {
+                MessageBox.Show(pesan, "Karyawan baru", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            string nama;
+            string induk;
+            string dep;
+            if (!MasterDialog.KaryawanBaru(this, usulan, dept, out nama, out induk, out dep)) return;
+            string idBaru = "";
+            Jalankan(usulan, delegate (SQLiteConnection c)
+            {
+                string hasil = MasterBaru.Buat(c, nama, induk, dep, Pengguna(), Peran.NamaAktif, 0, out idBaru);
+                return hasil;
+            }, "karyawan baru");
+            if (idBaru.Length > 0)
+            {
+                MessageBox.Show("Karyawan baru dibuat dengan ID " + idBaru + ".\r\n\r\nBelum ada di mesin dan belum ada di HRIS.", "Karyawan baru");
+                PilihId(idBaru);
+            }
         }
 
         void Ekspor()

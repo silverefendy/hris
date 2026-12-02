@@ -90,7 +90,7 @@ public static class UjiMasterDaftar
             List<BarisMaster> l = DaftarMaster.Muat(c);
 
             Cek("N1", "skema terbaru v9: tabel master_log ada dan kosong",
-                HdtDatabase.VersiSkema == 9 && Skalar(c, "PRAGMA user_version") == 9 && Skalar(c, "SELECT COUNT(*) FROM master_log") == 0, "");
+                HdtDatabase.VersiSkema >= 9 && Skalar(c, "PRAGMA user_version") == HdtDatabase.VersiSkema && Skalar(c, "SELECT COUNT(*) FROM master_log") == 0, "");
 
             Cek("N2", "Muat: 4 baris, urut angka (900 sebelum 20001)",
                 l.Count == 4 && l[0].Id == "900" && l[1].Id == "20001" && l[3].Id == "20003",

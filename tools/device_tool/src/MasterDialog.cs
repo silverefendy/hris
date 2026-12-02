@@ -50,6 +50,94 @@ namespace HrisDeviceTool
             }
         }
 
+        // Dialog karyawan baru. ID otomatis (tidak bisa diubah). False bila dibatalkan.
+        public static bool KaryawanBaru(IWin32Window pemilik, string idUsulan, List<string[]> department, out string nama, out string noInduk, out string namaDepartment)
+        {
+            nama = "";
+            noInduk = "";
+            namaDepartment = "";
+            using (Form f = new Form())
+            {
+                f.Text = "Karyawan baru";
+                f.FormBorderStyle = FormBorderStyle.FixedDialog;
+                f.StartPosition = FormStartPosition.CenterParent;
+                f.MinimizeBox = false;
+                f.MaximizeBox = false;
+                f.ClientSize = new Size(480, 300);
+
+                Label l0 = new Label();
+                l0.Text = "ID otomatis: " + idUsulan + "   (ID = ID mesin; nomor final ditetapkan saat disimpan)";
+                l0.Location = new Point(12, 12);
+                l0.Size = new Size(456, 20);
+                l0.Font = new Font(f.Font, FontStyle.Bold);
+
+                Label l1 = new Label();
+                l1.Text = "Nama:";
+                l1.Location = new Point(12, 46);
+                l1.AutoSize = true;
+                TextBox tn = new TextBox();
+                tn.Location = new Point(12, 66);
+                tn.Width = 456;
+                tn.MaxLength = MasterUbah.MaksNama;
+
+                Label l2 = new Label();
+                l2.Text = "No Induk (boleh kosong, diisi manual):";
+                l2.Location = new Point(12, 100);
+                l2.AutoSize = true;
+                TextBox ti = new TextBox();
+                ti.Location = new Point(12, 120);
+                ti.Width = 250;
+                ti.MaxLength = 40;
+
+                Label l3 = new Label();
+                l3.Text = "Department (boleh kosong, dilengkapi nanti):";
+                l3.Location = new Point(12, 154);
+                l3.AutoSize = true;
+                ComboBox cd = new ComboBox();
+                cd.DropDownStyle = ComboBoxStyle.DropDownList;
+                cd.Location = new Point(12, 174);
+                cd.Width = 456;
+                cd.Items.Add("(belum dipilih)");
+                foreach (string[] d in department) { cd.Items.Add(d[1]); }
+                cd.SelectedIndex = 0;
+
+                Label l4 = new Label();
+                l4.Text = "Baris baru berstatus manual dan belum ada di mesin maupun di HRIS.";
+                l4.Location = new Point(12, 212);
+                l4.Size = new Size(456, 20);
+                l4.ForeColor = Color.FromArgb(160, 60, 0);
+
+                Button ok = new Button();
+                ok.Text = "Simpan";
+                ok.DialogResult = DialogResult.OK;
+                ok.Location = new Point(288, 254);
+                ok.Size = new Size(85, 30);
+                Button batal = new Button();
+                batal.Text = "Batal";
+                batal.DialogResult = DialogResult.Cancel;
+                batal.Location = new Point(383, 254);
+                batal.Size = new Size(85, 30);
+
+                f.Controls.Add(l0);
+                f.Controls.Add(l1);
+                f.Controls.Add(tn);
+                f.Controls.Add(l2);
+                f.Controls.Add(ti);
+                f.Controls.Add(l3);
+                f.Controls.Add(cd);
+                f.Controls.Add(l4);
+                f.Controls.Add(ok);
+                f.Controls.Add(batal);
+                f.AcceptButton = ok;
+                f.CancelButton = batal;
+                if (f.ShowDialog(pemilik) != DialogResult.OK) { return false; }
+                nama = tn.Text;
+                noInduk = ti.Text;
+                namaDepartment = cd.SelectedIndex > 0 ? department[cd.SelectedIndex - 1][0] : "";
+                return true;
+            }
+        }
+
         static int AwalPrivilege(int? p)
         {
             if (p.HasValue && p.Value >= 0 && p.Value <= 3) { return p.Value; }
