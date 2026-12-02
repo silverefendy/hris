@@ -118,6 +118,7 @@ def _pasang_pengali_harian(department, baris):
                 return _("Hasil pengali lembur tanggal {0} tidak valid: {1}").format(tgl, cstr(hasil))
             cache[kunci] = nilai
         b["pengali"] = cache[kunci]
+    _pasang_pengali_libur(dept, baris)
     return None
 
 
@@ -139,6 +140,8 @@ def hitung_komponen(pay_type, amount, baris, pengali=PENGALI_LEMBUR, insentif=0)
     gaji = _d(amount)
     ins = _d(insentif)
     kali = _d(pengali)
+    # G3b: hari yang punya lembur libur tidak ikut lembur biasa (cegah dobel).
+    baris = [dict(b, overtime_minutes=0) if cstr(b.get("holiday_ot_status")) else b for b in baris]
     hadir = [b for b in baris if b.get("status") == "Hadir"]
     tidak_lengkap_semua = [b for b in baris if b.get("status") == "Tidak Lengkap"]
     # C1: hasil tinjauan HRD. Tanpa hasil (belum ditinjau) diperlakukan seperti sebelumnya.
@@ -286,6 +289,8 @@ def hitung_komponen(pay_type, amount, baris, pengali=PENGALI_LEMBUR, insentif=0)
     else:
         return {"error": _("Jenis gaji tidak dikenal: {0}.").format(pay_type)}
 
+    _lembur_libur(pay_type, baris, hari_kerja, tarif, gaji, ins, tambah, catatan)
+
     if tl_hadir:
         catatan.append(_("{0} hari Tidak Lengkap diputuskan HRD Dihitung Hadir.").format(len(tl_hadir)))
     if tl_absen:
@@ -378,7 +383,7 @@ def proses_karyawan(period, he_name):
         WH,
         filters={"employee": he.erpnext_employee, "work_date": ["between", [str(awal), str(akhir)]]},
         fields=["status", "scheduled_hours", "late_deduction_hours", "early_leave_deduction_hours",
-                "overtime_minutes", "absence_deducted", "absence_class", "work_date"]
+                "overtime_minutes", "absence_deducted", "absence_class", "work_date", "holiday_ot_status", "holiday_ot_approved_minutes"]
         + (["rule_department"] if frappe.db.has_column(WH, "rule_department") else [])
         + (["incomplete_outcome"] if frappe.db.has_column(WH, "incomplete_outcome") else []),
     )
@@ -639,3 +644,66 @@ def get_status(run_id):
     elif status.get("state") == "Berjalan" and umur > RUN_STALE_AFTER:
         status["warning"] = _("Tidak ada kemajuan selama {0} detik. Periksa Error Log dan worker.").format(umur)
     return status
+
+
+
+# G3b: lembur hari libur (hanya menit yang Disetujui HRD di Working Hour).
+def _pasang_pengali_libur(department, baris):
+    """Isi b["pengali_libur"] per tanggal dari holiday_overtime_multiplier. Kosong atau galat = 1."""
+    from hris.hris_payroll.services.department_rule import resolve
+
+    cache = {}
+    for b in baris:
+        if cstr(b.get("holiday_ot_status")) != "Disetujui" or not b.get("work_date"):
+            continue
+        kunci = (b.get("rule_department") or department, getdate(b["work_date"]))
+        if kunci not in cache:
+            try:
+                hasil = resolve(kunci[0], kunci[1], "holiday_overtime_multiplier")
+                nilai = flt(hasil.get("nilai")) if isinstance(hasil, dict) else 0
+            except Exception:  # noqa: BLE001 - aturan kosong berarti 1
+                nilai = 0
+            cache[kunci] = nilai if nilai > 0 else 1
+        b["pengali_libur"] = cache[kunci]
+
+
+def _jam_standar(hari_kerja):
+    """Jam terjadwal yang paling sering muncul di periode (jam standar shift)."""
+    hitung = {}
+    for b in hari_kerja:
+        j = _d(b.get("scheduled_hours"))
+        if j > 0:
+            hitung[j] = hitung.get(j, 0) + 1
+    if not hitung:
+        return Decimal(0)
+    return sorted(hitung.items(), key=lambda kv: (-kv[1], -kv[0]))[0][0]
+
+
+def _lembur_libur(pay_type, baris, hari_kerja, tarif, gaji, ins, tambah, catatan):
+    ok = [b for b in baris if cstr(b.get("holiday_ot_status")) == "Disetujui"
+          and int(b.get("holiday_ot_approved_minutes") or 0) > 0]
+    tunggu = [b for b in baris if cstr(b.get("holiday_ot_status")) == "Menunggu"]
+    if ok:
+        if pay_type == "Bulanan":
+            per_jam = tarif
+        else:
+            jam = _jam_standar(hari_kerja)
+            per_jam = (gaji + ins) / jam if jam > 0 else Decimal(0)
+        if per_jam <= 0:
+            catatan.append(_("Lembur hari libur tidak dihitung: jam standar shift tidak diketahui."))
+        else:
+            total = Decimal(0)
+            menit = 0
+            kali = set()
+            for b in ok:
+                m = int(b.get("holiday_ot_approved_minutes") or 0)
+                p = _d(b.get("pengali_libur")) if b.get("pengali_libur") else Decimal(1)
+                total += Decimal(m) / Decimal(60) * per_jam * p
+                menit += m
+                kali.add(p)
+            tambah("Lembur Hari Libur", "Pendapatan", total, "{0} jam x {1}/jam x {2} ({3})".format(
+                _jam(Decimal(menit) / Decimal(60)), _rp(_rupiah(per_jam)),
+                " / ".join(str(x) for x in sorted(kali)), _tgl_ringkas(ok)))
+    if tunggu:
+        catatan.append(_("Ada {0} hari lembur libur tercatat yang belum ditinjau HRD ({1}); belum dibayar.").format(
+            len(tunggu), _tgl_ringkas(tunggu)))
