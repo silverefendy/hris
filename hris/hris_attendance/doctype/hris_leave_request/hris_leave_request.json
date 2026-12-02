@@ -29,7 +29,9 @@
   "approved_by",
   "apply_log",
   "restore_data",
-  "amended_from"
+  "amended_from",
+  "audit_trail_tab",
+  "audit_trail_html"
  ],
  "fields": [
   {
@@ -127,13 +129,15 @@
    "fieldname": "doctor_letter",
    "fieldtype": "Attach",
    "label": "Surat Dokter",
-   "permlevel": 1
+   "permlevel": 1,
+   "allow_on_submit": 1
   },
   {
    "fieldname": "doctor_photo",
    "fieldtype": "Attach Image",
    "label": "Foto dengan Dokter",
-   "permlevel": 1
+   "permlevel": 1,
+   "allow_on_submit": 1
   },
   {
    "fieldname": "sec_hrd",
@@ -177,6 +181,16 @@
    "read_only": 1,
    "no_copy": 1,
    "print_hide": 1
+  },
+  {
+   "fieldname": "audit_trail_tab",
+   "fieldtype": "Tab Break",
+   "label": "Audit Trail"
+  },
+  {
+   "fieldname": "audit_trail_html",
+   "fieldtype": "HTML",
+   "label": "Audit Trail"
   }
  ],
  "permissions": [

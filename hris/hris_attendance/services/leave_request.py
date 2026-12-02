@@ -184,3 +184,74 @@ def seed_jenis():
         }).insert(ignore_permissions=True)
         print("dibuat:", nama)
     frappe.db.commit()
+
+
+def cek_ganti_bukti(doc):
+    """Dokumen Disetujui: lampiran boleh diganti, tidak boleh dikosongkan bila wajib."""
+    if doc.status != "Disetujui":
+        frappe.throw(_("Lampiran hanya bisa diganti pada permintaan yang Disetujui."))
+    for fn in FIELD_BUKTI:
+        v = doc.get(fn)
+        if v and not v.startswith("/private/"):
+            frappe.throw(_("Lampiran harus diunggah sebagai Private (centang Is Private)."))
+    t = _tipe(doc)
+    if t.requires_doctor_letter and not doc.doctor_letter:
+        frappe.throw(_("Surat Dokter wajib untuk jenis {0}; ganti dengan berkas baru, jangan dikosongkan.").format(doc.leave_type))
+    if t.requires_doctor_photo and not doc.doctor_photo:
+        frappe.throw(_("Foto dengan Dokter wajib untuk jenis {0}; ganti dengan berkas baru, jangan dikosongkan.").format(doc.leave_type))
+
+
+def sinkron_bukti(doc):
+    """Samakan centang bukti di Working Hour yang diterapkan permintaan ini."""
+    from hris.hris_payroll.services.period_lock import is_locked
+
+    erp = _erp(doc)
+    surat = 1 if doc.doctor_letter else 0
+    foto = 1 if doc.doctor_photo else 0
+    for w in frappe.get_all("HRIS Working Hour", filters={"employee": erp, "absence_note": TANDA + doc.name},
+                            fields=["name", "work_date", "has_doctor_note", "has_doctor_photo"]):
+        if (w.has_doctor_note or 0) == surat and (w.has_doctor_photo or 0) == foto:
+            continue
+        if is_locked(erp, w.work_date):
+            frappe.msgprint(_("{0}: periode Final, centang bukti tidak diubah.").format(w.work_date))
+            continue
+        wh = frappe.get_doc("HRIS Working Hour", w.name)
+        wh.has_doctor_note = surat
+        wh.has_doctor_photo = foto
+        wh.save()
+
+
+def isi_dari_cuti(wh, method=None):
+    """doc_events HRIS Working Hour.before_validate.
+
+    Bila Working Hour Tidak Hadir tanpa tap dan belum diklasifikasi, dan ada Leave Request
+    Disetujui yang mencakup tanggalnya, terapkan cuti itu (dengan potret untuk cancel).
+    """
+    if wh.absence_class or wh.status != "Tidak Hadir" or (wh.punch_count or 0) > 0:
+        return
+    if not wh.employee or not wh.work_date:
+        return
+    if not frappe.db.table_exists("HRIS Leave Request"):
+        return
+    rows = frappe.db.sql(
+        """select lr.name from `tabHRIS Leave Request` lr
+           join `tabHRIS Employee` e on e.name = lr.employee
+           where e.erpnext_employee = %s and lr.docstatus = 1 and lr.status = 'Disetujui'
+             and lr.from_date <= %s and lr.to_date >= %s
+           order by lr.creation desc limit 1""",
+        (wh.employee, wh.work_date, wh.work_date),
+    )
+    if not rows:
+        return
+    lr = frappe.get_doc("HRIS Leave Request", rows[0][0])
+    potret = json.loads(lr.restore_data or "{}")
+    if wh.name and wh.name not in potret:
+        potret[wh.name] = _potret(wh)
+        frappe.db.set_value("HRIS Leave Request", lr.name, "restore_data", json.dumps(potret),
+                            update_modified=False)
+    wh.absence_class = lr.absence_class
+    wh.has_doctor_note = 1 if lr.doctor_letter else 0
+    wh.has_doctor_photo = 1 if lr.doctor_photo else 0
+    wh.has_supervisor_instruction = 1 if lr.supervisor_instruction else 0
+    wh.annual_leave_exhausted = 1 if lr.annual_quota_exhausted else 0
+    wh.absence_note = TANDA + lr.name

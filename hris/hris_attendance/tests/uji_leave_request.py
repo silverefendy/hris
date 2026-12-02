@@ -54,6 +54,7 @@ def run():
     frappe.set_user("Administrator")
     try:
         _uji()
+        _uji_tambahan()
     except Exception:
         gagal += 1
         print("GAGAL  galat tak terduga:\n" + frappe.get_traceback())
@@ -133,6 +134,42 @@ def _uji():
 
     ok, m = ditolak(lambda: baru(w.hris, "Izin", hari, hari, status="Ditolak").insert())
     cek("L15", "Ditolak tanpa catatan HRD ditolak", ok, m)
+
+
+
+def _uji_tambahan():
+    from hris.hris_attendance.services.audit_trail import get_audit_trail
+
+    meta = frappe.get_meta("HRIS Leave Request")
+    w = cari_wh("Tidak Hadir")
+    if not w:
+        cek("L16", "data uji tambahan ditemukan", False)
+        return
+    d = baru(w.hris, "Izin", w.work_date, w.work_date,
+             doctor_letter="/private/files/uji_surat.pdf").insert()
+    d.submit()
+    frappe.clear_messages()
+    jejak = get_audit_trail("HRIS Leave Request", d.name)
+    cek("L16", "tab audit trail ada dan riwayat terbaca",
+        meta.get_field("audit_trail_html") is not None and len(jejak) >= 1, "%d baris" % len(jejak))
+
+    tanda = "Leave Request " + d.name
+    frappe.db.set_value("HRIS Working Hour", w.name, {"absence_class": "", "absence_note": "",
+                        "has_doctor_note": 0}, update_modified=False)
+    wh = frappe.get_doc("HRIS Working Hour", w.name)
+    wh.save()
+    wh.reload()
+    cek("L17", "Working Hour disimpan ulang otomatis mengikuti cuti Disetujui",
+        wh.absence_class == "Izin" and wh.absence_note == tanda and wh.has_doctor_note == 1,
+        "%r %r surat=%s" % (wh.absence_class, wh.absence_note, wh.has_doctor_note))
+
+    d.reload()
+    d.doctor_letter = None
+    d.save()
+    frappe.clear_messages()
+    wh.reload()
+    cek("L18", "lampiran dikosongkan (jenis tidak wajib) -> centang Working Hour ikut",
+        wh.has_doctor_note == 0, "surat=%s" % wh.has_doctor_note)
 
 
 jalankan = run

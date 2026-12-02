@@ -15,7 +15,9 @@
   "requires_doctor_letter",
   "requires_doctor_photo",
   "uses_annual_quota",
-  "description"
+  "description",
+  "audit_trail_tab",
+  "audit_trail_html"
  ],
  "fields": [
   {
@@ -65,6 +67,16 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Keterangan"
+  },
+  {
+   "fieldname": "audit_trail_tab",
+   "fieldtype": "Tab Break",
+   "label": "Audit Trail"
+  },
+  {
+   "fieldname": "audit_trail_html",
+   "fieldtype": "HTML",
+   "label": "Audit Trail"
   }
  ],
  "permissions": [

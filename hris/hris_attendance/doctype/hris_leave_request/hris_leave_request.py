@@ -15,3 +15,9 @@ class HRISLeaveRequest(Document):
 
     def on_cancel(self):
         svc.batalkan(self)
+
+    def before_update_after_submit(self):
+        svc.cek_ganti_bukti(self)
+
+    def on_update_after_submit(self):
+        svc.sinkron_bukti(self)
