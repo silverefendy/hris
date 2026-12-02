@@ -1,0 +1,287 @@
+{
+ "doctype": "DocType",
+ "name": "HRIS Leave Request",
+ "module": "HRIS Attendance",
+ "custom": 0,
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "employee",
+  "employee_name",
+  "leave_type",
+  "absence_class",
+  "col1",
+  "from_date",
+  "to_date",
+  "total_days",
+  "status",
+  "sec_alasan",
+  "reason",
+  "supervisor_instruction",
+  "annual_quota_exhausted",
+  "col2",
+  "doctor_letter",
+  "doctor_photo",
+  "sec_hrd",
+  "hrd_note",
+  "approved_by",
+  "apply_log",
+  "restore_data",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Karyawan (HRIS)",
+   "options": "HRIS Employee",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "label": "Nama",
+   "fetch_from": "employee.employee_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "leave_type",
+   "fieldtype": "Link",
+   "label": "Jenis",
+   "options": "HRIS Leave Type",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "absence_class",
+   "fieldtype": "Data",
+   "label": "Kelas Absen",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "Dari",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "Sampai",
+   "reqd": 1
+  },
+  {
+   "fieldname": "total_days",
+   "fieldtype": "Int",
+   "label": "Jumlah Hari",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Diajukan\nDitolak\nDisetujui\nDibatalkan",
+   "default": "Diajukan",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sec_alasan",
+   "fieldtype": "Section Break",
+   "label": "Alasan dan Bukti"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Alasan",
+   "reqd": 1
+  },
+  {
+   "fieldname": "supervisor_instruction",
+   "fieldtype": "Check",
+   "label": "Instruksi Atasan"
+  },
+  {
+   "fieldname": "annual_quota_exhausted",
+   "fieldtype": "Check",
+   "label": "Cuti Tahunan Habis"
+  },
+  {
+   "fieldname": "col2",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "doctor_letter",
+   "fieldtype": "Attach",
+   "label": "Surat Dokter",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "doctor_photo",
+   "fieldtype": "Attach Image",
+   "label": "Foto dengan Dokter",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "sec_hrd",
+   "fieldtype": "Section Break",
+   "label": "Keputusan HRD"
+  },
+  {
+   "fieldname": "hrd_note",
+   "fieldtype": "Small Text",
+   "label": "Catatan HRD",
+   "allow_on_submit": 1
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Disetujui Oleh",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "apply_log",
+   "fieldtype": "Small Text",
+   "label": "Hasil Penerapan ke Working Hour",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "restore_data",
+   "fieldtype": "Long Text",
+   "label": "Potret Working Hour",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "HRIS Leave Request",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "HRIS HR Admin",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1
+  },
+  {
+   "role": "HRIS HR Admin",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "HRIS Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1
+  },
+  {
+   "role": "HRIS Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "HRIS Direksi",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1
+  },
+  {
+   "role": "HRIS Direksi",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 0,
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "export": 1,
+   "report": 1,
+   "print": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "HRIS Payroll Manager",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "HRIS Payroll Admin",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "HRIS Payroll User",
+   "permlevel": 0,
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "states": [],
+ "autoname": "HLR-.YY.MM.-.####",
+ "naming_rule": "Expression (old style)",
+ "is_submittable": 1,
+ "title_field": "employee_name"
+}

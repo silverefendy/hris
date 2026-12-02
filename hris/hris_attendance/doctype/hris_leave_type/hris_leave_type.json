@@ -1,0 +1,127 @@
+{
+ "doctype": "DocType",
+ "name": "HRIS Leave Type",
+ "module": "HRIS Attendance",
+ "custom": 0,
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "leave_type_name",
+  "absence_class",
+  "is_active",
+  "col1",
+  "requires_doctor_letter",
+  "requires_doctor_photo",
+  "uses_annual_quota",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "leave_type_name",
+   "fieldtype": "Data",
+   "label": "Nama Jenis",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "absence_class",
+   "fieldtype": "Select",
+   "label": "Kelas Absen",
+   "options": "Cuti\nSakit\nIzin",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Aktif",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "requires_doctor_letter",
+   "fieldtype": "Check",
+   "label": "Wajib Surat Dokter"
+  },
+  {
+   "fieldname": "requires_doctor_photo",
+   "fieldtype": "Check",
+   "label": "Wajib Foto dengan Dokter"
+  },
+  {
+   "fieldname": "uses_annual_quota",
+   "fieldtype": "Check",
+   "label": "Memakai Jatah Cuti Tahunan"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Keterangan"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "HRIS HR Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "HRIS Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "HRIS Direksi",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "HRIS Payroll Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "HRIS Payroll Admin",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "HRIS Payroll User",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "states": [],
+ "autoname": "field:leave_type_name",
+ "naming_rule": "By fieldname",
+ "title_field": "leave_type_name"
+}

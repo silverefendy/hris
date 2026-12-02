@@ -1,0 +1,186 @@
+"""G2: Cuti, Izin, Sakit (HRIS Leave Request). Terpisah total dari HRMS.
+
+Disetujui (submit) -> Working Hour "Tidak Hadir" tanpa tap diisi kelas absen + bukti.
+Hari dengan tap dianggap Hadir dan dilewati. Periode Final dilewati.
+Sebelum diubah, field klasifikasi/tinjauan Working Hour dipotret ke restore_data.
+Cancel -> Working Hour bertanda nomor ini dikembalikan persis ke potret itu.
+"""
+import json
+
+import frappe
+from frappe import _
+from frappe.utils import add_days, date_diff, getdate
+
+TANDA = "Leave Request "
+FIELD_BUKTI = ("doctor_letter", "doctor_photo")
+FIELD_PULIH = (
+    "absence_class", "has_doctor_note", "has_doctor_photo", "has_supervisor_instruction",
+    "annual_leave_exhausted", "absence_note", "needs_review", "review_status", "review_reason",
+    "review_note", "reviewed_by", "reviewed_on", "classified_by", "classified_on",
+)
+
+
+def _tipe(doc):
+    return frappe.get_cached_doc("HRIS Leave Type", doc.leave_type)
+
+
+def validasi(doc):
+    if not (doc.reason or "").strip():
+        frappe.throw(_("Alasan wajib diisi."))
+    if getdate(doc.to_date) < getdate(doc.from_date):
+        frappe.throw(_("Tanggal Sampai tidak boleh sebelum Tanggal Dari."))
+    doc.total_days = date_diff(doc.to_date, doc.from_date) + 1
+    t = _tipe(doc)
+    if not t.is_active:
+        frappe.throw(_("Jenis {0} tidak aktif.").format(doc.leave_type))
+    doc.absence_class = t.absence_class
+    if doc.docstatus == 0 and doc.status not in ("Diajukan", "Ditolak"):
+        doc.status = "Diajukan"
+    if doc.status == "Ditolak" and not (doc.hrd_note or "").strip():
+        frappe.throw(_("Catatan HRD wajib diisi bila permintaan ditolak."))
+    for fn in FIELD_BUKTI:
+        v = doc.get(fn)
+        if v and not v.startswith("/private/"):
+            frappe.throw(_("Lampiran harus diunggah sebagai Private (centang Is Private)."))
+    if doc.status != "Ditolak":
+        _cek_tumpang(doc)
+
+
+def _cek_tumpang(doc):
+    lain = frappe.get_all(
+        "HRIS Leave Request",
+        filters={
+            "employee": doc.employee, "docstatus": ["<", 2], "status": ["!=", "Ditolak"],
+            "name": ["!=", doc.name or ""], "from_date": ["<=", doc.to_date], "to_date": [">=", doc.from_date],
+        },
+        pluck="name",
+    )
+    if lain:
+        frappe.throw(_("Tanggal bertumpang tindih dengan permintaan lain: {0}").format(", ".join(lain)))
+
+
+def sebelum_setujui(doc):
+    if doc.status == "Ditolak":
+        frappe.throw(_("Permintaan yang Ditolak tidak bisa disetujui. Ubah status ke Diajukan dulu."))
+    t = _tipe(doc)
+    if t.requires_doctor_letter and not doc.doctor_letter:
+        frappe.throw(_("Jenis {0} mewajibkan Surat Dokter.").format(doc.leave_type))
+    if t.requires_doctor_photo and not doc.doctor_photo:
+        frappe.throw(_("Jenis {0} mewajibkan Foto dengan Dokter.").format(doc.leave_type))
+    doc.status = "Disetujui"
+    doc.approved_by = frappe.session.user
+
+
+def _erp(doc):
+    erp = frappe.db.get_value("HRIS Employee", doc.employee, "erpnext_employee")
+    if not erp:
+        frappe.throw(_("HRIS Employee {0} belum tertaut ke Employee ERPNext.").format(doc.employee))
+    return erp
+
+
+def _potret(wh):
+    return {fn: (None if wh.get(fn) is None else str(wh.get(fn))) if fn in ("reviewed_on", "classified_on")
+            else wh.get(fn) for fn in FIELD_PULIH}
+
+
+def terapkan(doc):
+    from hris.hris_payroll.services.period_lock import is_locked
+
+    erp = _erp(doc)
+    tanda = TANDA + doc.name
+    whs = frappe.get_all(
+        "HRIS Working Hour",
+        filters={"employee": erp, "work_date": ["between", [doc.from_date, doc.to_date]]},
+        fields=["name", "work_date", "status", "punch_count", "absence_class"],
+        order_by="work_date asc",
+    )
+    ada = {str(w.work_date) for w in whs}
+    pakai, lewat, potret = [], [], {}
+    for i in range(doc.total_days):
+        hari = str(add_days(doc.from_date, i))
+        if hari not in ada:
+            lewat.append(hari + ": belum ada Working Hour")
+    for w in whs:
+        hari = str(w.work_date)
+        if is_locked(erp, w.work_date):
+            lewat.append(hari + ": periode gaji Final")
+            continue
+        if (w.punch_count or 0) > 0 or w.status in ("Hadir", "Tidak Lengkap"):
+            lewat.append(hari + ": ada tap (dianggap Hadir)")
+            continue
+        if w.status != "Tidak Hadir":
+            lewat.append(hari + ": status " + (w.status or "-"))
+            continue
+        if w.absence_class:
+            lewat.append(hari + ": sudah diklasifikasi " + w.absence_class)
+            continue
+        wh = frappe.get_doc("HRIS Working Hour", w.name)
+        potret[w.name] = _potret(wh)
+        wh.absence_class = doc.absence_class
+        wh.has_doctor_note = 1 if doc.doctor_letter else 0
+        wh.has_doctor_photo = 1 if doc.doctor_photo else 0
+        wh.has_supervisor_instruction = 1 if doc.supervisor_instruction else 0
+        wh.annual_leave_exhausted = 1 if doc.annual_quota_exhausted else 0
+        wh.absence_note = tanda
+        wh.save()
+        pakai.append(hari)
+    log = "Diterapkan (%d): %s" % (len(pakai), ", ".join(pakai) or "-")
+    if lewat:
+        log += "\nDilewati (%d):\n- %s" % (len(lewat), "\n- ".join(lewat))
+    doc.db_set("restore_data", json.dumps(potret))
+    doc.db_set("apply_log", log)
+    frappe.msgprint(log.replace("\n", "<br>"), title=_("Hasil Penerapan"))
+    return pakai, lewat
+
+
+def batalkan(doc):
+    from hris.hris_payroll.services.period_lock import is_locked
+
+    erp = _erp(doc)
+    tanda = TANDA + doc.name
+    potret = json.loads(doc.restore_data or "{}")
+    pulih, lewat = [], []
+    for nama, asal in potret.items():
+        w = frappe.db.get_value("HRIS Working Hour", nama, ["work_date", "absence_note"], as_dict=True)
+        if not w:
+            lewat.append(nama + ": Working Hour sudah tidak ada")
+            continue
+        hari = str(w.work_date)
+        if w.absence_note != tanda:
+            lewat.append(hari + ": sudah diubah HRD sesudah disetujui")
+            continue
+        if is_locked(erp, w.work_date):
+            lewat.append(hari + ": periode gaji Final")
+            continue
+        wh = frappe.get_doc("HRIS Working Hour", nama)
+        for fn, v in asal.items():
+            wh.set(fn, v)
+        wh.save()
+        pulih.append(hari)
+    doc.db_set("status", "Dibatalkan")
+    log = "Dikembalikan (%d): %s" % (len(pulih), ", ".join(pulih) or "-")
+    if lewat:
+        log += "\nTidak dikembalikan: " + "; ".join(lewat)
+    doc.db_set("apply_log", (doc.apply_log or "") + "\n--- Dibatalkan ---\n" + log)
+    frappe.msgprint(log.replace("\n", "<br>"), title=_("Pembatalan"))
+    return pulih, lewat
+
+
+def seed_jenis():
+    """Jenis awal (aman diulang). Dijalankan sekali lewat bench execute."""
+    data = [
+        ("Cuti Tahunan", "Cuti", 0, 0, 1),
+        ("Cuti Khusus", "Cuti", 0, 0, 0),
+        ("Sakit", "Sakit", 1, 1, 0),
+        ("Izin", "Izin", 0, 0, 0),
+    ]
+    for nama, kelas, surat, foto, kuota in data:
+        if frappe.db.exists("HRIS Leave Type", nama):
+            print("sudah ada:", nama)
+            continue
+        frappe.get_doc({
+            "doctype": "HRIS Leave Type", "leave_type_name": nama, "absence_class": kelas, "is_active": 1,
+            "requires_doctor_letter": surat, "requires_doctor_photo": foto, "uses_annual_quota": kuota,
+        }).insert(ignore_permissions=True)
+        print("dibuat:", nama)
+    frappe.db.commit()
