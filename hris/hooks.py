@@ -274,7 +274,7 @@ after_migrate = [
 
 doc_events = {
 	"HRIS Working Hour": {
-		"before_validate": "hris.hris_attendance.services.leave_request.isi_dari_cuti",
+		"before_validate": ["hris.hris_attendance.services.leave_request.isi_dari_cuti", "hris.hris_attendance.services.lembur_libur.catat"],
 	},
 	"HRIS Shift Assignment": {
 	    "on_update": "hris.hris_attendance.services.department_aturan.setelah_simpan_penugasan",

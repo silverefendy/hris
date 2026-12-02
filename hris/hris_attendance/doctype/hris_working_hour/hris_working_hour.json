@@ -45,6 +45,10 @@
   "early_leave_deduction_hours",
   "has_overtime",
   "overtime_type",
+  "holiday_ot_recorded_minutes",
+  "holiday_ot_approved_minutes",
+  "holiday_ot_status",
+  "holiday_ot_note",
   "tab_review",
   "review_section",
   "needs_review",
@@ -351,6 +355,35 @@
    "label": "Jenis Lembur",
    "options": "\nHari Kerja\nHari Libur",
    "read_only": 1
+  },
+  {
+   "fieldname": "holiday_ot_recorded_minutes",
+   "fieldtype": "Int",
+   "label": "Lembur Libur Tercatat (menit)",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Tap terakhir dikurangi tap pertama, dibulatkan ke bawah per 30 menit"
+  },
+  {
+   "fieldname": "holiday_ot_approved_minutes",
+   "fieldtype": "Int",
+   "label": "Lembur Libur Disetujui (menit)",
+   "no_copy": 1,
+   "description": "Diisi HRD, kelipatan 30. Hanya angka ini yang dibayar"
+  },
+  {
+   "fieldname": "holiday_ot_status",
+   "fieldtype": "Select",
+   "label": "Status Lembur Libur",
+   "options": "\nMenunggu\nDisetujui\nDitolak",
+   "no_copy": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "holiday_ot_note",
+   "fieldtype": "Small Text",
+   "label": "Catatan HRD Lembur Libur",
+   "no_copy": 1
   },
   {
    "fieldname": "tab_review",

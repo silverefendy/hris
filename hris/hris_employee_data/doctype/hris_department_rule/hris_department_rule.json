@@ -46,6 +46,12 @@
    "in_list_view": 1
   },
   {
+   "fieldname": "holiday_overtime_multiplier",
+   "fieldtype": "Float",
+   "label": "Pengali Lembur Hari Libur",
+   "description": "Kosong = 1. PP 35/2021 menetapkan mulai 2x; pastikan dengan HRD"
+  },
+  {
    "fieldname": "sb_components",
    "fieldtype": "Section Break",
    "label": "Komponen Gaji"

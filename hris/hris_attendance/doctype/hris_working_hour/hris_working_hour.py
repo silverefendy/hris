@@ -239,3 +239,9 @@ class HRISWorkingHour(Document):
 		else:
 			self.reviewed_by = None
 			self.reviewed_on = None
+
+
+# G3a: field lembur hari libur. Tercatat dan Status diisi hook (lembur_libur.catat);
+# Disetujui dan Catatan diubah HRD. Pemeriksaan role Disetujui/Ditolak ada di lembur_libur.validasi.
+DERIVED = set(DERIVED) | {"holiday_ot_recorded_minutes", "holiday_ot_status"}
+EDITABLE = set(EDITABLE) | {"holiday_ot_approved_minutes", "holiday_ot_note"}
