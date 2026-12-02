@@ -51,19 +51,36 @@ def _tujuan(r, dimensi):
     return t if (t and t != asal) else None
 
 
-def _nilai_hari(s, r, tarif, pengali):
-    """Porsi bruto (Pendapatan) satu hari; rumus sama dengan hitung_komponen di payroll_slip.py."""
+def _nilai_hari(s, r, tarif, pengali, ekstra=None):
+    """Porsi bruto (Pendapatan) satu hari; rumus sama dengan hitung_komponen di payroll_slip.py.
+
+    G4a: Harian memakai pokok + insentif (G1), Cuti/Sakit lengkap Harian dibayar, dan Lembur Hari Libur
+    yang Disetujui (G3b). ekstra = {"ins": insentif harian, "per_jam_libur": upah per jam Harian}.
+    """
+    ekstra = ekstra or {}
+    ins = flt(ekstra.get("ins"))
+    pokok = flt(s.base_amount)
     jumlah = 0.0
-    lembur_jam = flt(r.get("overtime_minutes")) / 60.0
+    lembur_jam = 0.0 if r.get("holiday_ot_status") else flt(r.get("overtime_minutes")) / 60.0
     if s.pay_type == "Bulanan":
         if r.status in HARI_KERJA and flt(s.working_days) > 0:
-            jumlah += flt(s.base_amount) / flt(s.working_days)
+            jumlah += pokok / flt(s.working_days)
         if r.status == "Hadir" and lembur_jam > 0:
             jumlah += lembur_jam * tarif * pengali
-    elif s.pay_type == "Harian" and r.status == "Hadir":
-        jumlah += flt(s.base_amount)
-        if lembur_jam > 0 and flt(r.get("scheduled_hours")) > 0:
-            jumlah += lembur_jam * (flt(s.base_amount) / flt(r.scheduled_hours)) * pengali
+    elif s.pay_type == "Harian":
+        if r.status == "Hadir":
+            jumlah += pokok + ins
+            if lembur_jam > 0 and flt(r.get("scheduled_hours")) > 0:
+                jumlah += lembur_jam * ((pokok + ins) / flt(r.scheduled_hours)) * pengali
+        elif r.status == "Tidak Hadir" and r.get("absence_class"):
+            from hris.hris_attendance.services.absence_rule import dibayar_harian
+
+            pokok_ok, ins_ok = dibayar_harian(r.get("absence_class") or "", r.get("absence_deducted"))
+            if pokok_ok:
+                jumlah += pokok + (ins if ins_ok else 0)
+    if r.get("holiday_ot_status") == "Disetujui":
+        per_jam = tarif if s.pay_type == "Bulanan" else flt(ekstra.get("per_jam_libur"))
+        jumlah += flt(r.get("holiday_ot_approved_minutes")) / 60.0 * per_jam * (flt(r.get("pengali_libur")) or 1.0)
     return jumlah
 # AKHIR_A
 
@@ -82,7 +99,7 @@ def hitung(f):
     slips = frappe.db.sql(
         """
         select name, status, erpnext_employee, department, employee_group, pay_type, base_amount,
-               overtime_multiplier, working_days, scheduled_hours_total, total_earning
+               overtime_multiplier, working_days, scheduled_hours_total, total_earning, employee_pay
         from `tabHRIS Payroll Slip`
         where {0}
         """.format(" and ".join(kond)),
@@ -93,7 +110,8 @@ def hitung(f):
         return [], _("Tidak ada slip pada periode dan status ini.")
 
     kolom = ["employee", "work_date", "status", "scheduled_hours", "overtime_minutes", "department", "employee_group"]
-    for k in ("rule_department", "borrowed_for_group"):
+    for k in ("rule_department", "borrowed_for_group", "absence_class", "absence_deducted",
+              "holiday_ot_status", "holiday_ot_approved_minutes"):
         if frappe.db.has_column(WH, k):
             kolom.append(k)
     emps = list({s.erpnext_employee for s in slips if s.erpnext_employee})
@@ -149,9 +167,10 @@ def hitung(f):
             if galat:
                 peringatan.append(_("Slip {0}: pengali per hari gagal ({1}); memakai pengali slip.").format(s.name, galat))
         tarif = flt(s.base_amount) / flt(s.scheduled_hours_total) if flt(s.scheduled_hours_total) > 0 else 0.0
+        ekstra = _ekstra_harian(s, per_emp.get(s.erpnext_employee, []))
         porsi = {}
         for t, lst in pindah.items():
-            jml = sum(_nilai_hari(s, r, tarif, flt(r.get("pengali")) or default_kali) for r in lst)
+            jml = sum(_nilai_hari(s, r, tarif, flt(r.get("pengali")) or default_kali, ekstra) for r in lst)
             if jml > 0:
                 porsi[t] = _rp(jml)
         total_porsi = sum(porsi.values())
@@ -206,3 +225,22 @@ def periksa(periode):
               "| keluar:", sum(d["pinjaman_keluar"] for d in data), "| masuk:", sum(d["pinjaman_masuk"] for d in data))
         print(pesan.replace("<br>", "\n"))
 # AKHIR
+
+
+
+def _ekstra_harian(s, baris_karyawan):
+    """G4a: insentif harian dan upah per jam lembur libur untuk slip Harian."""
+    ekstra = {"ins": 0.0, "per_jam_libur": 0.0}
+    if s.pay_type != "Harian":
+        return ekstra
+    if s.get("employee_pay") and frappe.db.has_column("HRIS Employee Pay", "incentive_amount"):
+        ekstra["ins"] = flt(frappe.db.get_value("HRIS Employee Pay", s.employee_pay, "incentive_amount"))
+    try:
+        from hris.hris_payroll.services.payroll_slip import _jam_standar
+
+        jam = flt(_jam_standar([r for r in baris_karyawan if r.status in HARI_KERJA]))
+    except Exception:  # noqa: BLE001 - tanpa jam standar, lembur libur tidak dibagi
+        jam = 0.0
+    if jam > 0:
+        ekstra["per_jam_libur"] = (flt(s.base_amount) + ekstra["ins"]) / jam
+    return ekstra
