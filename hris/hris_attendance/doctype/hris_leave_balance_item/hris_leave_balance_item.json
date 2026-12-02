@@ -1,0 +1,73 @@
+{
+ "doctype": "DocType",
+ "name": "HRIS Leave Balance Item",
+ "module": "HRIS Attendance",
+ "custom": 0,
+ "engine": "InnoDB",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "source_type",
+  "source",
+  "from_date",
+  "to_date",
+  "days",
+  "status",
+  "note"
+ ],
+ "fields": [
+  {
+   "fieldname": "source_type",
+   "fieldtype": "Data",
+   "label": "Jenis",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Data",
+   "label": "Sumber",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "Dari",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "Sampai",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "days",
+   "fieldtype": "Int",
+   "label": "Hari",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Data",
+   "label": "Status",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Data",
+   "label": "Keterangan",
+   "in_list_view": 1,
+   "columns": 2
+  }
+ ],
+ "permissions": [],
+ "states": [],
+ "istable": 1,
+ "editable_grid": 1
+}

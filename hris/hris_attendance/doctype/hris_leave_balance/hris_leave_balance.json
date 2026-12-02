@@ -4,21 +4,20 @@
  "module": "HRIS Attendance",
  "custom": 0,
  "engine": "InnoDB",
- "track_changes": 1,
  "sort_field": "modified",
  "sort_order": "DESC",
- "autoname": "format:HLB-{employee}-{year}",
- "naming_rule": "Expression",
- "title_field": "employee_name",
  "field_order": [
   "employee",
   "employee_name",
   "year",
+  "note",
   "col1",
   "allocated",
   "used",
+  "held",
   "remaining",
-  "note",
+  "sec_rincian",
+  "details",
   "audit_trail_tab",
   "audit_trail_html"
  ],
@@ -49,13 +48,18 @@
    "in_standard_filter": 1
   },
   {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Catatan"
+  },
+  {
    "fieldname": "col1",
    "fieldtype": "Column Break",
    "label": ""
   },
   {
    "fieldname": "allocated",
-   "fieldtype": "Float",
+   "fieldtype": "Int",
    "label": "Jatah (hari)",
    "default": "12",
    "reqd": 1,
@@ -64,22 +68,38 @@
   },
   {
    "fieldname": "used",
-   "fieldtype": "Float",
+   "fieldtype": "Int",
    "label": "Terpakai (hari)",
    "read_only": 1,
    "in_list_view": 1
   },
   {
+   "fieldname": "held",
+   "fieldtype": "Int",
+   "label": "Ditahan (hari)",
+   "read_only": 1,
+   "in_list_view": 1,
+   "description": "Cuti disetujui yang harinya belum terjadi"
+  },
+  {
    "fieldname": "remaining",
-   "fieldtype": "Float",
+   "fieldtype": "Int",
    "label": "Sisa (hari)",
    "read_only": 1,
    "in_list_view": 1
   },
   {
-   "fieldname": "note",
-   "fieldtype": "Small Text",
-   "label": "Catatan"
+   "fieldname": "sec_rincian",
+   "fieldtype": "Section Break",
+   "label": "Rincian"
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "Table",
+   "label": "Rincian",
+   "options": "HRIS Leave Balance Item",
+   "read_only": 1,
+   "no_copy": 1
   },
   {
    "fieldname": "audit_trail_tab",
@@ -145,5 +165,9 @@
    "report": 1
   }
  ],
- "states": []
+ "states": [],
+ "track_changes": 1,
+ "autoname": "format:HLB-{employee}-{year}",
+ "naming_rule": "Expression",
+ "title_field": "employee_name"
 }
