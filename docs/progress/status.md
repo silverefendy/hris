@@ -364,3 +364,6 @@ Migrate dan restart selesai. Menunggu uji browser produksi dan pemulihan Serial 
 | Uji endpoint karyawan dan pola shift (`e59dfb9`) | 12 dari 12 dan 8 dari 8 |
 | Regresi (14:37 WIB) | SAMA 86, BEDA 1 (`uji_id_finger`, jumlah uji bertambah), BARU 3, ERROR 0, UKUR 1; patokan belum disimpan |
 | Keputusan | [keputusan-2026-12-01.md](../decisions/keputusan-2026-12-01.md) |
+
+## G1-G4 (2 Des 2026)
+Selesai di hris-uji.local, belum di produksi. Lihat g1-g4-2des2026.md.

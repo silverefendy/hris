@@ -238,3 +238,6 @@ C4 dimigrasi ke produksi 21 Nov 13:23 WIB dan bench direstart 13:24 WIB. Regresi
 
 ## 2026-12-01 (dokumen)
 - Sinkronisasi dokumen yang usang (status K-102, tiga berkas keputusan, testing.md, status.md bagian 25 sampai 30 Nov). Tidak ada perubahan kode pada langkah ini.
+
+## 2026-12-02: G1-G4 (2 Des 2026)
+Gaji Harian, cuti/izin/sakit, lembur hari libur, saldo cuti, dan Cuti Bersama selesai di hris-uji.local (commit 6618765 sampai 85b41e2). Rincian ada di g1-g4-2des2026.md.
