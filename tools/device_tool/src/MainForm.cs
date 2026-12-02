@@ -269,6 +269,7 @@ namespace HrisDeviceTool
             tabsUtama.Padding = new Point(16, 5);
 
             tpKaryawan = new TabPage("Karyawan");
+            MasterForm.AmbilStore = delegate { return st; };
             karyawan = new KaryawanPanel(
                 delegate { if (!Peran.Boleh("OnSimpanUserMesin")) return; AuditLog.Kat = "sistem"; OnSimpanUserMesin(); },
                 delegate { if (!Peran.Boleh("OnSimpanTemplate")) return; AuditLog.Kat = "sidik-jari"; OnSimpanTemplate(null); },

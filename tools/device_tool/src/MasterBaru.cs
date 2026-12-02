@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
+using System.Web.Script.Serialization;
 
 namespace HrisDeviceTool.Data
 {
@@ -72,6 +73,33 @@ namespace HrisDeviceTool.Data
                 return "";
             }
             return k.ToString();
+        }
+
+        // Membaca jawaban get_id_finger_berikutnya: {"message": {"terbesar": 12273, "site": "..."}}. Tanpa jaringan.
+        public static bool BacaJawabanServer(string json, out long terbesar, out string site)
+        {
+            terbesar = 0;
+            site = "";
+            if (string.IsNullOrEmpty(json)) { return false; }
+            try
+            {
+                JavaScriptSerializer js = new JavaScriptSerializer();
+                Dictionary<string, object> akar = js.DeserializeObject(json) as Dictionary<string, object>;
+                if (akar == null || !akar.ContainsKey("message")) { return false; }
+                Dictionary<string, object> m = akar["message"] as Dictionary<string, object>;
+                if (m == null || !m.ContainsKey("terbesar") || m["terbesar"] == null) { return false; }
+                long t = Convert.ToInt64(m["terbesar"]);
+                if (t < 0) { return false; }
+                terbesar = t;
+                if (m.ContainsKey("site") && m["site"] != null) { site = Convert.ToString(m["site"]); }
+                return true;
+            }
+            catch (Exception)
+            {
+                terbesar = 0;
+                site = "";
+                return false;
+            }
         }
 
         // ID berikutnya. terbesarLain = angka terbesar dari sumber lain (misalnya server), 0 bila tidak ada.

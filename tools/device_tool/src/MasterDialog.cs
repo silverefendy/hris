@@ -66,7 +66,7 @@ namespace HrisDeviceTool
                 f.ClientSize = new Size(480, 300);
 
                 Label l0 = new Label();
-                l0.Text = "ID otomatis: " + idUsulan + "   (ID = ID mesin; nomor final ditetapkan saat disimpan)";
+                l0.Text = "ID otomatis: " + idUsulan;
                 l0.Location = new Point(12, 12);
                 l0.Size = new Size(456, 20);
                 l0.Font = new Font(f.Font, FontStyle.Bold);
@@ -102,9 +102,9 @@ namespace HrisDeviceTool
                 cd.SelectedIndex = 0;
 
                 Label l4 = new Label();
-                l4.Text = "Baris baru berstatus manual dan belum ada di mesin maupun di HRIS.";
+                l4.Text = "ID = ID mesin; nomor final ditetapkan saat disimpan. Baris baru berstatus manual dan belum ada di mesin maupun di HRIS.";
                 l4.Location = new Point(12, 212);
-                l4.Size = new Size(456, 20);
+                l4.Size = new Size(456, 36);
                 l4.ForeColor = Color.FromArgb(160, 60, 0);
 
                 Button ok = new Button();

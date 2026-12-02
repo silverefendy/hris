@@ -20,6 +20,7 @@ namespace HrisDeviceTool
         SaringMaster saring = SaringMaster.Semua;
         TextBox txtCari;
         RadioButton[] pilihan = new RadioButton[5];
+        public static Func<Store> AmbilStore;
         DataGridView grid;
         Label lblInfo;
 
@@ -299,6 +300,27 @@ namespace HrisDeviceTool
         void KaryawanBaru()
         {
             if (!Peran.Boleh("OnUbahMaster")) return;
+            long terbesarServer = 0;
+            string sumberId = "lokal";
+            Store stAktif = AmbilStore != null ? AmbilStore() : null;
+            if (stAktif != null)
+            {
+                string siteSrv;
+                string pesanSrv;
+                Cursor = Cursors.WaitCursor;
+                bool srvOk = IdServer.Ambil(stAktif, out terbesarServer, out siteSrv, out pesanSrv);
+                Cursor = Cursors.Default;
+                if (srvOk)
+                {
+                    sumberId = "server " + siteSrv + " + lokal";
+                }
+                else
+                {
+                    terbesarServer = 0;
+                    if (MessageBox.Show("Server tidak dapat dihubungi:\r\n" + pesanSrv + "\r\n\r\nNomor hanya akan dihitung dari database lokal PC ini. Server tidak memesan nomor, jadi jangan lanjut bila ada PC lain yang juga mendaftarkan karyawan.\r\n\r\nLanjut dengan nomor lokal?",
+                        "Karyawan baru", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+                }
+            }
             List<string[]> dept;
             string usulan;
             string pesan;
@@ -307,7 +329,7 @@ namespace HrisDeviceTool
                 using (SQLiteConnection c = HdtDatabase.Buka(HdtDatabase.BerkasDefault()))
                 {
                     dept = MasterBaru.DaftarDepartment(c);
-                    usulan = MasterBaru.IdBerikutnya(c, 0, out pesan);
+                    usulan = MasterBaru.IdBerikutnya(c, terbesarServer, out pesan);
                 }
             }
             catch (Exception ex)
@@ -323,11 +345,11 @@ namespace HrisDeviceTool
             string nama;
             string induk;
             string dep;
-            if (!MasterDialog.KaryawanBaru(this, usulan, dept, out nama, out induk, out dep)) return;
+            if (!MasterDialog.KaryawanBaru(this, usulan + "   [" + sumberId + "]", dept, out nama, out induk, out dep)) return;
             string idBaru = "";
             Jalankan(usulan, delegate (SQLiteConnection c)
             {
-                string hasil = MasterBaru.Buat(c, nama, induk, dep, Pengguna(), Peran.NamaAktif, 0, out idBaru);
+                string hasil = MasterBaru.Buat(c, nama, induk, dep, Pengguna(), Peran.NamaAktif, terbesarServer, out idBaru);
                 return hasil;
             }, "karyawan baru");
             if (idBaru.Length > 0)
