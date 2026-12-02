@@ -1,0 +1,149 @@
+{
+ "doctype": "DocType",
+ "name": "HRIS Leave Balance",
+ "module": "HRIS Attendance",
+ "custom": 0,
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "autoname": "format:HLB-{employee}-{year}",
+ "naming_rule": "Expression",
+ "title_field": "employee_name",
+ "field_order": [
+  "employee",
+  "employee_name",
+  "year",
+  "col1",
+  "allocated",
+  "used",
+  "remaining",
+  "note",
+  "audit_trail_tab",
+  "audit_trail_html"
+ ],
+ "fields": [
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Karyawan (HRIS)",
+   "options": "HRIS Employee",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "label": "Nama",
+   "fetch_from": "employee.employee_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "year",
+   "fieldtype": "Int",
+   "label": "Tahun",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "col1",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "allocated",
+   "fieldtype": "Float",
+   "label": "Jatah (hari)",
+   "default": "12",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "SEMENTARA 12 hari, sisa hangus akhir tahun. Pembagian jatah menunggu konfirmasi HRD."
+  },
+  {
+   "fieldname": "used",
+   "fieldtype": "Float",
+   "label": "Terpakai (hari)",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "remaining",
+   "fieldtype": "Float",
+   "label": "Sisa (hari)",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Catatan"
+  },
+  {
+   "fieldname": "audit_trail_tab",
+   "fieldtype": "Tab Break",
+   "label": "Audit Trail"
+  },
+  {
+   "fieldname": "audit_trail_html",
+   "fieldtype": "HTML",
+   "label": "Audit Trail"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "HRIS HR Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "HRIS Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "HRIS Direksi",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "export": 1,
+   "report": 1
+  },
+  {
+   "role": "HRIS Payroll Manager",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "HRIS Payroll Admin",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "HRIS Payroll User",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "states": []
+}
