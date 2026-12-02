@@ -34,7 +34,7 @@ def cari(sql_status, minimal_tap):
         minimal_tap, as_dict=True)
     for r in rows:
         if not is_locked(r.employee, r.work_date):
-            if minimal_tap < 2 or len(ll.tap_hari(r.employee, r.work_date)) >= 2:
+            if minimal_tap < 2 or ll.menit_tercatat(ll.tap_hari(r.employee, r.work_date)) >= 30:
                 return r
     return None
 

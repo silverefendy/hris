@@ -44,6 +44,10 @@ def validasi(doc):
             frappe.throw(_("Lampiran harus diunggah sebagai Private (centang Is Private)."))
     if doc.status != "Ditolak":
         _cek_tumpang(doc)
+    if _tipe(doc).uses_annual_quota:
+        from hris.hris_attendance.services import saldo_cuti
+
+        saldo_cuti.ringkas_lr(doc)
 
 
 def _cek_tumpang(doc):
@@ -67,6 +71,8 @@ def sebelum_setujui(doc):
         frappe.throw(_("Jenis {0} mewajibkan Surat Dokter.").format(doc.leave_type))
     if t.requires_doctor_photo and not doc.doctor_photo:
         frappe.throw(_("Jenis {0} mewajibkan Foto dengan Dokter.").format(doc.leave_type))
+    if t.uses_annual_quota and (doc.annual_balance_after or 0) < 0:
+        frappe.msgprint(_("Peringatan: sisa cuti tahunan sesudah permintaan ini {0} hari (melebihi jatah). Hari yang melebihi jatah ditandai Cuti Tahunan Habis.").format(doc.annual_balance_after))
     doc.status = "Disetujui"
     doc.approved_by = frappe.session.user
 
@@ -260,46 +266,19 @@ def isi_dari_cuti(wh, method=None):
 
 
 
-# G4b: saldo cuti tahunan. SEMENTARA: 12 hari per tahun kalender, sisa hangus; pembagian menunggu HRD.
-JATAH_DEFAULT = 12
-
-
-def terpakai_jatah(employee, tahun):
-    """Hari kerja (Working Hour) yang diterapkan Cuti Tahunan dalam jatah pada tahun itu."""
-    erp = frappe.db.get_value("HRIS Employee", employee, "erpnext_employee")
-    if not erp:
-        return 0
-    return frappe.db.sql(
-        """select count(*) from `tabHRIS Working Hour` w
-           where w.employee = %s and year(w.work_date) = %s and ifnull(w.annual_leave_exhausted, 0) = 0
-             and w.absence_note in (
-                 select concat('Leave Request ', lr.name) from `tabHRIS Leave Request` lr
-                 join `tabHRIS Leave Type` t on t.name = lr.leave_type
-                 where lr.employee = %s and lr.docstatus = 1 and t.uses_annual_quota = 1)""",
-        (erp, int(tahun), employee),
-    )[0][0]
-
-
-def jatah(employee, tahun):
-    v = frappe.db.get_value("HRIS Leave Balance", {"employee": employee, "year": int(tahun)}, "allocated") \
-        if frappe.db.table_exists("HRIS Leave Balance") else None
-    return JATAH_DEFAULT if v is None else v
-
-
-def sisa_jatah(employee, tahun):
-    return jatah(employee, tahun) - terpakai_jatah(employee, tahun)
-
-
+# G4b-2: saldo cuti ada di services/saldo_cuti.py (dua lapis + Cuti Bersama).
 def _habis(lr, erp, tanggal):
     if lr.annual_quota_exhausted:
         return 1
     if not _tipe(lr).uses_annual_quota:
         return 0
-    return 1 if sisa_jatah(lr.employee, getdate(tanggal).year) <= 0 else 0
+    from hris.hris_attendance.services import saldo_cuti
+
+    return saldo_cuti.habis(lr.employee, tanggal)
 
 
 def perbarui_saldo(doc):
-    """Simpan ulang Leave Balance tahun yang tersentuh permintaan ini (bila ada)."""
+    """Simpan ulang Leave Balance yang tersentuh agar angka tersimpan ikut terbaru."""
     if not _tipe(doc).uses_annual_quota or not frappe.db.table_exists("HRIS Leave Balance"):
         return
     for th in range(getdate(doc.from_date).year, getdate(doc.to_date).year + 1):

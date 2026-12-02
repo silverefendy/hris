@@ -1,0 +1,25 @@
+{
+ "doctype": "DocType",
+ "name": "HRIS Collective Leave Department",
+ "module": "HRIS Attendance",
+ "custom": 0,
+ "engine": "InnoDB",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "field_order": [
+  "department"
+ ],
+ "fields": [
+  {
+   "fieldname": "department",
+   "fieldtype": "Link",
+   "label": "Department",
+   "options": "HRIS Department",
+   "reqd": 1,
+   "in_list_view": 1
+  }
+ ],
+ "permissions": [],
+ "states": [],
+ "istable": 1
+}

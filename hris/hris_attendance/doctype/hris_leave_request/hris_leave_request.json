@@ -16,6 +16,8 @@
   "from_date",
   "to_date",
   "total_days",
+  "annual_balance_before",
+  "annual_balance_after",
   "status",
   "sec_alasan",
   "reason",
@@ -89,6 +91,23 @@
    "fieldtype": "Int",
    "label": "Jumlah Hari",
    "read_only": 1
+  },
+  {
+   "fieldname": "annual_balance_before",
+   "fieldtype": "Int",
+   "label": "Sisa Cuti Tahunan Sebelum",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "eval:doc.absence_class=='Cuti'"
+  },
+  {
+   "fieldname": "annual_balance_after",
+   "fieldtype": "Int",
+   "label": "Sisa Cuti Tahunan Sesudah",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "eval:doc.absence_class=='Cuti'",
+   "description": "Negatif = melebihi jatah"
   },
   {
    "fieldname": "status",

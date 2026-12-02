@@ -50,8 +50,10 @@ def catat(wh, method=None):
         return
     waktu = tap_hari(wh.employee, wh.work_date)
     wh.holiday_ot_recorded_minutes = menit_tercatat(waktu)
-    if waktu and not wh.holiday_ot_status:
+    if wh.holiday_ot_recorded_minutes > 0 and not wh.holiday_ot_status:
         wh.holiday_ot_status = "Menunggu"
+    elif not wh.holiday_ot_recorded_minutes and wh.holiday_ot_status == "Menunggu":
+        wh.holiday_ot_status = ""  # T2: Tercatat 0 tidak masuk daftar tinjauan
     validasi(wh)
 
 
@@ -110,6 +112,9 @@ def isi_awal(dari, sampai, simpan=0):
             kosong += 1
             continue
         m = menit_tercatat(waktu)
+        if not m:
+            kosong += 1
+            continue
         isi += 1
         menit += m
         if int(simpan):
