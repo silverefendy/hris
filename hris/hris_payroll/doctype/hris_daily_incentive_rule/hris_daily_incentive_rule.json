@@ -1,0 +1,100 @@
+{
+ "doctype": "DocType",
+ "name": "HRIS Daily Incentive Rule",
+ "module": "HRIS Payroll",
+ "creation": "2026-12-03 02:25:59.735358",
+ "modified": "2026-12-03 02:25:59.735358",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "custom": 0,
+ "issingle": 1,
+ "engine": "InnoDB",
+ "track_changes": 1,
+ "index_web_pages_for_search": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "fields": [
+  {
+   "fieldname": "rule_section",
+   "fieldtype": "Section Break",
+   "label": "Insentif Harian: hari yang dibayar",
+   "description": "Mengatur hari mana yang dikalikan insentif per hari (nilai dari HRIS Employee Pay) untuk karyawan Harian. Upah pokok tidak diatur di sini. Centang bila insentif tetap dibayar pada hari tersebut."
+  },
+  {
+   "fieldname": "pay_on_cuti",
+   "fieldtype": "Check",
+   "label": "Dibayar saat Cuti",
+   "default": "0",
+   "description": "Nilai awal OFF: sama dengan aturan Harian saat ini."
+  },
+  {
+   "fieldname": "pay_on_izin",
+   "fieldtype": "Check",
+   "label": "Dibayar saat Izin",
+   "default": "0"
+  },
+  {
+   "fieldname": "pay_on_sakit",
+   "fieldtype": "Check",
+   "label": "Dibayar saat Sakit (surat lengkap)",
+   "default": "1"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pay_on_mangkir",
+   "fieldtype": "Check",
+   "label": "Dibayar saat Mangkir",
+   "default": "0",
+   "description": "Termasuk hari Tidak Hadir yang belum diklasifikasi dan kelas Lainnya."
+  },
+  {
+   "fieldname": "pay_on_telat",
+   "fieldtype": "Check",
+   "label": "Dibayar saat Telat",
+   "default": "1",
+   "description": "Bila tidak dicentang, hari Hadir yang ada keterlambatan tidak mendapat insentif."
+  },
+  {
+   "fieldname": "pay_on_pulang_cepat",
+   "fieldtype": "Check",
+   "label": "Dibayar saat Pulang Cepat",
+   "default": "1"
+  }
+ ],
+ "field_order": [
+  "rule_section",
+  "pay_on_cuti",
+  "pay_on_izin",
+  "pay_on_sakit",
+  "column_break_1",
+  "pay_on_mangkir",
+  "pay_on_telat",
+  "pay_on_pulang_cepat"
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "HRIS Payroll Manager",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "HRIS Direksi",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "HRIS Payroll Admin",
+   "read": 1
+  }
+ ]
+}

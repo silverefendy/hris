@@ -10,7 +10,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, cstr, getdate
 
-from hris.hris_payroll.services.komponen_slip import hitung_tunjangan_karyawan
+from hris.hris_payroll.services.komponen_slip import hitung_tunjangan_karyawan, kategori_hari
 
 KATALOG = "HRIS Pay Component"
 PERIOD = "HRIS Payroll Period"
@@ -48,9 +48,18 @@ def susun_tunjangan(he, pay_type, awal, akhir, baris_hitung, giliran=None):
         if (b.get("status") == "Hadir" or (b.get("status") == "Tidak Lengkap" and b.get("incomplete_outcome") == "Dihitung Hadir"))
         and b.get("work_date")
     })
+    hari_status = [
+        {
+            "tanggal": getdate(b["work_date"]), "kategori": kategori_hari(b),
+            "telat": float(b.get("late_deduction_hours") or 0) > 0,
+            "pulang_cepat": float(b.get("early_leave_deduction_hours") or 0) > 0,
+        }
+        for b in baris_hitung
+        if b.get("status") in ("Hadir", "Tidak Lengkap", "Tidak Hadir") and b.get("work_date")
+    ]
     ikut_pajak = saklar_pajak_hidup()
     for k in daftar:
-        r = hitung_tunjangan_karyawan(he.name, k.name, pay_type, str(awal), str(akhir), tanggal_hadir, giliran)
+        r = hitung_tunjangan_karyawan(he.name, k.name, pay_type, str(awal), str(akhir), tanggal_hadir, giliran, hari_status)
         if r.get("error"):
             hasil["galat"].append((k.name, cstr(r["error"])))
             continue

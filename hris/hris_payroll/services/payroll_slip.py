@@ -10,6 +10,7 @@ from frappe.utils import cstr, flt, getdate, now_datetime
 
 from hris.hris_payroll.doctype.hris_employee_pay.hris_employee_pay import boleh_baris
 from hris.hris_payroll.services.giliran_bulan import giliran_bulan
+from hris.hris_payroll.services.komponen_slip import _hari_bayar, kategori_hari
 from hris.hris_payroll.services.payroll_bpjs import hitung_bpjs_slip
 from hris.hris_payroll.services.payroll_pph21 import hitung_pph21_slip
 from hris.hris_payroll.services.tunjangan_slip import (
@@ -131,7 +132,49 @@ def _tgl_ringkas(baris, batas=5):
     return teks or "-"
 
 
-def hitung_komponen(pay_type, amount, baris, pengali=PENGALI_LEMBUR, insentif=0):
+INSENTIF_RULE = "HRIS Daily Incentive Rule"
+ATURAN_INSENTIF_AWAL = {
+    "pay_on_cuti": 0, "pay_on_izin": 0, "pay_on_sakit": 1,
+    "pay_on_mangkir": 0, "pay_on_telat": 1, "pay_on_pulang_cepat": 1,
+}
+
+
+def aturan_insentif_harian():
+    """Toggle insentif Harian dari Single DocType; None bila DocType belum ada (mis. produksi): aturan lama."""
+    if not frappe.db.exists("DocType", INSENTIF_RULE):
+        return None
+    aturan = dict(ATURAN_INSENTIF_AWAL)
+    for k, v in frappe.db.get_singles_dict(INSENTIF_RULE).items():
+        if k in aturan and v not in (None, ""):
+            aturan[k] = int(flt(v))
+    return aturan
+
+
+def _hari_insentif(baris, aturan):
+    """Mengembalikan (jumlah hari yang dikali insentif, teks dasar) menurut toggle."""
+    hari = [
+        {
+            "tanggal": b.get("work_date"), "kategori": kategori_hari(b),
+            "telat": flt(b.get("late_deduction_hours")) > 0,
+            "pulang_cepat": flt(b.get("early_leave_deduction_hours")) > 0,
+        }
+        for b in baris
+        if b.get("status") in ("Hadir", "Tidak Lengkap", "Tidak Hadir")
+    ]
+    tgl_bayar, _nb, _nt = _hari_bayar(hari, aturan)
+    bagian = ["Hadir"]
+    for kunci, nama in (("pay_on_cuti", "Cuti"), ("pay_on_izin", "Izin"), ("pay_on_sakit", "Sakit lengkap"), ("pay_on_mangkir", "Mangkir")):
+        if aturan.get(kunci):
+            bagian.append(nama)
+    teks = " + ".join(bagian)
+    if not aturan.get("pay_on_telat"):
+        teks += ", tanpa hari telat"
+    if not aturan.get("pay_on_pulang_cepat"):
+        teks += ", tanpa hari pulang cepat"
+    return len(tgl_bayar), teks
+
+
+def hitung_komponen(pay_type, amount, baris, pengali=PENGALI_LEMBUR, insentif=0, aturan_insentif=None):
     """Fungsi murni. baris = daftar dict hari kerja (status, scheduled_hours, late_deduction_hours,
     early_leave_deduction_hours, overtime_minutes, absence_deducted, absence_class).
 
@@ -244,9 +287,12 @@ def hitung_komponen(pay_type, amount, baris, pengali=PENGALI_LEMBUR, insentif=0)
             dasar_pokok += " + {0} hari Sakit lengkap".format(sakit_bayar)
         tambah("Upah Harian", "Pendapatan", gaji * hari_pokok, "{0} x {1}".format(dasar_pokok, _rp(_rupiah(gaji))))
         hari_insentif = hari_bayar + sakit_bayar
+        teks_insentif = "Hadir + Sakit lengkap"
+        if aturan_insentif is not None:
+            hari_insentif, teks_insentif = _hari_insentif(baris, aturan_insentif)
         if ins > 0 and hari_insentif:
             tambah("Insentif Harian", "Pendapatan", ins * hari_insentif,
-                   "{0} hari (Hadir + Sakit lengkap) x {1}".format(hari_insentif, _rp(_rupiah(ins))))
+                   "{0} hari ({1}) x {2}".format(hari_insentif, teks_insentif, _rp(_rupiah(ins))))
         if cuti_bayar or sakit_bayar:
             catatan.append(_("{0} hari Cuti dan {1} hari Sakit lengkap dibayar sesuai aturan Harian.").format(cuti_bayar, sakit_bayar))
         telat = cepat = lembur = Decimal(0)
@@ -401,7 +447,7 @@ def proses_karyawan(period, he_name):
     if galat_tanggal:
         return "dilewati", galat_tanggal
     hasil = hitung_komponen(gaji.pay_type, gaji.amount, baris_hitung, pengali=pengali_lembur_slip,
-                            insentif=gaji.get("incentive_amount") or 0)
+                            insentif=gaji.get("incentive_amount") or 0, aturan_insentif=aturan_insentif_harian())
     if hasil.get("error"):
         return "dilewati", hasil["error"]
 

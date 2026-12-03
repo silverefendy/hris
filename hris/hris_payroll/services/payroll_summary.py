@@ -10,7 +10,13 @@ from frappe.utils import cint, flt, getdate
 from hris.hris_payroll.doctype.hris_employee_pay.hris_employee_pay import PERAN_ADMIN, _akses_penuh, _peran
 from hris.hris_payroll.services.department_komponen import resolve_komponen_karyawan
 from hris.hris_payroll.services.giliran_bulan import giliran_bulan
-from hris.hris_payroll.services.komponen_slip import hitung_tunjangan
+from hris.hris_payroll.services.komponen_slip import (
+    _kolom_aturan,
+    aturan_komponen,
+    hitung_tunjangan,
+    kategori_hari,
+    status_aman,
+)
 
 EMP = "HRIS Employee"
 PERIODE = "HRIS Payroll Period"
@@ -46,7 +52,7 @@ def _komponen(tampilkan_nonaktif):
     filters = {} if tampilkan_nonaktif else {"is_active": 1}
     return frappe.get_all(
         KATALOG, filters=filters,
-        fields=["name", "component_name", "component_type", "payment_basis", "monthly_timing", "is_active"],
+        fields=["name", "component_name", "component_type", "payment_basis", "monthly_timing", "is_active", *_kolom_aturan()],
         order_by="name asc",
     )
 
@@ -116,6 +122,17 @@ def _satu_baris(he, rows, whr, komponen, hec, dasar_fn, per_periode, awal, akhir
         )
 
     tgl_hadir = [getdate(r.work_date) for r in whr if r.status == "Hadir"]
+    hari_status = None
+    if per_periode:
+        hari_status = [
+            {
+                "tanggal": getdate(r.work_date), "kategori": kategori_hari(r),
+                "telat": flt(r.get("late_deduction_hours")) > 0,
+                "pulang_cepat": flt(r.get("early_leave_deduction_hours")) > 0,
+            }
+            for r in whr
+            if r.status in HARI_KERJA and r.work_date
+        ]
     n_tl = sum(1 for r in whr if r.status == "Tidak Lengkap")
     hari_kerja = [r for r in whr if r.status in HARI_KERJA]
     if per_periode and not whr and not (pay_type == "Harian" and frappe.conf.get("hris_skip_harian_absen", 0)):
@@ -153,7 +170,7 @@ def _satu_baris(he, rows, whr, komponen, hec, dasar_fn, per_periode, awal, akhir
         hasil = hitung_tunjangan(
             pay_type, k.payment_basis, dasar, daftar, awal, akhir,
             tgl_hadir if per_periode else [akhir],
-            giliran, k.monthly_timing or "Slip Pertama",
+            giliran, k.monthly_timing or "Slip Pertama", status_aman(hari_status), aturan_komponen(k),
         )
         if hasil.get("error"):
             sel[kode] = {"error": hasil["error"]}
@@ -252,7 +269,8 @@ def ambil_data(mode="Per Tanggal", tanggal=None, periode=None, company=None, dep
         for r in frappe.get_all(
             WH,
             filters={"employee": ["in", erp], "work_date": ["between", [str(awal), str(akhir)]]},
-            fields=["employee", "status", "scheduled_hours", "work_date"],
+            fields=["employee", "status", "scheduled_hours", "work_date", "absence_class", "absence_deducted",
+                    "incomplete_outcome", "late_deduction_hours", "early_leave_deduction_hours"],
         ):
             wh.setdefault(r.employee, []).append(r)
 

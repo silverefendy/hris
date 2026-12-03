@@ -126,6 +126,84 @@ def _per_periode(dasar, hec, awal, akhir):
     return {"jumlah": _rupiah(jumlah), "dasar": teks, "janggal": janggal, "peringatan": peringatan}
 
 
+ATURAN_AWAL = {
+    "pay_on_cuti": 1, "pay_on_izin": 0, "pay_on_sakit": 1,
+    "pay_on_mangkir": 0, "pay_on_telat": 1, "pay_on_pulang_cepat": 1,
+}
+KATEGORI_ATURAN = {"Cuti": "pay_on_cuti", "Izin": "pay_on_izin", "Sakit": "pay_on_sakit", "Mangkir": "pay_on_mangkir"}
+_ADA_KOLOM = {}
+
+
+def _kolom_aturan():
+    """Kolom pay_on_* di katalog; kosong bila site belum di-migrate (mis. produksi)."""
+    kunci = frappe.local.site
+    if kunci not in _ADA_KOLOM:
+        _ADA_KOLOM[kunci] = bool(frappe.db.has_column(KATALOG, "pay_on_cuti"))
+    return list(ATURAN_AWAL) if _ADA_KOLOM[kunci] else []
+
+
+def status_aman(hari_status):
+    """hari_status dipakai hanya bila site sudah punya kolom pay_on_*; bila belum, perilaku lama."""
+    return hari_status if _kolom_aturan() else None
+
+
+def aturan_komponen(komp):
+    """Toggle pay_on_* dari baris katalog (None = pakai nilai awal)."""
+    return {k: komp.get(k) for k in ATURAN_AWAL}
+
+
+def kategori_hari(baris):
+    """Kategori satu hari kerja: Hadir, TL, Cuti, Izin, Sakit, Mangkir. baris = dict Working Hour."""
+    status = baris.get("status")
+    if status == "Hadir":
+        return "Hadir"
+    if status == "Tidak Lengkap":
+        hasil = baris.get("incomplete_outcome")
+        if hasil == "Dihitung Hadir":
+            return "Hadir"
+        if hasil == "Dihitung Tidak Hadir":
+            return "Mangkir"
+        return "TL"
+    kelas = baris.get("absence_class") or ""
+    if kelas == "Izin":
+        return "Izin"
+    if kelas in ("Cuti", "Sakit") and not baris.get("absence_deducted"):
+        return kelas
+    return "Mangkir"
+
+
+def _hari_bayar(hari_status, aturan):
+    """hari_status = [{"tanggal", "kategori", "telat", "pulang_cepat"}]. Mengembalikan (tanggal dibayar, jumlah hari dibayar, jumlah hari kerja)."""
+    a = dict(ATURAN_AWAL)
+    a.update({k: v for k, v in (aturan or {}).items() if v is not None})
+    tgl_bayar, n_bayar = [], 0
+    for h in hari_status:
+        kat = h.get("kategori")
+        if kat == "TL":
+            n_bayar += 1
+            continue
+        if kat == "Hadir":
+            ok = (not h.get("telat") or bool(a["pay_on_telat"])) and (
+                not h.get("pulang_cepat") or bool(a["pay_on_pulang_cepat"])
+            )
+        else:
+            ok = bool(a[KATEGORI_ATURAN.get(kat, "pay_on_mangkir")])
+        if ok:
+            tgl_bayar.append(h["tanggal"])
+            n_bayar += 1
+    return tgl_bayar, n_bayar, len(hari_status)
+
+
+def _proporsi(hasil, n_bayar, n_total):
+    """Per Bulan / Per Slip: kurangi proporsional per hari kerja yang tidak dibayar."""
+    if n_bayar is None or not n_total or n_bayar >= n_total or hasil.get("jumlah", 0) <= 0:
+        return hasil
+    hasil = dict(hasil)
+    hasil["jumlah"] = _rupiah(_d(hasil["jumlah"]) * Decimal(n_bayar) / Decimal(n_total))
+    hasil["dasar"] = _("{0}; dibayar proporsional {1} dari {2} hari kerja").format(hasil.get("dasar"), n_bayar, n_total)
+    return hasil
+
+
 def _bukan_giliran(waktu_bayar, giliran):
     """Per Bulan sekali sebulan: True bila slip ini bukan giliran bayar. giliran=None = perilaku lama (tiap slip)."""
     if giliran is None:
@@ -141,7 +219,7 @@ def _teks_bukan_giliran(waktu_bayar):
 
 
 def hitung_tunjangan(pay_type, payment_basis, nilai_dasar, pengecualian, awal, akhir, tanggal_hadir,
-                     giliran=None, waktu_bayar="Slip Pertama"):
+                     giliran=None, waktu_bayar="Slip Pertama", hari_status=None, aturan=None):
     """Fungsi murni.
     nilai_dasar = {"nilai": angka, "berlaku": bool}
     pengecualian = [{name, status, amount, date_from, date_to}]
@@ -161,11 +239,14 @@ def hitung_tunjangan(pay_type, payment_basis, nilai_dasar, pengecualian, awal, a
         ),
         key=lambda x: (x["dari"], str(x["name"] or "")),
     )
+    paid_tgl = n_bayar = n_total = None
+    if hari_status is not None:
+        paid_tgl, n_bayar, n_total = _hari_bayar(hari_status, aturan or {})
     if payment_basis == "Per Bulan" and _bukan_giliran(waktu_bayar, giliran):
         return {"jumlah": 0, "dasar": _teks_bukan_giliran(waktu_bayar), "janggal": [], "peringatan": [], "bukan_giliran": True}
     if payment_basis == "Per Hari Hadir":
-        return _per_hari(dasar, hec, tanggal_hadir)
-    return _per_periode(dasar, hec, awal, akhir)
+        return _per_hari(dasar, hec, tanggal_hadir if paid_tgl is None else paid_tgl)
+    return _proporsi(_per_periode(dasar, hec, awal, akhir), n_bayar, n_total)
 
 
 def ambil_pengecualian(employee, kode, awal, akhir):
@@ -181,11 +262,11 @@ def ambil_pengecualian(employee, kode, awal, akhir):
     )
 
 
-def hitung_tunjangan_karyawan(employee, kode, pay_type, awal, akhir, tanggal_hadir, giliran=None):
+def hitung_tunjangan_karyawan(employee, kode, pay_type, awal, akhir, tanggal_hadir, giliran=None, hari_status=None):
     """Membungkus: baca katalog, nilai dasar (Grup atau Department), dan HEC, lalu hitung."""
     from hris.hris_payroll.services.department_komponen import resolve_komponen_karyawan
 
-    komp = frappe.db.get_value(KATALOG, kode, ["component_name", "component_type", "payment_basis", "monthly_timing"], as_dict=True)
+    komp = frappe.db.get_value(KATALOG, kode, ["component_name", "component_type", "payment_basis", "monthly_timing"] + _kolom_aturan(), as_dict=True)
     if not komp:
         return {"error": _("Komponen {0} tidak ada di katalog.").format(kode)}
     he = frappe.db.get_value("HRIS Employee", employee, ["department", "employee_group", "rule_follow"], as_dict=True)
@@ -199,7 +280,7 @@ def hitung_tunjangan_karyawan(employee, kode, pay_type, awal, akhir, tanggal_had
         ambil_tingkat(he.department, he.employee_group, he.rule_follow, kode, awal, akhir),
     )
     hasil = hitung_tunjangan(pay_type, komp.payment_basis, dasar, pengecualian, awal, akhir, tanggal_hadir,
-                             giliran, komp.monthly_timing or "Slip Pertama")
+                             giliran, komp.monthly_timing or "Slip Pertama", status_aman(hari_status), aturan_komponen(komp))
     if not hasil.get("error"):
         hasil.update({"kode": kode, "nama": komp.component_name or kode,
                       "tipe": komp.component_type, "sumber": dasar.get("sumber")})

@@ -1,6 +1,6 @@
 {
  "creation": "2026-11-13 11:00:00.000000",
- "modified": "2026-11-18 04:18:31.115173",
+ "modified": "2026-12-03 01:53:20.210768",
  "modified_by": "Administrator",
  "owner": "Administrator",
  "doctype": "DocType",
@@ -28,10 +28,18 @@
   {"fieldname": "payment_basis", "fieldtype": "Select", "label": "Dibayar", "options": "Per Slip\nPer Bulan\nPer Hari Hadir", "default": "Per Bulan", "reqd": 1, "in_list_view": 1, "description": "Per Slip: tiap slip. Per Bulan: sekali di slip pertama bulan itu. Per Hari Hadir: nilai x jumlah hari Hadir di periode slip."},
   {"fieldname": "monthly_timing", "fieldtype": "Select", "label": "Waktu Bayar (Per Bulan)", "options": "Slip Pertama\nSlip Terakhir", "default": "Slip Pertama", "depends_on": "eval:doc.payment_basis=='Per Bulan'", "description": "Hanya untuk Dibayar = Per Bulan. Slip Terakhir memberi waktu mengoreksi (misalnya pengecualian) sampai akhir bulan."},
   {"fieldname": "notes", "fieldtype": "Small Text", "label": "Keterangan"},
+  {"fieldname": "absence_rule_section", "fieldtype": "Section Break", "label": "Aturan Hari Tidak Hadir dan Terlambat", "description": "Centang bila komponen ini tetap dibayar pada hari berkategori tersebut. Berlaku untuk Harian dan Bulanan."},
+  {"fieldname": "pay_on_cuti", "fieldtype": "Check", "label": "Dibayar saat Cuti", "default": "1"},
+  {"fieldname": "pay_on_izin", "fieldtype": "Check", "label": "Dibayar saat Izin", "default": "0"},
+  {"fieldname": "pay_on_sakit", "fieldtype": "Check", "label": "Dibayar saat Sakit (surat lengkap)", "default": "1"},
+  {"fieldname": "column_break_2", "fieldtype": "Column Break"},
+  {"fieldname": "pay_on_mangkir", "fieldtype": "Check", "label": "Dibayar saat Mangkir", "default": "0", "description": "Termasuk hari Tidak Hadir yang belum diklasifikasi dan kelas Lainnya."},
+  {"fieldname": "pay_on_telat", "fieldtype": "Check", "label": "Dibayar saat Telat", "default": "1", "description": "Bila tidak dicentang, hari Hadir yang ada keterlambatan dihitung Rp0 untuk komponen ini."},
+  {"fieldname": "pay_on_pulang_cepat", "fieldtype": "Check", "label": "Dibayar saat Pulang Cepat", "default": "1"},
   {"fieldname": "audit_trail_tab", "fieldtype": "Tab Break", "label": "Audit Trail HRIS", "depends_on": "eval:!doc.__islocal"},
   {"fieldname": "audit_trail_html", "fieldtype": "HTML", "label": "Audit Trail"}
  ],
- "field_order": ["details_tab", "component_code", "component_name", "component_type", "is_active", "column_break_1", "is_taxable", "in_bpjs_base", "payment_basis", "monthly_timing", "notes", "audit_trail_tab", "audit_trail_html"],
+ "field_order": ["details_tab", "component_code", "component_name", "component_type", "is_active", "column_break_1", "is_taxable", "in_bpjs_base", "payment_basis", "monthly_timing", "notes", "absence_rule_section", "pay_on_cuti", "pay_on_izin", "pay_on_sakit", "column_break_2", "pay_on_mangkir", "pay_on_telat", "pay_on_pulang_cepat", "audit_trail_tab", "audit_trail_html"],
  "permissions": [
   {"create": 1, "delete": 1, "email": 1, "export": 1, "print": 1, "read": 1, "report": 1, "role": "System Manager", "share": 1, "write": 1, "import": 1},
   {"create": 1, "export": 1, "read": 1, "report": 1, "role": "HRIS Payroll Manager", "write": 1, "import": 1},
