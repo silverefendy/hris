@@ -145,7 +145,7 @@ frappe.pages["payroll-summary"].on_page_load = function (wrapper) {
         html += "<div class='ps-info'>" + __("Klik sel komponen untuk mengatur pengecualian.") + "</div>";
         html += "<div class='table-responsive'><table class='table table-bordered table-sm'><thead><tr>" +
             "<th>" + __("Karyawan") + "</th><th>" + __("Department") + "</th><th>" + __("Grup") + "</th><th>" + __("Jenis") + "</th>" +
-            "<th>" + __("Gaji Pokok") + "</th><th>" + __("Per Hari") + "</th><th>" + __("Per Jam") + "</th>" +
+            "<th>" + __("Gaji Pokok") + "</th><th>" + __("Per Hari") + "</th><th>" + __("Insentif/Hari") + "</th><th>" + __("Per Jam") + "</th>" +
             "<th>" + (periode ? __("Hari Hadir") : __("Kehadiran")) + "</th>";
         d.komponen.forEach((k) => {
             html += "<th title='" + esc(k.basis || "") + "'>" + esc(k.nama) + (k.aktif ? "" : " (" + __("nonaktif") + ")") +
@@ -157,7 +157,7 @@ frappe.pages["payroll-summary"].on_page_load = function (wrapper) {
             html += "<tr class='" + (b.janggal ? "ps-row-janggal" : "") + "'>" +
                 "<td><a href='/desk/hris-employee/" + encodeURIComponent(b.employee) + "'>" + esc(b.nama || b.employee) + "</a><div class='ps-src'>" + esc(b.employee) + "</div></td>" +
                 "<td>" + esc(b.department || "") + "</td><td>" + esc(b.grup || "") + "</td><td>" + esc(b.pay_type || "-") + "</td>" +
-                "<td class='ps-num'>" + rp(b.gaji_pokok) + "</td><td class='ps-num'>" + rp(b.per_hari) + "</td><td class='ps-num'>" + rp(b.per_jam) + "</td>" +
+                "<td class='ps-num'>" + rp(b.gaji_pokok) + "</td><td class='ps-num'>" + rp(b.per_hari) + "</td><td class='ps-num'>" + rp(b.insentif_hari) + "</td><td class='ps-num'>" + rp(b.per_jam) + "</td>" +
                 "<td>" + esc(periode ? (b.hari_hadir === null ? "-" : b.hari_hadir) : (b.kehadiran || "-")) + "</td>";
             d.komponen.forEach((k) => {
                 const attr = " data-emp='" + esc(b.employee) + "' data-nama='" + esc(b.nama || "") + "' data-komp='" + esc(k.kode) + "' data-knama='" + esc(k.nama) + "' style='cursor:pointer'";
@@ -169,7 +169,7 @@ frappe.pages["payroll-summary"].on_page_load = function (wrapper) {
         });
 
         const t = d.total || {};
-        html += "<tr class='ps-foot'><td colspan='8'>" + __("Total seluruh hasil filter") + " (" + d.jumlah_baris + " " + __("karyawan") + ")</td>";
+        html += "<tr class='ps-foot'><td colspan='9'>" + __("Total seluruh hasil filter") + " (" + d.jumlah_baris + " " + __("karyawan") + ")</td>";
         d.komponen.forEach((k) => (html += "<td class='ps-num'>" + rp((t.per_komponen || {})[k.kode]) + "</td>"));
         html += "<td class='ps-num'>" + rp(t.pendapatan) + "</td><td class='ps-num'>" + rp(t.potongan) + "</td><td></td><td></td><td>" +
             (d.jumlah_janggal ? __("Janggal") + ": " + d.jumlah_janggal : "") + "</td></tr>";
@@ -234,11 +234,11 @@ frappe.pages["payroll-summary"].on_page_load = function (wrapper) {
                 }
                 const q = (v) => '"' + String(v === null || v === undefined ? "" : v).replace(/"/g, '""') + '"';
                 const periode = d.mode === "Per Periode";
-                const head = ["Karyawan", "Nama", "Department", "Grup", "Jenis Gaji", "Gaji Pokok", "Per Hari", "Per Jam", periode ? "Hari Hadir" : "Kehadiran"];
+                const head = ["Karyawan", "Nama", "Department", "Grup", "Jenis Gaji", "Gaji Pokok", "Per Hari", "Insentif/Hari", "Per Jam", periode ? "Hari Hadir" : "Kehadiran"];
                 d.komponen.forEach((k) => { head.push(k.nama); head.push(k.nama + " (sumber)"); });
                 head.push("Total Tunjangan", "Total Potongan Komponen", "Peserta PPh 21", "Iuran BPJS", "Catatan");
                 const rows = d.baris.map((b) => {
-                    const x = [b.employee, b.nama, b.department, b.grup, b.pay_type, b.gaji_pokok, b.per_hari, b.per_jam, periode ? b.hari_hadir : b.kehadiran];
+                    const x = [b.employee, b.nama, b.department, b.grup, b.pay_type, b.gaji_pokok, b.per_hari, b.insentif_hari, b.per_jam, periode ? b.hari_hadir : b.kehadiran];
                     d.komponen.forEach((k) => {
                         const c = (b.sel || {})[k.kode] || {};
                         x.push(c.error ? "galat" : c.jumlah);
