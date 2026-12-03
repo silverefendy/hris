@@ -67,6 +67,8 @@ def _nilai_hari(s, r, tarif, pengali, ekstra=None):
             jumlah += pokok / flt(s.working_days)
         if r.status == "Hadir" and lembur_jam > 0:
             jumlah += lembur_jam * tarif * pengali
+    elif s.pay_type == "Harian" and ekstra.get("aturan") is not None:
+        jumlah += _harian_toggle(r, pokok, ins, lembur_jam, pengali, ekstra["aturan"])
     elif s.pay_type == "Harian":
         if r.status == "Hadir":
             jumlah += pokok + ins
@@ -81,6 +83,30 @@ def _nilai_hari(s, r, tarif, pengali, ekstra=None):
     if r.get("holiday_ot_status") == "Disetujui":
         per_jam = tarif if s.pay_type == "Bulanan" else flt(ekstra.get("per_jam_libur"))
         jumlah += flt(r.get("holiday_ot_approved_minutes")) / 60.0 * per_jam * (flt(r.get("pengali_libur")) or 1.0)
+    return jumlah
+
+
+def _harian_toggle(r, pokok, ins, lembur_jam, pengali, aturan):
+    """Harian dengan HRIS Daily Incentive Rule: pokok dan lembur seperti G4a, insentif per hari mengikuti toggle
+    (sama dengan _hari_insentif di payroll_slip.py). Hanya hari Hadir dan Tidak Hadir yang dinilai."""
+    from hris.hris_attendance.services.absence_rule import dibayar_harian
+    from hris.hris_payroll.services.komponen_slip import _hari_bayar, kategori_hari
+
+    jumlah = 0.0
+    if r.status == "Hadir":
+        jumlah += pokok
+        if lembur_jam > 0 and flt(r.get("scheduled_hours")) > 0:
+            jumlah += lembur_jam * ((pokok + ins) / flt(r.scheduled_hours)) * pengali
+    elif r.status == "Tidak Hadir" and r.get("absence_class"):
+        pokok_ok, _ins_ok = dibayar_harian(r.get("absence_class") or "", r.get("absence_deducted"))
+        if pokok_ok:
+            jumlah += pokok
+    if ins and r.status in ("Hadir", "Tidak Hadir"):
+        hari = {"tanggal": r.get("work_date"), "kategori": kategori_hari(r),
+                "telat": flt(r.get("late_deduction_hours")) > 0,
+                "pulang_cepat": flt(r.get("early_leave_deduction_hours")) > 0}
+        if _hari_bayar([hari], aturan)[0]:
+            jumlah += ins
     return jumlah
 # AKHIR_A
 
@@ -111,7 +137,8 @@ def hitung(f):
 
     kolom = ["employee", "work_date", "status", "scheduled_hours", "overtime_minutes", "department", "employee_group"]
     for k in ("rule_department", "borrowed_for_group", "absence_class", "absence_deducted",
-              "holiday_ot_status", "holiday_ot_approved_minutes"):
+              "holiday_ot_status", "holiday_ot_approved_minutes",
+              "late_deduction_hours", "early_leave_deduction_hours", "incomplete_outcome"):
         if frappe.db.has_column(WH, k):
             kolom.append(k)
     emps = list({s.erpnext_employee for s in slips if s.erpnext_employee})
@@ -235,6 +262,12 @@ def _ekstra_harian(s, baris_karyawan):
         return ekstra
     if s.get("employee_pay") and frappe.db.has_column("HRIS Employee Pay", "incentive_amount"):
         ekstra["ins"] = flt(frappe.db.get_value("HRIS Employee Pay", s.employee_pay, "incentive_amount"))
+    try:
+        from hris.hris_payroll.services.payroll_slip import aturan_insentif_harian
+
+        ekstra["aturan"] = aturan_insentif_harian()
+    except ImportError:
+        ekstra["aturan"] = None
     try:
         from hris.hris_payroll.services.payroll_slip import _jam_standar
 
