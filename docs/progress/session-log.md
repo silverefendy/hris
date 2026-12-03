@@ -241,3 +241,6 @@ C4 dimigrasi ke produksi 21 Nov 13:23 WIB dan bench direstart 13:24 WIB. Regresi
 
 ## 2026-12-02: G1-G4 (2 Des 2026)
 Gaji Harian, cuti/izin/sakit, lembur hari libur, saldo cuti, dan Cuti Bersama selesai di hris-uji.local (commit 6618765 sampai 85b41e2). Rincian ada di g1-g4-2des2026.md.
+
+## 2026-12-03: Insentif/Hari, toggle, laporan biaya, migrate produksi
+Payroll Summary kolom Insentif/Hari (1ebc273, dipulihkan 7c7a89d); toggle komponen + HRIS Daily Incentive Rule (599b37d); Audit Trail <br> (423770b); laporan biaya ikut toggle insentif Harian (548cd96). Patokan regresi 102 modul. Produksi di-migrate 13:44 WIB, Error Log 0.

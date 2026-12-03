@@ -367,3 +367,6 @@ Migrate dan restart selesai. Menunggu uji browser produksi dan pemulihan Serial 
 
 ## G1-G4 (2 Des 2026)
 Selesai di hris-uji.local, belum di produksi. Lihat g1-g4-2des2026.md.
+
+## Produksi G1-G4 + toggle (3 Des 2026)
+Sudah migrate di erp.ciptamebel.co.id (backup 20261203_134428, sekitar 13:44 WIB; restart sekitar 14:16 WIB; kode 548cd96). Error Log 24 jam = 0. Runbook: docs/runbook/migrate-produksi-g1-g4-toggle.md. Toggle masih nilai awal (sama perilaku lama), menunggu keputusan HRD.
