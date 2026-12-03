@@ -1,10 +1,16 @@
 frappe.provide("hris.audit");
 
+// Escape lalu tampilkan <br> dan baris baru sebagai pindah baris (bukan teks "<br>").
+hris.audit.teks = function (v) {
+    const s = frappe.utils.escape_html(v === null || v === undefined ? "" : String(v));
+    return s.replace(/&lt;br\s*\/?&gt;/gi, "<br>").replace(/\r?\n/g, "<br>");
+};
+
 hris.audit.html = function (rows) {
     if (!rows.length) {
         return `<p class="text-muted">${__("Belum ada riwayat.")}</p>`;
     }
-    const esc = frappe.utils.escape_html;
+    const esc = hris.audit.teks;
     const body = rows
         .map(
             (r) => `<tr>
