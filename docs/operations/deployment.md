@@ -1,6 +1,8 @@
 # Deployment Produksi dan Rollback
 
-Diperbarui: 6 November 2026
+Diperbarui: 6 November 2026 (catatan 4 Desember 2026 di bawah)
+
+> **Catatan 4 Desember 2026:** sejak go-live infrastruktur, `erp.ciptamebel.co.id` berjalan sebagai production lewat supervisor, nginx, dan VPS gateway ([go-live-infrastruktur-erp.md](go-live-infrastruktur-erp.md)). Langkah di dokumen ini yang menyebut restart dengan Ctrl+C dan `bench start` mengacu cara lama; penggantinya `sudo supervisorctl restart all`. Migrasi K-102 sudah dijalankan di produksi pada 17 November 2026.
 
 Cakupan: runbook migrasi K-102 (Employee ke `HRIS Employee`) di `erp.ciptamebel.co.id`, disusun dari gladi resik di `hris-uji.local` (6 November 2026). Bagian umum produksi (nginx, supervisor atau service pengganti `honcho`, HTTPS, `developer_mode` mati) belum ditulis; daftarnya ada di [../progress/status.md](../progress/status.md) bagian "Sebelum produksi". Keputusan terkait: [../decisions/keputusan-2026-11-06.md](../decisions/keputusan-2026-11-06.md).
 
