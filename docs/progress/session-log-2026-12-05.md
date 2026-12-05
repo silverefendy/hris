@@ -24,7 +24,7 @@ Data Import desk ditolak ("Penjadwal tidak aktif") karena `pause_scheduler` 1. I
 | HRIS Holiday | 1 (17 Agu 2027) | 19: 25 Des 2026 dan 17 libur nasional 2027 (SKB 3 Menteri No. 1205, 3, 2 Tahun 2026), HOL-2612-1099 s/d 1116 |
 | HRIS Leave Type | 0 | 5: Cuti Tahunan (kuota), Cuti Melahirkan, Cuti Duka, Sakit (surat dan foto dokter), Izin |
 
-Cuti bersama (24 Des 2026 dan 8 hari 2027) belum diimpor: menunggu keputusan model (HRIS Holiday tipe Cuti Bersama, atau HRIS Collective Leave yang memotong jatah).
+**Cuti bersama tidak dipakai perusahaan** (keputusan Efendy 5 Des): tanggal cuti bersama SKB, termasuk 24 Des 2026, adalah hari kerja biasa dan tidak diimpor.
 
 Skema yang dipakai: Holiday satu baris per tanggal (`holiday_date`, `holiday_name`, `holiday_type` Nasional/Cuti Bersama/Khusus Perusahaan, `applies_to_all_companies`); Leave Type dinamai dari `leave_type_name`; Employee Pay wajib `employee`, `pay_type`, `amount`, `payroll_schedule`, `effective_from`.
 
@@ -38,10 +38,11 @@ Skema yang dipakai: Holiday satu baris per tanggal (`holiday_date`, `holiday_nam
 - HRIS tidak punya `scheduler_events` (hooks.py masih templat).
 - 102 Scheduled Job Type (Frappe, ERPNext, HRMS). Shift Type HRMS kosong; shift memakai HRIS.
 - HR Settings: pengingat ulang tahun kerja, hari libur, dan notifikasi cuti aktif. Email keluar: hanya akun `Jobs`, outgoing nonaktif.
-- Rencana: hentikan 8 job HRMS (pengingat karyawan mingguan/bulanan/ulang tahun/ulang tahun kerja, allocate_earned_leaves, generate_leave_encashment, process_expired_allocation, telemetri). Skrip uji kering sudah dijalankan (8 cocok); mode SIMPAN belum.
+- **8 job HRMS di-Stopped (22:04 WIB)**: send_reminders_in_advance_weekly, send_reminders_in_advance_monthly, send_birthday_reminders, send_work_anniversary_reminders, allocate_earned_leaves, generate_leave_encashment, process_expired_allocation, capture_daily_attendance_pulse. Rollback: hilangkan centang Stopped di Scheduled Job Type.
 - Aktivasi (`pause_scheduler` 0) belum diputuskan; disarankan hari kerja dengan pemantauan Error Log.
 
 ## 4. Lain-lain
 
 - Sertifikat erp: simulasi perpanjangan berhasil (berlaku s/d 3 Mar 2027).
 - Site uji tidak boleh dijalankan dengan `bench start` (bentrok port socketio/redis supervisor).
+- `SECURITY.md` diisi dua kontak (permintaan Efendy).
