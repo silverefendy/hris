@@ -1,6 +1,6 @@
 # Go-live Infrastruktur: erp.ciptamebel.co.id Production
 
-Diperbarui: 4 Desember 2026
+Diperbarui: 4 Desember 2026 (direvisi setelah audit server)
 
 Cakupan: memindahkan site `erp.ciptamebel.co.id` dari mode development ke production dan membukanya lewat internet melalui VPS gateway. Site uji `hris-uji.local` tetap lokal. Ini terpisah dari migrasi data K-102 ([deployment.md](deployment.md), [../progress/go-live.md](../progress/go-live.md)).
 
@@ -11,9 +11,11 @@ Aturan penulisan: tanpa IP atau nama mesin internal (sesuai CLAUDE.md).
 | Hal | Kondisi |
 |---|---|
 | Akses internet | `https://erp.ciptamebel.co.id` berfungsi (dilaporkan Efendy, 4 Des 2026; desk dengan ikon ERPNext, Frappe HR, WMS, HRIS, Framework tampil) |
+| Layanan di VM (audit 4 Des) | 6 dari 7 program supervisor `RUNNING` (web, schedule, dua worker, redis cache dan queue). **`erp-node-socketio` `FATAL` (exited too quickly): realtime belum berfungsi** |
 | Site uji | `hris-uji.local` tidak punya domain publik; dijalankan manual dengan `bench --site hris-uji.local serve --port 8001` dan hanya dijangkau dari jaringan lokal |
 | Konfigurasi lain di VPS | Tidak berubah: hash sha256 tujuh file (nginx.conf, limits.conf, tiga site lain, `acl.hujson`, `config.yaml`) cocok sebelum dan sesudah |
 | Scheduler | Tetap dijeda (belum diputuskan diaktifkan) |
+| Error Log 24 jam | 0 (audit 4 Des) |
 
 ## 2. Arsitektur
 
@@ -45,7 +47,7 @@ Pola mengikuti site lain di VPS: VPS yang menerminasi SSL, lalu `proxy_pass` ke 
 | Paket | `nginx` dan `supervisor` dipasang lewat apt |
 | nginx | `/etc/nginx/conf.d/erp.conf` -> symlink ke `config/nginx-erp.conf` (hanya blok `upstream` dan site erp port 80, dipangkas dari `config/nginx.conf`) |
 | Format log | `/etc/nginx/conf.d/00-logformat.conf` mendefinisikan `log_format main` (dibutuhkan konfigurasi bench, tidak ada bawaan di Ubuntu) |
-| supervisor | `/etc/supervisor/conf.d/erp.conf` -> symlink ke `config/supervisor.conf`; program: web (gunicorn bind `127.0.0.1:8000`), schedule, short-worker, long-worker, redis-cache, redis-queue, node-socketio |
+| supervisor | `/etc/supervisor/conf.d/erp.conf` -> symlink ke `config/supervisor.conf`; program: web (gunicorn bind `127.0.0.1:8000`), schedule, short-worker, long-worker, redis-cache, redis-queue, node-socketio. Program socketio memakai perintah `bench socketio` |
 | Site erp | `site_config.json`: `developer_mode` = 0, `host_name` = `https://erp.ciptamebel.co.id`. `common_site_config.json` tidak diubah (`developer_mode` = 1 dan `pause_scheduler` = 1 tetap berlaku untuk site lain) |
 | Aset | `bench build --production` dijalankan; `chmod o+x /home/it` agar nginx bisa membaca `sites/assets` |
 
@@ -57,6 +59,7 @@ Pola mengikuti site lain di VPS: VPS yang menerminasi SSL, lalu `proxy_pass` ke 
 4. Uji konektivitas VPS ke VM (tailnet, port 80).
 5. VPS: blok HTTP, terbitkan sertifikat, lalu blok HTTPS penuh; hash tujuh file diperiksa ulang (semua OK).
 6. VM: matikan `bench start`, atur `site_config`, build aset, pasang konfigurasi nginx dan supervisor, reload.
+7. Audit server 4 Des: layanan, data produksi, git (hasil di bagian 1 dan di status.md).
 
 ## 5. Temuan dan pelajaran
 
@@ -68,6 +71,7 @@ Pola mengikuti site lain di VPS: VPS yang menerminasi SSL, lalu `proxy_pass` ke 
 | Port 8000 masih dipakai `bench start` saat pemasangan | VM di-reboot untuk membebaskan port (efek samping: kernel baru ikut aktif) |
 | Blok VPS terpasang sebelum VM siap | Tidak berdampak buruk; erp sempat menjawab 404 dari nginx default VM sampai konfigurasi bench terpasang |
 | Tampilan paste skrip panjang di terminal kacau | Berkas tetap utuh; verifikasi lewat `tail` atau hasil jalannya skrip, bukan tampilan paste |
+| `erp-node-socketio` FATAL (ditemukan audit 4 Des) | Program dijalankan dengan `bench socketio`. Dugaan, belum terbukti: `node` dari nvm tidak ada di PATH supervisor. Diagnosis: baca `logs/node-socketio.error.log` dan jalankan `bench socketio` manual |
 
 ## 6. Cara kerja sehari-hari setelah production
 
@@ -99,12 +103,11 @@ sudo rm /etc/nginx/sites-enabled/erpcml && sudo nginx -t && sudo systemctl reloa
 
 | Hal | Kondisi |
 |---|---|
-| Realtime (WebSocket) | Belum diuji di browser (DevTools, filter `socket.io`, harapan status 101) |
-| Keluaran penuh skrip pemasangan VM | Efendy melaporkan "sudah bisa"; isi hasil (status supervisor, `developer_mode` efektif, memori) belum ditinjau |
+| Realtime (socket.io) | **Tidak berfungsi** selama `erp-node-socketio` FATAL; perlu diagnosis dan perbaikan. Setelah itu uji WebSocket di browser (DevTools, filter `socket.io`, harapan status 101) |
 | Firewall `ufw` VM | Status belum dilihat; akses `http://<ip-vm>` (port 80) dari LAN belum diuji |
 | Scheduler | Dijeda; perlu keputusan dan pengecekan Scheduled Job Type dan email keluar sebelum diaktifkan |
 | Satu atau dua bench | Belum diputuskan. `bench build` dan `bench watch` menulis ke folder aset yang sama dengan production, jadi pengembangan di site uji bisa langsung terlihat di production |
 | Port 8001 uji | Terbuka ke jaringan lokal selama `bench serve` berjalan; pembatasan lewat firewall belum dibuat |
-| `deployment.md` | Bagian yang menyebut restart `erp` lewat Ctrl+C dan `bench start` sudah usang; belum diperbarui |
+| `deployment.md` | Banner catatan cara restart baru ditambahkan lewat skrip patch (commit oleh Efendy); isi di dalamnya yang menyebut `bench start` tetap mengacu cara lama |
 | HTTPS di jaringan lokal | Akses lewat IP memakai HTTP polos; untuk pengguna HRD disarankan memakai domain |
 | Dokumentasi pendukung | Isi `docs/operations/installation.md` dan `configuration.md` masih kerangka |
