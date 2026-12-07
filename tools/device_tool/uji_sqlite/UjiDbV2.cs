@@ -77,7 +77,7 @@ namespace UjiDbV2
                 Cek("V1 database baru: skema terbaru, empat kolom mesin baru, view ada", Versi(c) == HdtDatabase.VersiSkema && kolom && view == 1,
                     "versi=" + Versi(c) + " kolom=" + kolom + " view=" + view);
                 int tabel = HdtDatabase.Ringkasan(c).Count;
-                Cek("V2 ringkasan 20 tabel (view tidak dihitung)", tabel == 20, tabel + " tabel");
+                Cek("V2 ringkasan 21 tabel (view tidak dihitung)", tabel == 21, tabel + " tabel");
             }
 
             string lama = Path.Combine(Path.Combine(akar, "lama"), "hdt.sqlite");

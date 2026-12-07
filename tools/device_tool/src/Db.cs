@@ -10,7 +10,7 @@ namespace HrisDeviceTool.Data
     // Tidak menyimpan jalur absolut, jadi berkas bisa disalin antar PC.
     public static class HdtDatabase
     {
-        public const int VersiSkema = 10;
+        public const int VersiSkema = 11;
 
         private const string SkemaV1 = @"
 CREATE TABLE IF NOT EXISTS meta (kunci TEXT PRIMARY KEY, nilai TEXT);
@@ -306,6 +306,32 @@ CREATE TABLE IF NOT EXISTS master_log (
 CREATE INDEX IF NOT EXISTS ix_master_log_id ON master_log (id_mesin);
 ";
 
+                // Skema v11: aturan penempatan user ke mesin. Hanya menambah.
+        private const string SkemaV11 = @"
+CREATE TABLE IF NOT EXISTS penempatan_aturan (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tipe TEXT NOT NULL,
+    nilai TEXT NOT NULL,
+    mesin TEXT NOT NULL,
+    sub_ikut INTEGER NOT NULL DEFAULT 1,
+    aktif INTEGER NOT NULL DEFAULT 1,
+    dibuat TEXT,
+    oleh TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_penempatan_tipe ON penempatan_aturan (tipe, nilai);
+";
+
+        public static void MigrasiV11(SQLiteConnection c)
+        {
+            int versi = Convert.ToInt32(Skalar(c, "PRAGMA user_version"));
+            if (versi >= 11) { return; }
+            using (SQLiteTransaction t = c.BeginTransaction())
+            {
+                using (SQLiteCommand cmd = new SQLiteCommand(SkemaV11, c, t)) { cmd.ExecuteNonQuery(); }
+                using (SQLiteCommand cmd2 = new SQLiteCommand("PRAGMA user_version = 11", c, t)) { cmd2.ExecuteNonQuery(); }
+                t.Commit();
+            }
+        }
         public static void MigrasiV10(SQLiteConnection c)
         {
             int versi = Convert.ToInt32(Skalar(c, "PRAGMA user_version"));
@@ -457,7 +483,7 @@ CREATE INDEX IF NOT EXISTS ix_master_log_id ON master_log (id_mesin);
                 MigrasiV3(c);
                 MigrasiV4(c);
                 MigrasiV5(c);
-                MigrasiV6(c); MigrasiV7(c); MigrasiV8(c); MigrasiV9(c); MigrasiV10(c);
+                MigrasiV6(c); MigrasiV7(c); MigrasiV8(c); MigrasiV9(c); MigrasiV10(c); MigrasiV11(c);
                 return c;
             }
             catch
