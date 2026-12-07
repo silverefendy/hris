@@ -105,13 +105,13 @@ namespace HrisDeviceTool
             lc.Location = new Point(0, 9);
             txtCari = new TextBox();
             txtCari.Location = new Point(34, 6);
-            txtCari.Width = 240;
+            txtCari.Width = 180;
             txtCari.TextChanged += delegate { Isi(); };
             FlowLayoutPanel kanan = new FlowLayoutPanel();
             kanan.Dock = DockStyle.Right;
             kanan.FlowDirection = FlowDirection.RightToLeft;
             kanan.WrapContents = false;
-            kanan.Width = 840;
+            kanan.Width = 960;
             Button bUser = Gaya.Tombol("Ambil user dari mesin...", 180, ambilUser);
             Gaya.Utama(bUser);
             kanan.Controls.Add(bUser);
