@@ -1,8 +1,8 @@
 # Status Proyek
 
-Diperbarui: 5 Desember 2026
+Diperbarui: 8 Desember 2026
 
-Ringkasan kondisi terkini. Rincian sesi: [session-log-2026-12-05.md](session-log-2026-12-05.md). Versi panjang sebelumnya ada di riwayat git berkas ini.
+Ringkasan kondisi terkini. Rincian sesi: [session-log-2026-12-08.md](session-log-2026-12-08.md) (Device Tool), [session-log-2026-12-05.md](session-log-2026-12-05.md) (server). Versi panjang sebelumnya ada di riwayat git berkas ini.
 
 Rujukan: [go-live.md](go-live.md) (migrasi K-102), [../operations/go-live-infrastruktur-erp.md](../operations/go-live-infrastruktur-erp.md), [../decisions/keputusan-2026-12-04-jawaban-hrd.md](../decisions/keputusan-2026-12-04-jawaban-hrd.md), [../decisions/README.md](../decisions/README.md), [serah-terima-17nov2026.md](serah-terima-17nov2026.md).
 
@@ -13,7 +13,7 @@ HRIS adalah custom app Frappe v16 (`hris`) yang berdampingan dengan ERPNext dan 
 | Bagian | Isi |
 |---|---|
 | Modul | HRIS Core, HRIS Attendance, HRIS Employee Data, HRIS Payroll, HRIS Reports |
-| Aplikasi pendamping | Device Tool (Windows, C#) di `tools/device_tool`; ringkasan di [../development/device-tool-0.9.x-master-user.md](../development/device-tool-0.9.x-master-user.md) |
+| Aplikasi pendamping | Device Tool (Windows, C#) di `tools/device_tool`; ringkasan di [../development/device-tool-0.9.x-master-user.md](../development/device-tool-0.9.x-master-user.md) dan [../development/device-tool-0.9.x-penempatan.md](../development/device-tool-0.9.x-penempatan.md) |
 
 ## 2. Lingkungan
 
@@ -64,7 +64,7 @@ Tabel G1 sampai G4 sudah ada di produksi (koreksi dari catatan sebelumnya yang m
 | Fitur dari jawaban HRD | Format slip, berkas transfer bank, laporan HRD standar, jatah cuti sebagai pengaturan | Sesi berikutnya |
 | Uji asap dan per peran produksi | Belum dilaporkan | IT |
 | Keamanan | 2FA peran sensitif; kata sandi bawaan Device Tool; reboot VPS (63 pembaruan) di luar jam kerja | IT |
-| Device Tool | M5c, M3b-2, M6, M7, M8; push M5b; build di kantor | IT |
+| Device Tool | Penempatan dan Rencana kirim selesai (68e7e92). K1 (kirim user + jari ke mesin) disetujui, kode belum dibuat; layar pilih jari konflik; uji lintas model mesin | IT |
 | Keputusan terbuka | Payroll Manager, satu atau dua bench, lisensi dan merek, nasib `test.local` | Efendy, HRD |
 | Dokumentasi | `data-model.md`, `api.md`, nomor K keputusan 4 Des, `SECURITY.md` (kontak menunggu konfirmasi) | IT |
 
@@ -75,7 +75,8 @@ Tabel G1 sampai G4 sudah ada di produksi (koreksi dari catatan sebelumnya yang m
 3. Jalankan penghentian 8 job HRMS, lalu putuskan aktivasi scheduler.
 4. Templat Employee Pay untuk HRD.
 5. Uji asap dan per peran di produksi.
+6. Device Tool: K1 tahap 1 (logika pemilihan dan batas, uji data fiktif).
 
 ## 6. Catatan verifikasi
 
-Disusun dari keluaran skrip yang dilaporkan sampai 5 Des 2026; belum diverifikasi ulang terhadap kode di luar `apps/frappe/realtime/utils.js`.
+Disusun dari keluaran skrip yang dilaporkan sampai 8 Des 2026; belum diverifikasi ulang terhadap kode di luar `apps/frappe/realtime/utils.js` dan `tools/device_tool` (bagian Penempatan).
