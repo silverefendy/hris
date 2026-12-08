@@ -104,7 +104,7 @@ namespace HrisDeviceTool
                 Button b = c as Button;
                 if (b != null) { GayaTombol(b); }
                 TabControl t = c as TabControl;
-                if (t != null) { GayaTab(t); }
+                if (t != null) { GayaTab(t); } TemaKontrol.Pasang(c);
             }
             catch { }
             c.ControlAdded += SaatDitambah;
