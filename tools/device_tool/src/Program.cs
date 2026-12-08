@@ -35,6 +35,7 @@ namespace HrisDeviceTool
                 Salinan.BersihkanOtomatis(st);
                 MainForm utama = new MainForm(st);
                 utama.Text += "   [" + Peran.NamaAktif + "]";
+                HrisDeviceTool.Tema.Mulai();
                 Application.Run(utama);
                 if (!utama.KeluarAkun) return;
                 Peran.Level = 0;
