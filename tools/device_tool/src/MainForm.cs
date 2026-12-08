@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -153,6 +153,15 @@ namespace HrisDeviceTool
             AuditLog.Dir = st.LogDir;
             karyawan.Muat();
             Log("Aplikasi dibuka. Folder data: " + st.DataDir);
+            HubunganMesin.Buka = delegate (string hubNamaMesin)
+            {
+                foreach (MesinItem hubMi in st.Data.Mesin)
+                {
+                    if (hubMi != null && hubMi.Nama == hubNamaMesin) { return Open(hubMi, true); }
+                }
+                return null;
+            };
+            HubunganMesin.Tutup = delegate (object hubZk) { Done(hubZk); };
             if (st.Data.Mesin.Count == 0)
                 Log("Belum ada mesin. Buka tab Mesin lalu klik Tambah untuk mendaftarkan mesin pertama.");
             if (st.SecretsLocked)

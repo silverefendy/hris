@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Drawing;
@@ -124,10 +124,13 @@ namespace HrisDeviceTool
             Control bBelum = Gaya.Tombol("ID belum masuk aturan...", 190, delegate { EksporBelumMasuk(); });
             bBelum.Location = new Point(402, 4);
             atas.Controls.Add(bBelum);
+            Control bKirim = Gaya.Tombol("Kirim user ke mesin...", 190, delegate { KirimKeMesin(); });
+            bKirim.Location = new Point(602, 4);
+            atas.Controls.Add(bKirim);
             Label cat = new Label();
-            cat.Text = "Hanya hitungan. Belum ada yang dikirim ke mesin.";
+            cat.Text = "Hitungan saja. Kirim lewat tombol di kiri.";
             cat.AutoSize = true;
-            cat.Location = new Point(606, 13);
+            cat.Location = new Point(802, 13);
             atas.Controls.Add(cat);
 
             Controls.Add(split);
@@ -265,6 +268,112 @@ namespace HrisDeviceTool
             }
             AturPemisahAwal();
             IsiDetail();
+        }
+
+        // K1 tahap 3b: layar kirim user ke satu mesin. Pekerjaan nyata diberikan lewat delegasi.
+        void KirimKeMesin()
+        {
+            RencanaMesin rm = MesinTerpilih();
+            if (rm == null) { MessageBox.Show(this, "Pilih satu mesin dulu.", "Kirim user ke mesin"); return; }
+            if (!rm.AdaSnapshot) { MessageBox.Show(this, "Mesin ini belum punya snapshot. Ambil dulu lewat tab Karyawan.", "Kirim user ke mesin"); return; }
+            if (HubunganMesin.Buka == null || HubunganMesin.Tutup == null)
+            {
+                MessageBox.Show(this, "Pengiriman belum tersambung ke koneksi mesin aplikasi.", "Kirim user ke mesin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string namaMesin = rm.Mesin;
+            RencanaMesin dipilih = rm;
+            KirimMesinKonteks k = new KirimMesinKonteks();
+            k.NamaMesin = namaMesin;
+
+            k.Catat = delegate (string s)
+            {
+                try { AuditLog.Kat = "sistem"; AuditLog.Tulis("Kirim user ke mesin", s); } catch (Exception) { }
+            };
+
+            k.TarikIdDiMesin = delegate
+            {
+                object zk = null;
+                try
+                {
+                    zk = HubunganMesin.Buka(namaMesin);
+                    if (zk == null) { return null; }
+                    List<string[]> users = Dev.ListUsers(zk, 20000);
+                    if (users == null) { return null; }
+                    if (users.Count == 0 && dipilih.DiMesin > 0) { return null; }
+                    HashSet<string> ids = new HashSet<string>();
+                    foreach (string[] u in users)
+                    {
+                        if (u != null && u.Length > 0 && u[0] != null && u[0].Trim().Length > 0) { ids.Add(u[0].Trim()); }
+                    }
+                    return ids;
+                }
+                catch (Exception) { return null; }
+                finally
+                {
+                    if (zk != null) { try { HubunganMesin.Tutup(zk); } catch (Exception) { } }
+                }
+            };
+
+            k.HitungCalon = delegate (HashSet<string> idDi)
+            {
+                List<CalonKirim> hasilCalon = new List<CalonKirim>();
+                foreach (RencanaBaris rb in dipilih.Baris)
+                {
+                    if (rb.Kategori == PenempatanRencana.KatTambah || rb.Kategori == PenempatanRencana.KatSesuai || rb.Kategori == PenempatanRencana.KatNamaBeda)
+                    {
+                        CalonKirim cal = new CalonKirim();
+                        cal.Id = rb.Id;
+                        cal.Nama = rb.NamaMaster;
+                        hasilCalon.Add(cal);
+                    }
+                }
+                return hasilCalon;
+            };
+
+            k.BacaJari = delegate (List<string> ids)
+            {
+                try
+                {
+                    using (SQLiteConnection kon = HdtDatabase.Buka(HdtDatabase.BerkasDefault()))
+                    {
+                        byte[] kunciMaster = Brankas.Buka(kon);
+                        if (kunciMaster == null) { return null; }
+                        return KirimJariMaster.Baca(kon, kunciMaster, ids);
+                    }
+                }
+                catch (Exception) { return null; }
+            };
+
+            k.Kirim = delegate (List<BarisKirim> daftar, Dictionary<string, List<JariKirim>> jari)
+            {
+                object zk = null;
+                try
+                {
+                    zk = HubunganMesin.Buka(namaMesin);
+                    if (zk == null)
+                    {
+                        List<HasilTulisUser> gagal = new List<HasilTulisUser>();
+                        foreach (BarisKirim br in daftar)
+                        {
+                            HasilTulisUser h = new HasilTulisUser();
+                            h.Id = br.Id;
+                            h.Nama = br.Nama;
+                            h.Pesan = "gagal tersambung ke mesin, tidak diproses";
+                            gagal.Add(h);
+                        }
+                        return gagal;
+                    }
+                    return KirimMesinTulis.Tulis(zk, daftar, jari, k.Catat);
+                }
+                finally
+                {
+                    if (zk != null) { try { HubunganMesin.Tutup(zk); } catch (Exception) { } }
+                }
+            };
+
+            using (KirimMesinForm f = new KirimMesinForm(k)) { f.ShowDialog(this); }
         }
 
         void IsiDetail()
