@@ -12,7 +12,7 @@ namespace HrisDeviceTool
     // Matikan tanpa build ulang: atur variabel lingkungan HDT_TANPA_TEMA=1 sebelum membuka aplikasi.
     public static class Tema
     {
-        public static bool Aktif = Environment.GetEnvironmentVariable("HDT_TANPA_TEMA") != "1";
+        public static bool Aktif = Environment.GetEnvironmentVariable("HDT_TANPA_TEMA") != "1" && TemaPilihan.TemaAktif;
 
         static readonly Color Teks = Color.FromArgb(0x2B, 0x2B, 0x2B);
         static readonly Color TeksMati = Color.FromArgb(0x9A, 0x9A, 0x9A);

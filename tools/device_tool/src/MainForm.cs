@@ -428,6 +428,24 @@ namespace HrisDeviceTool
             umum.Controls.Add(Lbl("Folder data:", 20, 76));
             umum.Controls.Add(KotakJalur(st.DataDir, 20, 96));
             umum.Controls.Add(Btn("Buka folder data", 20, 130, 160, delegate { BukaFolder(st.DataDir); }));
+            Panel bagTema = Bagian(menu, isi, bagian, "Tampilan");
+            CheckBox cbTemaDasar = new CheckBox();
+            cbTemaDasar.Text = "Tampilan bulat dan berwarna (tombol dan tab)";
+            cbTemaDasar.AutoSize = true;
+            cbTemaDasar.Location = new Point(20, 46);
+            cbTemaDasar.Checked = TemaPilihan.TemaAktif;
+            CheckBox cbTemaKontrol = new CheckBox();
+            cbTemaKontrol.Text = "Tabel dan kotak teks bergaya baru";
+            cbTemaKontrol.AutoSize = true;
+            cbTemaKontrol.Location = new Point(20, 76);
+            cbTemaKontrol.Checked = TemaPilihan.KontrolAktif;
+            Label lblTemaCatatan = Lbl("Perubahan berlaku setelah aplikasi dibuka ulang.", 20, 110);
+            EventHandler simpanTema = delegate { TemaPilihan.Simpan(cbTemaDasar.Checked, cbTemaKontrol.Checked); lblTemaCatatan.Text = "Tersimpan. Buka ulang aplikasi agar berlaku."; };
+            cbTemaDasar.CheckedChanged += simpanTema;
+            cbTemaKontrol.CheckedChanged += simpanTema;
+            bagTema.Controls.Add(cbTemaDasar);
+            bagTema.Controls.Add(cbTemaKontrol);
+            bagTema.Controls.Add(lblTemaCatatan);
 
             Panel hris = Bagian(menu, isi, bagian, "Koneksi HRIS");
             Label lblUrl = Lbl("", 20, 46);

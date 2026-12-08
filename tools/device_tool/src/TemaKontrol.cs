@@ -11,7 +11,7 @@ namespace HrisDeviceTool
     // Hanya mengubah tampilan. Matikan bagian ini saja: HDT_TANPA_KONTROL=1 (tanpa build ulang).
     public static class TemaKontrol
     {
-        public static bool Aktif = Environment.GetEnvironmentVariable("HDT_TANPA_KONTROL") != "1";
+        public static bool Aktif = Environment.GetEnvironmentVariable("HDT_TANPA_KONTROL") != "1" && TemaPilihan.KontrolAktif;
 
         static readonly Color Garis = Color.FromArgb(0xC3, 0xCD, 0xDA);
         static readonly Color GarisFokus = Color.FromArgb(0x5B, 0x8F, 0xD0);
