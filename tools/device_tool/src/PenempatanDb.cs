@@ -336,6 +336,24 @@ namespace HrisDeviceTool.Data
             return d;
         }
 
+        public static List<string[]> DaftarBelumMasuk(SQLiteConnection c, PenempatanHasil h)
+        {
+            List<string[]> l = new List<string[]>();
+            foreach (UserRow u in BacaUser(c))
+            {
+                if (h.PerId.ContainsKey(u.Id)) { continue; }
+                l.Add(new string[] { u.Id, u.Nama, u.Dept });
+            }
+            l.Sort(delegate (string[] a, string[] b)
+            {
+                long x;
+                long y;
+                if (long.TryParse(a[0], out x) && long.TryParse(b[0], out y)) { return x.CompareTo(y); }
+                return string.CompareOrdinal(a[0], b[0]);
+            });
+            return l;
+        }
+
         public static PenempatanHasil Hitung(SQLiteConnection c)
         {
             PenempatanHasil h = new PenempatanHasil();

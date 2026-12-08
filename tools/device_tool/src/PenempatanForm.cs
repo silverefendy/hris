@@ -182,6 +182,7 @@ namespace HrisDeviceTool
         TextBox txtCari;
         HashSet<string> tercentang = new HashSet<string>();
         bool mengisi;
+        RencanaPanel rencana;
         Dictionary<string, string> namaId = new Dictionary<string, string>();
         Label lblCentang;
         TextBox txtRingkas;
@@ -305,6 +306,11 @@ namespace HrisDeviceTool
             tab.TabPages.Add(pAturan);
             tab.TabPages.Add(pHasil);
             tab.TabPages.Add(pRingkas);
+            TabPage pRencana = new TabPage("Rencana kirim");
+            rencana = new RencanaPanel();
+            rencana.Dock = DockStyle.Fill;
+            pRencana.Controls.Add(rencana);
+            tab.TabPages.Add(pRencana);
 
             Controls.Add(tab);
             Controls.Add(atas);
@@ -336,6 +342,7 @@ namespace HrisDeviceTool
                 IsiAturan();
                 IsiHasil();
                 IsiRingkas();
+                if (rencana != null) { rencana.Muat(); }
             }
             catch (Exception ex)
             {
