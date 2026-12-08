@@ -180,6 +180,10 @@ namespace HrisDeviceTool
         DataGridView gAturan;
         DataGridView gHasil;
         TextBox txtCari;
+        HashSet<string> tercentang = new HashSet<string>();
+        bool mengisi;
+        Dictionary<string, string> namaId = new Dictionary<string, string>();
+        Label lblCentang;
         TextBox txtRingkas;
         List<PenempatanAturan> aturan = new List<PenempatanAturan>();
         PenempatanHasil hasil = new PenempatanHasil();
@@ -218,8 +222,8 @@ namespace HrisDeviceTool
             atas.Height = 42;
             atas.WrapContents = false;
             atas.Controls.Add(Gaya.Tombol("Tambah aturan...", 130, delegate { Tambah(); }));
-            atas.Controls.Add(Gaya.Tombol("Hapus", 80, delegate { Hapus(); }));
-            atas.Controls.Add(Gaya.Tombol("Aktif / nonaktif", 120, delegate { Alihkan(); }));
+            atas.Controls.Add(Gaya.Tombol("Hapus", 80, delegate { HapusAtauMassal(); }));
+            atas.Controls.Add(Gaya.Tombol("Aktif / nonaktif", 120, delegate { AlihkanAtauMassal(); }));
             atas.Controls.Add(Gaya.Tombol("Muat ulang", 100, delegate { Muat(); }));
             Label cat = new Label();
             cat.Text = "Hanya hitungan. Belum ada yang dikirim ke mesin.";
@@ -233,10 +237,33 @@ namespace HrisDeviceTool
             TabPage pHasil = new TabPage("Pratinjau per orang");
             TabPage pRingkas = new TabPage("Ringkasan");
 
-            gAturan = BuatGrid(new string[] { "ID", "Tipe", "Department / ID", "Mesin", "Sub-dept", "Status", "Dibuat", "Oleh" });
+            gAturan = BuatGrid(new string[] { "No.", "Tipe", "Department / ID Finger", "Nama", "Mesin", "Sub-dept", "Status", "Dibuat", "Oleh" });
+            gAturan.ReadOnly = false;
+            gAturan.MultiSelect = true;
+            foreach (DataGridViewColumn kolA in gAturan.Columns) { kolA.ReadOnly = true; }
+            DataGridViewCheckBoxColumn kCentangA = new DataGridViewCheckBoxColumn();
+            kCentangA.Name = "kCentangA";
+            kCentangA.HeaderText = "Pilih";
+            kCentangA.Width = 50;
+            kCentangA.ReadOnly = false;
+            kCentangA.SortMode = DataGridViewColumnSortMode.NotSortable;
+            gAturan.Columns.Insert(0, kCentangA);
+            gAturan.CurrentCellDirtyStateChanged += delegate { if (gAturan.IsCurrentCellDirty) { gAturan.CommitEdit(DataGridViewDataErrorContexts.Commit); } };
             pAturan.Controls.Add(gAturan);
 
-            gHasil = BuatGrid(new string[] { "ID", "Nama", "Department", "Jumlah mesin", "Mesin" });
+            gHasil = BuatGrid(new string[] { "ID Finger", "Nama", "Department", "Jumlah mesin", "Mesin" });
+            gHasil.ReadOnly = false;
+            gHasil.MultiSelect = true;
+            foreach (DataGridViewColumn kol in gHasil.Columns) { kol.ReadOnly = true; }
+            DataGridViewCheckBoxColumn kCentang = new DataGridViewCheckBoxColumn();
+            kCentang.Name = "kCentang";
+            kCentang.HeaderText = "Pilih";
+            kCentang.Width = 50;
+            kCentang.ReadOnly = false;
+            kCentang.SortMode = DataGridViewColumnSortMode.NotSortable;
+            gHasil.Columns.Insert(0, kCentang);
+            gHasil.CurrentCellDirtyStateChanged += delegate { if (gHasil.IsCurrentCellDirty) { gHasil.CommitEdit(DataGridViewDataErrorContexts.Commit); } };
+            gHasil.CellValueChanged += GantiCentang;
             Panel barCari = new Panel();
             barCari.Dock = DockStyle.Top;
             barCari.Height = 34;
@@ -250,6 +277,20 @@ namespace HrisDeviceTool
             txtCari.TextChanged += delegate { IsiHasil(); };
             barCari.Controls.Add(lc);
             barCari.Controls.Add(txtCari);
+            Control bSemua = Gaya.Tombol("Centang semua yang tampil", 190, delegate { CentangSemuaTampil(true); });
+            bSemua.Location = new Point(316, 2);
+            barCari.Controls.Add(bSemua);
+            Control bBersih = Gaya.Tombol("Hapus centang", 110, delegate { HapusSemuaCentang(); });
+            bBersih.Location = new Point(512, 2);
+            barCari.Controls.Add(bBersih);
+            Control bKecuali = Gaya.Tombol("Kecualikan yang dicentang...", 220, delegate { KecualikanDicentang(); });
+            bKecuali.Location = new Point(628, 2);
+            barCari.Controls.Add(bKecuali);
+            lblCentang = new Label();
+            lblCentang.Text = "Dicentang: 0";
+            lblCentang.AutoSize = true;
+            lblCentang.Location = new Point(856, 9);
+            barCari.Controls.Add(lblCentang);
             pHasil.Controls.Add(gHasil);
             pHasil.Controls.Add(barCari);
 
@@ -289,6 +330,7 @@ namespace HrisDeviceTool
                         aturan = PenempatanDb.Daftar(c);
                         hasil = PenempatanDb.Hitung(c);
                         diag = PenempatanDb.Diagnosa(c);
+                        namaId = PenempatanDb.NamaSemuaId(c);
                     }
                 }
                 IsiAturan();
@@ -311,7 +353,7 @@ namespace HrisDeviceTool
             foreach (PenempatanAturan a in aturan)
             {
                 string sub = a.Tipe == PenempatanDb.TipeDepartment ? (a.SubIkut ? "ya" : "tidak") : "";
-                gAturan.Rows.Add(a.Id, a.Tipe, a.Nilai, a.Mesin == PenempatanDb.Semua ? "* (semua)" : a.Mesin, sub, a.Aktif ? "aktif" : "nonaktif", a.Dibuat, a.Oleh);
+                gAturan.Rows.Add(false, a.Id, a.Tipe, a.Nilai, NamaAturan(a), a.Mesin == PenempatanDb.Semua ? "* (semua)" : a.Mesin, sub, a.Aktif ? "aktif" : "nonaktif", a.Dibuat, a.Oleh);
             }
         }
 
@@ -337,8 +379,262 @@ namespace HrisDeviceTool
                 hasil.DeptId.TryGetValue(id, out dept);
                 string mesin = string.Join(", ", hasil.PerId[id].ToArray());
                 if (kata.Length > 0 && (id + " " + nama + " " + dept + " " + mesin).ToLowerInvariant().IndexOf(kata) < 0) { continue; }
-                gHasil.Rows.Add(id, nama, dept, hasil.PerId[id].Count, mesin);
+                gHasil.Rows.Add(tercentang.Contains(id), id, nama, dept, hasil.PerId[id].Count, mesin);
             }
+        }
+
+        void GantiCentang(object pengirim, DataGridViewCellEventArgs e)
+        {
+            if (mengisi || e.RowIndex < 0 || e.ColumnIndex != 0) { return; }
+            DataGridViewRow r = gHasil.Rows[e.RowIndex];
+            string id = Convert.ToString(r.Cells[1].Value);
+            if (SudahCentang(r)) { tercentang.Add(id); } else { tercentang.Remove(id); }
+            UbahLabelCentang();
+        }
+
+        static bool SudahCentang(DataGridViewRow r)
+        {
+            object v = r.Cells[0].Value;
+            return v is bool && (bool)v;
+        }
+
+        void UbahLabelCentang()
+        {
+            if (lblCentang != null) { lblCentang.Text = "Dicentang: " + tercentang.Count; }
+        }
+
+        void AturCentang(DataGridViewRow r, bool nilai)
+        {
+            string id = Convert.ToString(r.Cells[1].Value);
+            mengisi = true;
+            try { r.Cells[0].Value = nilai; }
+            finally { mengisi = false; }
+            if (nilai) { tercentang.Add(id); } else { tercentang.Remove(id); }
+        }
+
+        void CentangSemuaTampil(bool nilai)
+        {
+            foreach (DataGridViewRow r in gHasil.Rows) { AturCentang(r, nilai); }
+            UbahLabelCentang();
+        }
+
+        void HapusSemuaCentang()
+        {
+            tercentang.Clear();
+            CentangSemuaTampil(false);
+        }
+
+        // Spasi (dengan atau tanpa Shift) pada tabel Pratinjau: centang atau batalkan semua baris yang diblok.
+        void CentangBlok()
+        {
+            List<DataGridViewRow> pilih = new List<DataGridViewRow>();
+            foreach (DataGridViewRow r in gHasil.SelectedRows) { pilih.Add(r); }
+            if (pilih.Count == 0 && gHasil.CurrentRow != null) { pilih.Add(gHasil.CurrentRow); }
+            if (pilih.Count == 0) { return; }
+            bool semua = true;
+            foreach (DataGridViewRow r in pilih) { if (!SudahCentang(r)) { semua = false; break; } }
+            foreach (DataGridViewRow r in pilih) { AturCentang(r, !semua); }
+            UbahLabelCentang();
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if ((keyData == Keys.Space || keyData == (Keys.Shift | Keys.Space)) && ((gHasil != null && gHasil.Focused) || (gAturan != null && gAturan.Focused)))
+            {
+                if (gAturan != null && gAturan.Focused) { CentangBlokAturan(); } else { CentangBlok(); }
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        string PilihMesinPengecualian(List<string> mesinAda, int jumlah)
+        {
+            using (Form f = new Form())
+            {
+                f.Text = "Kecualikan dari mesin";
+                f.FormBorderStyle = FormBorderStyle.FixedDialog;
+                f.StartPosition = FormStartPosition.CenterParent;
+                f.MaximizeBox = false;
+                f.MinimizeBox = false;
+                f.ClientSize = new Size(440, 150);
+                Label l1 = new Label();
+                l1.Text = jumlah + " orang dicentang. Kecualikan dari mesin:";
+                l1.AutoSize = true;
+                l1.Location = new Point(12, 14);
+                f.Controls.Add(l1);
+                ComboBox cb = new ComboBox();
+                cb.DropDownStyle = ComboBoxStyle.DropDownList;
+                cb.Location = new Point(12, 40);
+                cb.Width = 416;
+                foreach (string m in mesinAda) { cb.Items.Add(m); }
+                cb.Items.Add("* (semua mesin: orang ini tidak masuk mesin mana pun)");
+                cb.SelectedIndex = 0;
+                f.Controls.Add(cb);
+                Label l2 = new Label();
+                l2.Text = "Dibuat aturan 'kecuali'. Tidak ada yang dikirim ke mesin.";
+                l2.AutoSize = true;
+                l2.Location = new Point(12, 76);
+                f.Controls.Add(l2);
+                Button ok = new Button();
+                ok.Text = "Lanjut";
+                ok.DialogResult = DialogResult.OK;
+                ok.Location = new Point(238, 110);
+                ok.Size = new Size(90, 28);
+                f.Controls.Add(ok);
+                Button batal = new Button();
+                batal.Text = "Batal";
+                batal.DialogResult = DialogResult.Cancel;
+                batal.Location = new Point(338, 110);
+                batal.Size = new Size(90, 28);
+                f.Controls.Add(batal);
+                f.AcceptButton = ok;
+                f.CancelButton = batal;
+                if (f.ShowDialog(this) != DialogResult.OK) { return null; }
+                if (cb.SelectedIndex == mesinAda.Count) { return PenempatanDb.Semua; }
+                return mesinAda[cb.SelectedIndex];
+            }
+        }
+
+        void KecualikanDicentang()
+        {
+            if (!Peran.Boleh("OnUbahPenempatan")) { return; }
+            List<string> ids = new List<string>();
+            foreach (string id in tercentang) { if (hasil.PerId.ContainsKey(id)) { ids.Add(id); } }
+            ids.Sort(BandingId);
+            if (ids.Count == 0) { MessageBox.Show("Centang minimal satu orang dulu.", "Penempatan"); return; }
+            List<string> mesinAda = new List<string>();
+            foreach (string id in ids)
+            {
+                foreach (string m in hasil.PerId[id]) { if (!mesinAda.Contains(m)) { mesinAda.Add(m); } }
+            }
+            mesinAda.Sort(StringComparer.OrdinalIgnoreCase);
+            string mesinPilih = PilihMesinPengecualian(mesinAda, ids.Count);
+            if (mesinPilih == null) { return; }
+            string tujuanTeks = mesinPilih == PenempatanDb.Semua ? "semua mesin" : "mesin " + mesinPilih;
+            string tanya = "Kecualikan " + ids.Count + " orang dari " + tujuanTeks + "?" + "\r\n\r\n"
+                + "Dibuat aturan 'kecuali' per orang. Bisa dibatalkan dengan menghapus aturan itu di tab Aturan. "
+                + "Tidak ada yang dikirim ke mesin.";
+            if (MessageBox.Show(tanya, "Kecualikan", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { return; }
+
+            int dibuat = 0;
+            int ganda = 0;
+            int tidakAda = 0;
+            int gagal = 0;
+            string galatPertama = "";
+            bool selesai = false;
+            Jalankan(delegate (SQLiteConnection c)
+            {
+                foreach (string id in ids)
+                {
+                    if (mesinPilih != PenempatanDb.Semua && !hasil.PerId[id].Contains(mesinPilih)) { tidakAda++; continue; }
+                    string p = PenempatanDb.Tambah(c, PenempatanDb.TipeKecuali, id, mesinPilih, false, Pengguna(), Peran.NamaAktif);
+                    if (p.Length == 0) { dibuat++; tercentang.Remove(id); }
+                    else if (p == "Aturan yang sama sudah ada.") { ganda++; tercentang.Remove(id); }
+                    else { gagal++; if (galatPertama.Length == 0) { galatPertama = p; } }
+                }
+                selesai = true;
+                return "";
+            }, "kecualikan massal", ids.Count + " orang -> " + mesinPilih);
+            UbahLabelCentang();
+            if (!selesai) { return; }
+            string ringkas = "Aturan 'kecuali' dibuat: " + dibuat + ".";
+            if (ganda > 0) { ringkas += "\r\nSudah ada sebelumnya: " + ganda + "."; }
+            if (tidakAda > 0) { ringkas += "\r\nTidak ada di mesin itu (dilewati): " + tidakAda + "."; }
+            if (gagal > 0) { ringkas += "\r\nGagal: " + gagal + " (" + galatPertama + ")"; }
+            MessageBox.Show(ringkas, "Kecualikan", MessageBoxButtons.OK, gagal > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+        }
+
+        string NamaAturan(PenempatanAturan a)
+        {
+            if (a.Tipe == PenempatanDb.TipeDepartment) { return ""; }
+            if (a.Nilai == PenempatanDb.Semua) { return "(semua orang)"; }
+            string n;
+            if (namaId.TryGetValue(a.Nilai, out n) && n.Length > 0) { return n; }
+            return "(tidak ada di master)";
+        }
+
+        List<long> AturanDicentang()
+        {
+            List<long> l = new List<long>();
+            foreach (DataGridViewRow r in gAturan.Rows)
+            {
+                if (!SudahCentang(r)) { continue; }
+                object v = r.Cells[1].Value;
+                if (v != null) { l.Add(Convert.ToInt64(v)); }
+            }
+            return l;
+        }
+
+        // Spasi (dengan atau tanpa Shift) pada tab Aturan: centang atau batalkan semua baris yang diblok.
+        void CentangBlokAturan()
+        {
+            List<DataGridViewRow> pilih = new List<DataGridViewRow>();
+            foreach (DataGridViewRow r in gAturan.SelectedRows) { pilih.Add(r); }
+            if (pilih.Count == 0 && gAturan.CurrentRow != null) { pilih.Add(gAturan.CurrentRow); }
+            if (pilih.Count == 0) { return; }
+            bool semua = true;
+            foreach (DataGridViewRow r in pilih) { if (!SudahCentang(r)) { semua = false; break; } }
+            foreach (DataGridViewRow r in pilih) { r.Cells[0].Value = !semua; }
+        }
+
+        void HapusAtauMassal()
+        {
+            List<long> ids = AturanDicentang();
+            if (ids.Count == 0) { Hapus(); return; }
+            if (!Peran.Boleh("OnUbahPenempatan")) { return; }
+            string tanya = "Hapus " + ids.Count + " aturan yang dicentang?" + "\r\n\r\n"
+                + "Hanya aturan di database lokal yang dihapus. Tidak ada data mesin atau HRIS yang tersentuh.";
+            if (MessageBox.Show(tanya, "Hapus aturan", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { return; }
+            int dihapus = 0;
+            int gagal = 0;
+            string galatPertama = "";
+            bool selesai = false;
+            Jalankan(delegate (SQLiteConnection c)
+            {
+                foreach (long id in ids)
+                {
+                    string p = PenempatanDb.Hapus(c, id, Pengguna(), Peran.NamaAktif);
+                    if (p.Length == 0) { dihapus++; }
+                    else { gagal++; if (galatPertama.Length == 0) { galatPertama = p; } }
+                }
+                selesai = true;
+                return "";
+            }, "hapus aturan massal", ids.Count + " aturan");
+            if (!selesai) { return; }
+            string ringkas = "Aturan dihapus: " + dihapus + ".";
+            if (gagal > 0) { ringkas += "\r\nGagal: " + gagal + " (" + galatPertama + ")"; }
+            MessageBox.Show(ringkas, "Hapus aturan", MessageBoxButtons.OK, gagal > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
+        }
+
+        void AlihkanAtauMassal()
+        {
+            List<long> ids = AturanDicentang();
+            if (ids.Count == 0) { Alihkan(); return; }
+            if (!Peran.Boleh("OnUbahPenempatan")) { return; }
+            bool semuaAktif = true;
+            foreach (long id in ids)
+            {
+                PenempatanAturan a = Cari(id);
+                if (a != null && !a.Aktif) { semuaAktif = false; break; }
+            }
+            bool baru = !semuaAktif;
+            int ubah = 0;
+            int gagal = 0;
+            string galatPertama = "";
+            bool selesai = false;
+            Jalankan(delegate (SQLiteConnection c)
+            {
+                foreach (long id in ids)
+                {
+                    string p = PenempatanDb.SetAktif(c, id, baru, Pengguna(), Peran.NamaAktif);
+                    if (p.Length == 0) { ubah++; }
+                    else { gagal++; if (galatPertama.Length == 0) { galatPertama = p; } }
+                }
+                selesai = true;
+                return "";
+            }, baru ? "aktifkan aturan massal" : "nonaktifkan aturan massal", ids.Count + " aturan");
+            if (!selesai || gagal == 0) { return; }
+            MessageBox.Show("Berhasil: " + ubah + ". Gagal: " + gagal + " (" + galatPertama + ")", "Aktif / nonaktif", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         void IsiRingkas()
@@ -368,7 +664,7 @@ namespace HrisDeviceTool
         long IdTerpilih()
         {
             if (gAturan.CurrentRow == null) { return 0; }
-            object v = gAturan.CurrentRow.Cells[0].Value;
+            object v = gAturan.CurrentRow.Cells[1].Value;
             if (v == null) { return 0; }
             return Convert.ToInt64(v);
         }

@@ -329,6 +329,13 @@ namespace HrisDeviceTool.Data
         }
 
         // Menghitung ID mana masuk mesin mana dari aturan aktif. Hanya membaca database.
+        public static Dictionary<string, string> NamaSemuaId(SQLiteConnection c)
+        {
+            Dictionary<string, string> d = new Dictionary<string, string>();
+            foreach (UserRow u in BacaUser(c)) { d[u.Id] = u.Nama; }
+            return d;
+        }
+
         public static PenempatanHasil Hitung(SQLiteConnection c)
         {
             PenempatanHasil h = new PenempatanHasil();
