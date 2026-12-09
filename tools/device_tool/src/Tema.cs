@@ -86,6 +86,8 @@ namespace HrisDeviceTool
         {
             if (Pernah(f)) { return; }
             if (f.BackColor == SystemColors.Control) { f.BackColor = LatarForm; }
+            Icon ikonApp = Logo.Ikon();
+            if (ikonApp != null) { f.Icon = ikonApp; }
             Terapkan(f);
         }
 

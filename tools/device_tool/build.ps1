@@ -24,9 +24,15 @@ New-Item -ItemType Directory -Force -Path $bin | Out-Null
 $out = Join-Path $bin 'HrisDeviceTool.exe'
 $src = Get-ChildItem (Join-Path $root 'src') -Filter *.cs | ForEach-Object { $_.FullName }
 
+# Logo dan ikon (opsional): dipasang bila berkas ada di assets
+$extra = @()
+$logoPng = Join-Path $root 'assets\logo.png'
+$logoIco = Join-Path $root 'assets\logo.ico'
+if (Test-Path $logoPng) { $extra += ('/resource:' + $logoPng + ',HrisDeviceTool.logo.png') }
+if (Test-Path $logoIco) { $extra += ('/win32icon:' + $logoIco); $extra += ('/resource:' + $logoIco + ',HrisDeviceTool.logo.ico') }
 $cscArgs = @('/nologo', '/platform:x86', '/target:winexe', "/out:$out",
     '/r:System.dll', '/r:System.Core.dll', '/r:System.Xml.dll',
-    '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll', '/r:Microsoft.CSharp.dll', "/r:$root\lib\System.Data.SQLite.dll", '/r:System.Web.Extensions.dll') + $src
+    '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll', '/r:Microsoft.CSharp.dll', "/r:$root\lib\System.Data.SQLite.dll", '/r:System.Web.Extensions.dll') + $extra + $src
 & $csc $cscArgs
 if ($LASTEXITCODE -ne 0) { Write-Host "Compile GAGAL." -ForegroundColor Red; exit 1 }
 

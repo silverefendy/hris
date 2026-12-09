@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -63,40 +63,59 @@ namespace HrisDeviceTool
             StartPosition = FormStartPosition.CenterScreen;
             MinimizeBox = false;
             MaximizeBox = false;
-            ClientSize = new Size(340, 195);
+            ClientSize = new Size(340, 314);
+            BackColor = Color.White;
 
             Label l1 = new Label();
             l1.Text = pesan;
-            l1.Location = new Point(12, 10);
+            l1.Location = new Point(12, 128);
             l1.Size = new Size(316, 32);
             Label l2 = new Label();
             l2.Text = "Peran";
-            l2.Location = new Point(12, 48);
+            l2.Location = new Point(12, 166);
             l2.AutoSize = true;
             cmb = new ComboBox();
             cmb.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmb.Location = new Point(12, 64);
+            cmb.Location = new Point(12, 182);
             cmb.Width = 316;
             foreach (string n in Peran.Nama) cmb.Items.Add(n);
             cmb.SelectedIndex = 0;
             Label l3 = new Label();
             l3.Text = "Kata sandi";
-            l3.Location = new Point(12, 98);
+            l3.Location = new Point(12, 216);
             l3.AutoSize = true;
             txt = new TextBox();
-            txt.Location = new Point(12, 114);
+            txt.Location = new Point(12, 232);
             txt.Width = 316;
             txt.UseSystemPasswordChar = true;
 
             Button ok = new Button();
             ok.Text = "Masuk";
             ok.DialogResult = DialogResult.OK;
-            ok.Location = new Point(158, 154);
+            ok.Location = new Point(158, 272);
             Button cancel = new Button();
             cancel.Text = "Keluar";
             cancel.DialogResult = DialogResult.Cancel;
-            cancel.Location = new Point(248, 154);
+            cancel.Location = new Point(248, 272);
 
+            Image gambarLogo = Logo.Ambil();
+            if (gambarLogo != null)
+            {
+                PictureBox pb = new PictureBox();
+                pb.Image = gambarLogo;
+                pb.SizeMode = PictureBoxSizeMode.Zoom;
+                pb.Location = new Point(70, 8);
+                pb.Size = new Size(200, 90);
+                pb.BackColor = Color.White;
+                Controls.Add(pb);
+            }
+            Label judulApp = new Label();
+            judulApp.Text = "HRIS Device Tool";
+            judulApp.Font = new Font(Font.FontFamily, 11f, FontStyle.Bold);
+            judulApp.TextAlign = ContentAlignment.MiddleCenter;
+            judulApp.Location = new Point(12, gambarLogo != null ? 100 : 40);
+            judulApp.Size = new Size(316, 24);
+            Controls.Add(judulApp);
             Controls.Add(l1);
             Controls.Add(l2);
             Controls.Add(cmb);
