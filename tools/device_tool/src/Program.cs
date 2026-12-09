@@ -35,6 +35,7 @@ namespace HrisDeviceTool
                 Salinan.BersihkanOtomatis(st);
                 MainForm utama = new MainForm(st);
                 utama.Text += "   [" + Peran.NamaAktif + "]";
+                HrisDeviceTool.Tema.sudahMulai = false;
                 HrisDeviceTool.Tema.Mulai();
                 HrisDeviceTool.PintasanTutup.Pasang();
                 Application.Run(utama);

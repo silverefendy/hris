@@ -62,7 +62,7 @@ namespace HrisDeviceTool
         static readonly ConditionalWeakTable<Control, DataTombol> dataTombol = new ConditionalWeakTable<Control, DataTombol>();
         static readonly ConditionalWeakTable<Control, object> sudah = new ConditionalWeakTable<Control, object>();
         static readonly MethodInfo miSetStyle = typeof(Control).GetMethod("SetStyle", BindingFlags.Instance | BindingFlags.NonPublic);
-        static bool sudahMulai;
+        internal static bool sudahMulai;
 
         // Dipanggil satu kali dari Program.Main sebelum Application.Run.
         public static void Mulai()
