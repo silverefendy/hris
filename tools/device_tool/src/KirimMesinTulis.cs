@@ -105,6 +105,15 @@ namespace HrisDeviceTool.Data
         // Verifikasi akhir dengan sambungan BARU. Bacaan langsung setelah menulis dalam sambungan yang sama
         // terbukti menyimpang (panjang +8) walau isi di mesin identik (terbukti lewat Ambil sidik jari).
         // Hanya membaca. Hanya memeriksa user yang dibuat dan jarinya ditulis tanpa galat.
+        // Bacaan langsung GetUserTmpExStr terbukti lebih panjang 8 karakter (6 byte nol) daripada bacaan massal.
+        // Hanya ekor persis "AAAAAAAA" yang diterima; selisih lain tetap dianggap tidak cocok.
+        static bool EkorNol(string dibaca, string ditulis)
+        {
+            return dibaca.Length == ditulis.Length + 8
+                && dibaca.StartsWith(ditulis, StringComparison.Ordinal)
+                && dibaca.EndsWith("AAAAAAAA", StringComparison.Ordinal);
+        }
+
         public static void Verifikasi(object zkObj, List<HasilTulisUser> hasil,
             Dictionary<string, List<JariKirim>> jariPerId, Action<string> catat)
         {
@@ -133,7 +142,7 @@ namespace HrisDeviceTool.Data
                     string t = "";
                     bool ada = false;
                     try { ada = zk.GetUserTmpExStr(1, r.Id, j.Jari, ref f, ref t, ref l); } catch { ada = false; }
-                    if (ada && Bersih(t) == Bersih(j.Isi)) { cocok++; }
+                    if (ada && (Bersih(t) == Bersih(j.Isi) || EkorNol(Bersih(t), Bersih(j.Isi)))) { cocok++; }
                     else
                     {
                         rinci += (rinci.Length > 0 ? "; " : "") + "jari " + j.Jari + ": terbaca=" + ada + ", panjang " + Bersih(j.Isi).Length + "/" + Bersih(t).Length + ", hash " + Sha8(j.Isi) + "/" + Sha8(t);
