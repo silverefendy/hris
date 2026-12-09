@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Drawing;
@@ -724,14 +724,16 @@ namespace HrisDeviceTool
                 MessageBox.Show("Gagal membaca daftar: " + ex.Message, "Penempatan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            using (PenempatanDialog dlg = new PenempatanDialog(dept, mesin))
+            using (PenempatanBanyakDialog dlg = new PenempatanBanyakDialog(dept, mesin))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) { return; }
                 string tipe = dlg.Tipe;
-                string nilai = dlg.Nilai;
-                string mesinPilih = dlg.Mesin;
+                List<string> nilaiList = dlg.NilaiList;
+                List<string> mesinPilihList = dlg.MesinList;
                 bool sub = dlg.SubIkut;
-                Jalankan(delegate (SQLiteConnection c) { return PenempatanDb.Tambah(c, tipe, nilai, mesinPilih, sub, Pengguna(), Peran.NamaAktif); }, "tambah aturan", tipe + " " + nilai + " -> " + mesinPilih);
+                HasilBanyak hb = new HasilBanyak();
+                Jalankan(delegate (SQLiteConnection c) { return PenempatanBanyak.Terapkan(c, tipe, nilaiList, mesinPilihList, sub, Pengguna(), Peran.NamaAktif, hb); }, "tambah aturan", tipe + " " + nilaiList.Count + " nilai x " + mesinPilihList.Count + " mesin");
+                if (hb.Ditambah > 0 || hb.Duplikat > 0) { MessageBox.Show("Aturan baru: " + hb.Ditambah + ". Sudah ada (dilewati): " + hb.Duplikat + ".", "Penempatan", MessageBoxButtons.OK, MessageBoxIcon.Information); }
             }
         }
 
