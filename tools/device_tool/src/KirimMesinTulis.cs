@@ -155,6 +155,11 @@ namespace HrisDeviceTool.Data
 
             zk.RefreshData(1);
 
+            // Verifikasi dibaca saat mesin aktif kembali agar bacaan sudah final; dinonaktifkan lagi sesudahnya.
+            try { zk.EnableDevice(1, true); } catch { }
+            System.Threading.Thread.Sleep(1500);
+            try { zk.RefreshData(1); } catch { }
+
             string n2 = "", pw2 = "";
             int pv2 = 0;
             bool en2 = false;
@@ -181,6 +186,7 @@ namespace HrisDeviceTool.Data
                 }
             }
 
+            try { zk.EnableDevice(1, false); } catch { }
             if (r.Sukses) { r.Pesan = "ok"; }
             else if (r.Pesan.Length == 0)
             {
