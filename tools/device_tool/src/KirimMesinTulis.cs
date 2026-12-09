@@ -28,6 +28,7 @@ namespace HrisDeviceTool.Data
         public int JariGagal;
         public string Pesan = "";
         public string Detail = "";
+        public bool PerluVerifikasi;
 
         public bool Sukses
         {
@@ -91,7 +92,7 @@ namespace HrisDeviceTool.Data
                     try { ProsesSatu(zkObj, b, jariPerId, r, catat); }
                     catch (Exception ex) { r.Pesan = "galat: " + ex.Message; }
 
-                    if (!r.Dilewati && !r.Sukses) { berhenti = true; }
+                    if (!r.Dilewati && !r.Sukses && !r.PerluVerifikasi) { berhenti = true; }
                 }
             }
             finally
@@ -99,6 +100,62 @@ namespace HrisDeviceTool.Data
                 try { zk.EnableDevice(1, true); } catch { }
             }
             return hasil;
+        }
+
+        // Verifikasi akhir dengan sambungan BARU. Bacaan langsung setelah menulis dalam sambungan yang sama
+        // terbukti menyimpang (panjang +8) walau isi di mesin identik (terbukti lewat Ambil sidik jari).
+        // Hanya membaca. Hanya memeriksa user yang dibuat dan jarinya ditulis tanpa galat.
+        public static void Verifikasi(object zkObj, List<HasilTulisUser> hasil,
+            Dictionary<string, List<JariKirim>> jariPerId, Action<string> catat)
+        {
+            dynamic zk = zkObj;
+            try { zk.RefreshData(1); } catch { }
+
+            foreach (HasilTulisUser r in hasil)
+            {
+                if (!r.PerluVerifikasi) { continue; }
+
+                string n2 = "", pw2 = "";
+                int pv2 = 0;
+                bool en2 = false;
+                bool terbaca = false;
+                try { terbaca = zk.SSR_GetUserInfo(1, r.Id, ref n2, ref pw2, ref pv2, ref en2); } catch { terbaca = false; }
+
+                List<JariKirim> daftarJari = null;
+                if (jariPerId != null) { jariPerId.TryGetValue(r.Id, out daftarJari); }
+
+                int cocok = 0;
+                string rinci = "";
+                for (int i = 0; i < r.JariDitulis; i++)
+                {
+                    JariKirim j = daftarJari[i];
+                    int f = 0, l = 0;
+                    string t = "";
+                    bool ada = false;
+                    try { ada = zk.GetUserTmpExStr(1, r.Id, j.Jari, ref f, ref t, ref l); } catch { ada = false; }
+                    if (ada && Bersih(t) == Bersih(j.Isi)) { cocok++; }
+                    else
+                    {
+                        rinci += (rinci.Length > 0 ? "; " : "") + "jari " + j.Jari + ": terbaca=" + ada + ", panjang " + Bersih(j.Isi).Length + "/" + Bersih(t).Length + ", hash " + Sha8(j.Isi) + "/" + Sha8(t);
+                    }
+                }
+
+                if (terbaca && cocok == r.JariDitulis)
+                {
+                    r.UserTerbaca = true;
+                    r.JariCocok = cocok;
+                    r.PerluVerifikasi = false;
+                    r.Detail = "";
+                    r.Pesan = "ok (diverifikasi dengan sambungan baru)";
+                    Catat(catat, "user " + r.Id + ": terverifikasi dengan sambungan baru, jari cocok " + cocok);
+                }
+                else
+                {
+                    if (!terbaca && rinci.Length == 0) { rinci = "user tidak terbaca di sambungan baru"; }
+                    r.Pesan = r.Pesan + " | sambungan baru: " + rinci;
+                    Catat(catat, "user " + r.Id + ": verifikasi sambungan baru gagal");
+                }
+            }
         }
 
         static void ProsesSatu(object zkObj, BarisKirim b, Dictionary<string, List<JariKirim>> jariPerId,
@@ -190,6 +247,7 @@ namespace HrisDeviceTool.Data
             if (r.Sukses) { r.Pesan = "ok"; }
             else if (r.Pesan.Length == 0)
             {
+                r.PerluVerifikasi = r.UserDibuat && r.JariGagal == 0;
                 string rinci = r.Detail;
                 if (rinci.Length == 0 && !terbaca) { rinci = "user tidak terbaca setelah ditulis"; }
                 r.Pesan = "baca ulang tidak cocok" + (rinci.Length > 0 ? " (" + rinci + ")" : "");

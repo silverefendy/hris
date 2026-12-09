@@ -377,7 +377,29 @@ namespace HrisDeviceTool
                         }
                         return gagal;
                     }
-                    return KirimMesinTulis.Tulis(zk, daftar, jari, k.Catat);
+                    List<HasilTulisUser> hasilKirim = KirimMesinTulis.Tulis(zk, daftar, jari, k.Catat);
+
+                    // Verifikasi akhir dengan sambungan baru (bacaan langsung setelah menulis tidak bisa dipercaya).
+                    bool perluVerif = false;
+                    foreach (HasilTulisUser hv in hasilKirim) { if (hv.PerluVerifikasi) { perluVerif = true; } }
+                    if (perluVerif)
+                    {
+                        try { HubunganMesin.Tutup(zk); } catch (Exception) { }
+                        zk = null;
+                        System.Threading.Thread.Sleep(2000);
+                        object zkVerif = null;
+                        try
+                        {
+                            zkVerif = HubunganMesin.Buka(namaMesin);
+                            if (zkVerif != null) { KirimMesinTulis.Verifikasi(zkVerif, hasilKirim, jari, k.Catat); }
+                            else { k.Catat("Verifikasi sambungan baru: gagal tersambung, hasil belum terverifikasi"); }
+                        }
+                        finally
+                        {
+                            if (zkVerif != null) { try { HubunganMesin.Tutup(zkVerif); } catch (Exception) { } }
+                        }
+                    }
+                    return hasilKirim;
                 }
                 finally
                 {
