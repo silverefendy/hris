@@ -27,6 +27,7 @@ namespace HrisDeviceTool.Data
         public int JariCocok;
         public int JariGagal;
         public string Pesan = "";
+        public string Detail = "";
 
         public bool Sukses
         {
@@ -39,6 +40,17 @@ namespace HrisDeviceTool.Data
         static void Catat(Action<string> c, string s)
         {
             if (c != null) { c(s); }
+        }
+
+        static string Sha8(string s)
+        {
+            using (System.Security.Cryptography.SHA256 sha = System.Security.Cryptography.SHA256.Create())
+            {
+                byte[] h = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(s ?? ""));
+                System.Text.StringBuilder sb = new System.Text.StringBuilder();
+                for (int i = 0; i < 4; i++) { sb.Append(h[i].ToString("x2")); }
+                return sb.ToString();
+            }
         }
 
         static string Bersih(string s)
@@ -155,11 +167,27 @@ namespace HrisDeviceTool.Data
                 int f = 0, l = 0;
                 string t = "";
                 bool ada2 = zk.GetUserTmpExStr(1, b.Id, j.Jari, ref f, ref t, ref l);
+                for (int coba = 0; coba < 2 && !(ada2 && Bersih(t) == Bersih(j.Isi)); coba++)
+                {
+                    System.Threading.Thread.Sleep(800);
+                    f = 0; l = 0; t = "";
+                    try { zk.RefreshData(1); } catch { }
+                    ada2 = zk.GetUserTmpExStr(1, b.Id, j.Jari, ref f, ref t, ref l);
+                }
                 if (ada2 && Bersih(t) == Bersih(j.Isi)) { r.JariCocok++; }
+                else
+                {
+                    r.Detail += (r.Detail.Length > 0 ? "; " : "") + "jari " + j.Jari + ": terbaca=" + ada2 + ", flag " + j.Flag + "/" + f + ", panjang " + Bersih(j.Isi).Length + "/" + Bersih(t).Length + ", hash " + Sha8(j.Isi) + "/" + Sha8(t);
+                }
             }
 
             if (r.Sukses) { r.Pesan = "ok"; }
-            else if (r.Pesan.Length == 0) { r.Pesan = "baca ulang tidak cocok"; }
+            else if (r.Pesan.Length == 0)
+            {
+                string rinci = r.Detail;
+                if (rinci.Length == 0 && !terbaca) { rinci = "user tidak terbaca setelah ditulis"; }
+                r.Pesan = "baca ulang tidak cocok" + (rinci.Length > 0 ? " (" + rinci + ")" : "");
+            }
             Catat(catat, "user " + b.Id + ": jari ditulis " + r.JariDitulis + ", cocok " + r.JariCocok);
         }
     }
