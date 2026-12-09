@@ -36,6 +36,7 @@ namespace HrisDeviceTool
                 MainForm utama = new MainForm(st);
                 utama.Text += "   [" + Peran.NamaAktif + "]";
                 HrisDeviceTool.Tema.Mulai();
+                HrisDeviceTool.PintasanTutup.Pasang();
                 Application.Run(utama);
                 if (!utama.KeluarAkun) return;
                 Peran.Level = 0;
