@@ -227,7 +227,7 @@ namespace HrisDeviceTool
             atas.Controls.Add(Gaya.Tombol("Aktif / nonaktif", 120, delegate { AlihkanAtauMassal(); }));
             atas.Controls.Add(Gaya.Tombol("Muat ulang", 100, delegate { Muat(); }));
             Label cat = new Label();
-            cat.Text = "Hanya hitungan. Belum ada yang dikirim ke mesin.";
+            cat.Text = "Aturan disimpan di database lokal. Kirim ke mesin lewat tab Rencana kirim.";
             cat.AutoSize = true;
             cat.Margin = new Padding(16, 9, 0, 0);
             atas.Controls.Add(cat);

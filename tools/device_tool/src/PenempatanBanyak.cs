@@ -156,7 +156,7 @@ namespace HrisDeviceTool
             {
                 clbNilai.Visible = true;
                 txtId.Visible = false;
-                lblNilai.Text = "Department (centang)";
+                lblNilai.Text = "Department";
                 chkSub.Enabled = true;
                 lblBantu.Text = "Setiap department yang dicentang digabung dengan setiap mesin yang dicentang (satu aturan per kombinasi). Duplikat dilewati.";
             }
@@ -164,9 +164,9 @@ namespace HrisDeviceTool
             {
                 clbNilai.Visible = false;
                 txtId.Visible = true;
-                lblNilai.Text = "ID (pisah koma, spasi, atau baris)";
+                lblNilai.Text = "ID";
                 chkSub.Enabled = false;
-                if (tipe == "orang") { lblBantu.Text = "Ketik satu atau banyak ID, atau * untuk semua orang. Setiap ID digabung dengan setiap mesin yang dicentang."; }
+                if (tipe == "orang") { lblBantu.Text = "Ketik satu atau banyak ID, atau * untuk semua orang. Setiap ID digabung dengan setiap mesin yang dicentang. Pisahkan ID dengan koma, spasi, atau baris baru."; }
                 else { lblBantu.Text = "Mengeluarkan ID dari mesin yang dicentang, walaupun aturan lain memasukkannya."; }
             }
         }
