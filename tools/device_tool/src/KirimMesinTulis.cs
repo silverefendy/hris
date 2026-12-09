@@ -123,6 +123,11 @@ namespace HrisDeviceTool.Data
             foreach (HasilTulisUser r in hasil)
             {
                 if (!r.PerluVerifikasi) { continue; }
+                // Samakan dengan simpan snapshot: ReadAllTemplate dulu (sekali), baru baca per jari.
+                if (object.ReferenceEquals(r, hasil.Find(delegate(HasilTulisUser x) { return x.PerluVerifikasi; })))
+                {
+                    try { zk.ReadAllTemplate(1); } catch { }
+                }
 
                 string n2 = "", pw2 = "";
                 int pv2 = 0;
