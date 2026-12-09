@@ -234,12 +234,14 @@ namespace HrisDeviceTool
                 ListViewItem it = new ListViewItem(b.Id);
                 it.SubItems.Add(b.Nama);
                 it.SubItems.Add(b.Tanda + " (" + b.JariAman + " jari)");
-                it.Checked = true;
+                it.Checked = !(chkJari.Checked && (b.Tanda == KirimMesinPilih.TandaTanpaJari || b.Tanda == KirimMesinPilih.TandaKonflik));
                 it.Tag = b;
                 lv.Items.Add(it);
             }
             lblRingkas.Text = string.Format("Siap dikirim: {0} user (batas {1}). Tersisa untuk klik berikutnya: {2}. Dilewati: {3}.",
-                h.Terpilih.Count, h.Batas, h.Tersisa.Count, h.Dilewati.Count);
+                lv.CheckedItems.Count, h.Batas, h.Tersisa.Count, h.Dilewati.Count);
+            int takDicentang = h.Terpilih.Count - lv.CheckedItems.Count;
+            if (takDicentang > 0) { lblRingkas.Text += " " + takDicentang + " user tanpa jari atau dengan jari konflik tidak dicentang otomatis."; }
         }
 
         void Kirim()
@@ -278,6 +280,7 @@ namespace HrisDeviceTool
             if (chkJari.Checked) { sb.AppendLine("Dengan jari: " + siap + ", tanpa jari: " + tanpa + ", jari konflik dilewati: " + konf + "."); }
             else { sb.AppendLine("Jari tidak disertakan."); }
             sb.AppendLine();
+            if (chkJari.Checked && (tanpa > 0 || konf > 0)) { sb.AppendLine("PERHATIAN: user tanpa jari lengkap tidak bisa ditambah jari belakangan, karena user yang sudah ada tidak ditimpa."); sb.AppendLine(); }
             sb.AppendLine("Contoh:");
             for (int i = 0; i < v.Terpilih.Count && i < 5; i++) { sb.AppendLine("  " + v.Terpilih[i].Id + "  " + v.Terpilih[i].Nama); }
             sb.AppendLine();
