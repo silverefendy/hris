@@ -346,6 +346,18 @@ namespace HrisDeviceTool
                 catch (Exception) { return null; }
             };
 
+            k.HitungKonflik = delegate
+            {
+                try
+                {
+                    using (SQLiteConnection kon = HdtDatabase.Buka(HdtDatabase.BerkasDefault()))
+                    {
+                        return HrisDeviceTool.Data.KirimJariKonflik.Hitung(kon);
+                    }
+                }
+                catch (Exception) { return null; }
+            };
+
             k.Kirim = delegate (List<BarisKirim> daftar, Dictionary<string, List<JariKirim>> jari)
             {
                 object zk = null;
