@@ -206,7 +206,7 @@ namespace HrisDeviceTool
         // Saringan yang aktif berwarna gelap agar jelas terlihat.
         static void WarnaiSaringan(RadioButton rb)
         {
-            Color gelap = Color.FromArgb(27, 36, 48);
+            Color gelap = Color.FromArgb(47, 117, 181);
             rb.BackColor = rb.Checked ? gelap : Color.White;
             rb.ForeColor = rb.Checked ? Color.White : Color.Black;
             rb.FlatAppearance.CheckedBackColor = gelap;
