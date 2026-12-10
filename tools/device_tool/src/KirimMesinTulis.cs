@@ -133,7 +133,7 @@ namespace HrisDeviceTool.Data
                 int pv2 = 0;
                 bool en2 = false;
                 bool terbaca = false;
-                try { terbaca = zk.SSR_GetUserInfo(1, r.Id, ref n2, ref pw2, ref pv2, ref en2); } catch { terbaca = false; }
+                // SSR_GetUserInfo dipanggil setelah jari dibaca (sebelum itu bacaan kembali ke bentuk 1272).
 
                 List<JariKirim> daftarJari = null;
                 if (jariPerId != null) { jariPerId.TryGetValue(r.Id, out daftarJari); }
@@ -154,6 +154,7 @@ namespace HrisDeviceTool.Data
                     }
                 }
 
+                try { terbaca = zk.SSR_GetUserInfo(1, r.Id, ref n2, ref pw2, ref pv2, ref en2); } catch { terbaca = false; }
                 if (terbaca && cocok == r.JariDitulis)
                 {
                     r.UserTerbaca = true;
