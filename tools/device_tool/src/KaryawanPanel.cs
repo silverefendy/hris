@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data.SQLite;
@@ -81,7 +81,7 @@ namespace HrisDeviceTool
     {
         static readonly string[] NamaSaring = { "Semua", "Nama berbeda", "Tanpa sidik jari", "Hanya 1 mesin" };
 
-        List<Karyawan> semua = new List<Karyawan>();
+        List<Karyawan> semua = new List<Karyawan>(); ComboBox cmbDept; bool mengisiDept; const string SemuaDept = "(Semua department)"; const string TanpaDept = "(tanpa department)";
         SaringKaryawan saring = SaringKaryawan.Semua;
         TextBox txtCari;
         RadioButton[] pilihan = new RadioButton[4];
@@ -157,6 +157,11 @@ namespace HrisDeviceTool
                 baris2.Controls.Add(rb);
             }
 
+            Label ld = new Label(); ld.Text = "Department:"; ld.AutoSize = true; ld.Margin = new Padding(14, 8, 6, 0); baris2.Controls.Add(ld);
+            cmbDept = new ComboBox(); cmbDept.DropDownStyle = ComboBoxStyle.DropDownList; cmbDept.Width = 220; cmbDept.Margin = new Padding(0, 5, 0, 0);
+            cmbDept.Items.Add(SemuaDept); cmbDept.SelectedIndex = 0;
+            cmbDept.SelectedIndexChanged += delegate { if (!mengisiDept) { Isi(); } };
+            baris2.Controls.Add(cmbDept);
             lblInfo = new Label();
             lblInfo.Dock = DockStyle.Top;
             lblInfo.Height = 24;
@@ -227,7 +232,7 @@ namespace HrisDeviceTool
                 {
                     for (int i = 0; i < 4; i++) { if (DaftarKaryawan.Cocok(k, (SaringKaryawan)i, "")) n[i]++; }
                 }
-                for (int i = 0; i < 4; i++) { pilihan[i].Text = NamaSaring[i] + " (" + n[i] + ")"; }
+                for (int i = 0; i < 4; i++) { pilihan[i].Text = NamaSaring[i] + " (" + n[i] + ")"; } IsiDaftarDept();
                 Isi();
             }
             catch (Exception ex)
@@ -253,6 +258,7 @@ namespace HrisDeviceTool
             List<DataGridViewRow> baris = new List<DataGridViewRow>();
             foreach (Karyawan k in semua)
             {
+                if (!CocokDept(k)) continue;
                 if (!DaftarKaryawan.Cocok(k, saring, txtCari.Text)) continue;
                 DataGridViewRow r = new DataGridViewRow();
                 r.CreateCells(grid, k.Id, k.Nama, k.Departemen, k.Rincian.Count, k.DaftarMesin, k.TeksJari, k.JariTersimpan, k.Catatan);
@@ -277,6 +283,38 @@ namespace HrisDeviceTool
                 ? "Belum ada data. Klik \"Ambil user dari mesin\" (butuh peran manager ke atas)."
                 : "Menampilkan " + grid.Rows.Count + " dari " + semua.Count + " ID.   Tanda ? pada Sidik jari = template mesin itu belum diambil.";
             TampilRinci();
+        }
+
+        bool CocokDept(Karyawan k)
+        {
+            if (cmbDept == null) { return true; }
+            string p = cmbDept.SelectedItem as string;
+            if (p == null || p == SemuaDept) { return true; }
+            if (p == TanpaDept) { return k.Departemen.Length == 0; }
+            return string.Equals(k.Departemen, p, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Daftar department dibangun dari data yang sudah dimuat; pilihan lama dipertahankan bila masih ada.
+        void IsiDaftarDept()
+        {
+            string lama = cmbDept.SelectedItem as string;
+            SortedDictionary<string, int> hit = new SortedDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            int kosong = 0;
+            foreach (Karyawan k in semua)
+            {
+                if (k.Departemen.Length == 0) { kosong++; continue; }
+                int n;
+                hit.TryGetValue(k.Departemen, out n);
+                hit[k.Departemen] = n + 1;
+            }
+            mengisiDept = true;
+            cmbDept.Items.Clear();
+            cmbDept.Items.Add(SemuaDept);
+            foreach (string d in hit.Keys) { cmbDept.Items.Add(d); }
+            if (kosong > 0) { cmbDept.Items.Add(TanpaDept); }
+            int idx = lama == null ? 0 : cmbDept.Items.IndexOf(lama);
+            cmbDept.SelectedIndex = idx < 0 ? 0 : idx;
+            mengisiDept = false;
         }
 
         void TampilRinci()
