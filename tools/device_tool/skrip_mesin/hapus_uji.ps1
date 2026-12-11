@@ -29,8 +29,21 @@ try {
     $nama2 = ""; $pw2 = ""; $priv2 = 0; $en2 = $false
     $ada2 = $zk.SSR_GetUserInfo(1, $id, [ref]$nama2, [ref]$pw2, [ref]$priv2, [ref]$en2)
     $n2 = 0; $null = $zk.GetDeviceStatus(1, 2, [ref]$n2)
-    Write-Host ("Sesudah : user ada={0}, jumlah user di mesin={1}" -f $ada2, $n2)
+    Write-Host ("Sesudah (sambungan sama, TIDAK dapat dipercaya): ada={0}, jumlah={1}" -f $ada2, $n2)
 } finally {
     try { $null = $zk.EnableDevice(1, $true) } catch { }
     $zk.Disconnect()
+    if ($null -ne $hasil) {
+        Start-Sleep -Seconds 1
+        $zk2 = New-Object -ComObject zkemkeeper.ZKEM
+        if ($key -ne "" -and [int]$key -ne 0) { $zk2.SetCommPassword([int]$key) | Out-Null }
+        if ($zk2.Connect_Net($ip, 4370)) {
+            try {
+                $x1 = ""; $x2 = ""; $x3 = 0; $x4 = $false
+                $ada3 = $zk2.SSR_GetUserInfo(1, $id, [ref]$x1, [ref]$x2, [ref]$x3, [ref]$x4)
+                $n3 = 0; $null = $zk2.GetDeviceStatus(1, 2, [ref]$n3)
+                Write-Host ("Sambungan baru (BUKTI): user ada={0}, jumlah user di mesin={1}" -f $ada3, $n3)
+            } finally { $zk2.Disconnect() }
+        } else { Write-Host "Sambungan baru gagal. Jalankan skrip ini sekali lagi untuk bukti." }
+    }
 }
