@@ -410,6 +410,122 @@ namespace HrisDeviceTool
             using (KirimMesinForm f = new KirimMesinForm(k)) { f.ShowDialog(this); }
         }
 
+        void HapusDariMesin()
+        {
+            if (!Peran.Boleh("OnHapusMesin")) { return; }
+            RencanaMesin rm = MesinTerpilih();
+            if (rm == null) { MessageBox.Show(this, "Pilih satu mesin dulu.", "Hapus user dari mesin"); return; }
+            if (HubunganMesin.Buka == null || HubunganMesin.Tutup == null)
+            {
+                MessageBox.Show(this, "Penghapusan belum tersambung ke koneksi mesin aplikasi.", "Hapus user dari mesin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string namaMesin = rm.Mesin;
+            RencanaMesin dipilih = rm;
+            HapusMesinKonteks k = new HapusMesinKonteks();
+            k.NamaMesin = namaMesin;
+
+            k.Catat = delegate (string s)
+            {
+                try { AuditLog.Kat = "sistem"; AuditLog.Tulis("Hapus user dari mesin", s); } catch (Exception) { }
+            };
+
+            k.TarikUserDiMesin = delegate
+            {
+                object zk = null;
+                try
+                {
+                    zk = HubunganMesin.Buka(namaMesin);
+                    if (zk == null) { return null; }
+                    List<string[]> users = Dev.ListUsers(zk, 20000);
+                    if (users == null) { return null; }
+                    if (users.Count == 0 && dipilih.DiMesin > 0) { return null; }
+                    Dictionary<string, string> daftar = new Dictionary<string, string>();
+                    foreach (string[] u in users)
+                    {
+                        if (u != null && u.Length > 1 && u[0] != null && u[0].Trim().Length > 0)
+                        {
+                            string id = u[0].Trim();
+                            if (!daftar.ContainsKey(id)) { daftar[id] = (u[1] ?? "").Trim(); }
+                        }
+                    }
+                    return daftar;
+                }
+                catch (Exception) { return null; }
+                finally
+                {
+                    if (zk != null) { try { HubunganMesin.Tutup(zk); } catch (Exception) { } }
+                }
+            };
+
+            k.CekCadangan = delegate (List<string> ids)
+            {
+                try
+                {
+                    using (SQLiteConnection kon = HdtDatabase.Buka(HdtDatabase.BerkasDefault()))
+                    {
+                        HashSet<string> um = KolomIdHapus(kon, "SELECT id_mesin FROM user_master");
+                        HashSet<string> tm = KolomIdHapus(kon, "SELECT DISTINCT id_mesin FROM template_master");
+                        HashSet<string> ada = new HashSet<string>();
+                        foreach (string id in ids) { if (um.Contains(id) && tm.Contains(id)) { ada.Add(id); } }
+                        return ada;
+                    }
+                }
+                catch (Exception) { return null; }
+            };
+
+            k.Hapus = delegate (List<string> ids, bool nonaktif)
+            {
+                HasilHapusBatch r = new HasilHapusBatch();
+                object zk = null;
+                try
+                {
+                    zk = HubunganMesin.Buka(namaMesin);
+                    if (zk == null) { r.Galat = "Gagal tersambung ke mesin."; return r; }
+                    string galat;
+                    r.Hasil = HapusMesinTulis.Hapus(zk, ids, HrisDeviceTool.Data.HapusMesinPilih.TahapAwalHanyaIdUji, nonaktif, k.Catat, out galat);
+                    r.Galat = galat;
+                }
+                finally
+                {
+                    if (zk != null) { try { HubunganMesin.Tutup(zk); } catch (Exception) { } }
+                }
+                if (r.Galat.Length > 0) { return r; }
+
+                // Verifikasi dengan sambungan baru (bacaan di sambungan yang sama tidak bisa dipercaya).
+                System.Threading.Thread.Sleep(2000);
+                object zkVerif = null;
+                try
+                {
+                    zkVerif = HubunganMesin.Buka(namaMesin);
+                    if (zkVerif != null) { HapusMesinTulis.Verifikasi(zkVerif, r.Hasil, k.Catat); }
+                    else { k.Catat("Verifikasi sambungan baru: gagal tersambung, hasil belum terverifikasi"); }
+                }
+                finally
+                {
+                    if (zkVerif != null) { try { HubunganMesin.Tutup(zkVerif); } catch (Exception) { } }
+                }
+                return r;
+            };
+
+            using (HapusMesinForm f = new HapusMesinForm(k)) { f.ShowDialog(this); }
+        }
+
+        static HashSet<string> KolomIdHapus(SQLiteConnection kon, string sql)
+        {
+            HashSet<string> h = new HashSet<string>();
+            using (System.Data.SQLite.SQLiteCommand cmd = new System.Data.SQLite.SQLiteCommand(sql, kon))
+            using (System.Data.SQLite.SQLiteDataReader rd = cmd.ExecuteReader())
+            {
+                while (rd.Read())
+                {
+                    if (!rd.IsDBNull(0)) { h.Add(rd.GetValue(0).ToString().Trim()); }
+                }
+            }
+            return h;
+        }
+
         void IsiDetail()
         {
             gDetail.Rows.Clear();
