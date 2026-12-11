@@ -287,6 +287,17 @@ namespace HrisDeviceTool
             tpLog = BuildTabLog();
 
             tabsUtama.TabPages.Add(tpKaryawan);
+            TabPage tpPenempatan = new TabPage("Penempatan");
+            tabsUtama.TabPages.Add(tpPenempatan);
+            PenempatanForm penempatanLayar = null;
+            tabsUtama.SelectedIndexChanged += delegate
+            {
+                if (tabsUtama.SelectedTab != tpPenempatan) return;
+                AuditLog.Kat = "sistem";
+                if (!Peran.Boleh("OnLihatPenempatan")) { tabsUtama.SelectedTab = tpKaryawan; return; }
+                if (penempatanLayar == null) { penempatanLayar = new PenempatanForm(); penempatanLayar.Tanam(tpPenempatan); }
+                else { penempatanLayar.MuatUlang(); }
+            };
             tabsUtama.TabPages.Add(tpLog);
             tabsUtama.TabPages.Add(BuildTabMesin());
             tabsUtama.TabPages.Add(BuildTabPengaturan());

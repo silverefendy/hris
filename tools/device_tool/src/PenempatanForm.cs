@@ -210,6 +210,22 @@ namespace HrisDeviceTool
             return g;
         }
 
+        public void Tanam(Control induk)
+        {
+            TopLevel = false;
+            FormBorderStyle = FormBorderStyle.None;
+            MinimumSize = new Size(0, 0);
+            Dock = DockStyle.Fill;
+            BackColor = induk.BackColor;
+            induk.Controls.Add(this);
+            Show();
+        }
+
+        public void MuatUlang()
+        {
+            Muat();
+        }
+
         public PenempatanForm()
         {
             Text = "Penempatan user ke mesin";
