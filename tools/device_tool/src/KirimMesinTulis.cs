@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace HrisDeviceTool.Data
@@ -126,6 +126,7 @@ namespace HrisDeviceTool.Data
                 // Samakan dengan simpan snapshot: ReadAllTemplate dulu (sekali), baru baca per jari.
                 if (object.ReferenceEquals(r, hasil.Find(delegate(HasilTulisUser x) { return x.PerluVerifikasi; })))
                 {
+                    try { zk.ReadAllUserID(1); } catch { } // urutan sama dengan skrip uji yang terbukti: ReadAllUserID dulu
                     try { zk.ReadAllTemplate(1); } catch { }
                 }
 
