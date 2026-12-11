@@ -1,6 +1,6 @@
 # Pilot kirim karyawan asli ke satu mesin (Device Tool)
 
-Status: **PILOT BERJALAN, hasil sebagian** (11 Desember 2026, 17:10 WIB). Rancangan disusun 11 Desember 2026, 13:50 WIB. Hasil pelaksanaan: bagian 8 dan [../progress/session-log-2026-12-11-pilot.md](../progress/session-log-2026-12-11-pilot.md).
+Status: **PILOT BERJALAN, kirim terbukti Sukses; tap fisik belum diuji** (11 Desember 2026, 17:45 WIB). Rancangan disusun 11 Desember 2026, 13:50 WIB. Hasil pelaksanaan: bagian 8 dan [../progress/session-log-2026-12-11-pilot.md](../progress/session-log-2026-12-11-pilot.md).
 
 Catatan: nama dan IP mesin sengaja tidak dicantumkan (aturan repo). "Mesin pilot" = satu mesin kecil dengan sekitar 65 user yang sudah pernah dipakai uji dan bersih dari ID 99901. Nama aslinya dicatat di luar repo.
 
@@ -101,17 +101,16 @@ Orang pilot: satu orang (pemilik proyek), memakai ID sendiri. Dipilih (a) untuk 
 
 | Hal | Hasil |
 |---|---|
-| Kirim dua kali dari aplikasi | Dialog melaporkan gagal sebagian (hasil identik) |
-| Bacaan skrip luar aplikasi, sambungan baru, urutan ReadAllUserID lalu ReadAllTemplate | User dan **ketiga jari ada** di mesin pilot; panjang sama dengan master |
+| Kirim dua kali sebelum tambalan | Dialog melaporkan gagal sebagian (hasil identik), padahal user dan ketiga jari ada di mesin (bacaan skrip, sambungan baru, urutan ReadAllUserID lalu ReadAllTemplate) |
+| Penyebab laporan keliru | `Verifikasi` tidak memanggil `ReadAllUserID` sebelum `ReadAllTemplate`. Terbukti pada satu kasus: setelah tambalan, kirim ulang **Sukses** |
 | Privilege di mesin pilot | **0**, karena kode mengirim nilai tetap 0 |
 | Tap fisik | **Belum diuji** (pengguna tidak di lokasi) |
 
-Kesimpulan sementara: penulisan berhasil; laporan verifikasi aplikasi keliru, penyebab belum terbukti. Satu perbedaan yang terlihat: `Verifikasi` tidak memanggil `ReadAllUserID` sebelum `ReadAllTemplate`. Tambalan sedang disiapkan.
-
 Pelajaran untuk pilot berikutnya:
 
-- Percayai hanya bacaan dengan sambungan baru dan urutan lengkap, bukan dialog hasil semata.
+- Percayai hanya bacaan dengan sambungan baru dan urutan baca lengkap, bukan dialog hasil semata.
 - Putuskan lebih dulu apakah privilege ikut dikirim. Saat ini tidak, sehingga hak admin harus dipulihkan manual.
 - Jangan kirim ulang ID yang sudah ada: aplikasi melewatinya.
+- Konflik nama di master tidak otomatis mengubah nama di mesin: aplikasi belum bisa memperbarui user yang sudah ada.
 
 Rincian: [../progress/session-log-2026-12-11-pilot.md](../progress/session-log-2026-12-11-pilot.md).
