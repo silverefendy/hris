@@ -1,8 +1,8 @@
 # Status Proyek
 
-Diperbarui: 10 Desember 2026
+Diperbarui: 11 Desember 2026
 
-Ringkasan kondisi terkini. Rincian sesi: [session-log-2026-12-10.md](session-log-2026-12-10.md) (Device Tool: K1, verifikasi jari), [session-log-2026-12-08.md](session-log-2026-12-08.md) (Device Tool), [session-log-2026-12-05.md](session-log-2026-12-05.md) (server). Versi panjang sebelumnya ada di riwayat git berkas ini.
+Ringkasan kondisi terkini. Rincian sesi: [session-log-2026-12-11.md](session-log-2026-12-11.md) (Device Tool: verifikasi K1, K2 hapus, bukti fisik), [session-log-2026-12-10.md](session-log-2026-12-10.md) (Device Tool: K1, verifikasi jari), [session-log-2026-12-08.md](session-log-2026-12-08.md) (Device Tool), [session-log-2026-12-05.md](session-log-2026-12-05.md) (server). Versi panjang sebelumnya ada di riwayat git berkas ini.
 
 Rujukan: [go-live.md](go-live.md) (migrasi K-102), [../operations/go-live-infrastruktur-erp.md](../operations/go-live-infrastruktur-erp.md), [../decisions/keputusan-2026-12-04-jawaban-hrd.md](../decisions/keputusan-2026-12-04-jawaban-hrd.md), [../decisions/README.md](../decisions/README.md), [serah-terima-17nov2026.md](serah-terima-17nov2026.md).
 
@@ -13,7 +13,7 @@ HRIS adalah custom app Frappe v16 (`hris`) yang berdampingan dengan ERPNext dan 
 | Bagian | Isi |
 |---|---|
 | Modul | HRIS Core, HRIS Attendance, HRIS Employee Data, HRIS Payroll, HRIS Reports |
-| Aplikasi pendamping | Device Tool (Windows, C#) di `tools/device_tool`; ringkasan di [../development/device-tool-0.9.x-master-user.md](../development/device-tool-0.9.x-master-user.md), [../development/device-tool-0.9.x-penempatan.md](../development/device-tool-0.9.x-penempatan.md), dan [../development/device-tool-k1-dan-catatan-sdk.md](../development/device-tool-k1-dan-catatan-sdk.md) |
+| Aplikasi pendamping | Device Tool (Windows, C#) di `tools/device_tool`; ringkasan di [../development/device-tool-0.9.x-master-user.md](../development/device-tool-0.9.x-master-user.md), [../development/device-tool-0.9.x-penempatan.md](../development/device-tool-0.9.x-penempatan.md), [../development/device-tool-k1-dan-catatan-sdk.md](../development/device-tool-k1-dan-catatan-sdk.md), dan rancangan [../development/pilot-kirim-karyawan-asli.md](../development/pilot-kirim-karyawan-asli.md) |
 
 ## 2. Lingkungan
 
@@ -64,7 +64,7 @@ Tabel G1 sampai G4 sudah ada di produksi (koreksi dari catatan sebelumnya yang m
 | Fitur dari jawaban HRD | Format slip, berkas transfer bank, laporan HRD standar, jatah cuti sebagai pengaturan | Sesi berikutnya |
 | Uji asap dan per peran produksi | Belum dilaporkan | IT |
 | Keamanan | 2FA peran sensitif; kata sandi bawaan Device Tool; reboot VPS (63 pembaruan) di luar jam kerja | IT |
-| Device Tool | Penempatan, Rencana kirim, dan K1 (kirim user dan jari ke satu mesin) berjalan; tab Penempatan terpasang. Perbaikan urutan baca verifikasi jari terpasang di PC pengembang tetapi belum dibuktikan di mesin. Jari ditulis lewat jalur baru belum terbukti dikenali secara fisik. Wajah dilewatkan. Belum ada: kirim karyawan asli, hapus banyak ID, penyaring department di Karyawan, layar pilih jari konflik, uji lintas model mesin. Rincian: [../development/device-tool-k1-dan-catatan-sdk.md](../development/device-tool-k1-dan-catatan-sdk.md) | IT |
+| Device Tool | Penempatan, Rencana kirim, K1 (kirim user dan jari ke satu mesin), dan K2 (hapus user dari satu mesin, hanya ID uji `999xx`) berjalan. Verifikasi jari K1 terbukti Sukses di satu mesin (11 Des) dan jari kiriman aplikasi terbukti dikenali fisik untuk satu kasus (ID uji, satu jari, satu mesin). Penyaring department di Karyawan sudah ada. Belum: kirim karyawan asli (rancangan pilot ada), hapus ID asli, layar pilih jari konflik, uji lintas model mesin, penyesuaian uji `T10`. Wajah dilewatkan. Rincian: [../development/device-tool-k1-dan-catatan-sdk.md](../development/device-tool-k1-dan-catatan-sdk.md) | IT |
 | Keputusan terbuka | Payroll Manager, satu atau dua bench, lisensi dan merek, nasib `test.local` | Efendy, HRD |
 | Dokumentasi | `data-model.md`, `api.md`, nomor K keputusan 4 Des, `SECURITY.md` (kontak menunggu konfirmasi) | IT |
 
@@ -75,8 +75,8 @@ Tabel G1 sampai G4 sudah ada di produksi (koreksi dari catatan sebelumnya yang m
 3. Jalankan penghentian 8 job HRMS, lalu putuskan aktivasi scheduler.
 4. Templat Employee Pay untuk HRD.
 5. Uji asap dan per peran di produksi.
-6. Device Tool: buktikan perbaikan verifikasi di mesin (kirim ulang ID uji), buktikan jari dikenali secara fisik, lalu kirim karyawan asli bertahap.
+6. Device Tool: bersihkan ID uji di mesin yang masih memuatnya (menu hapus), putuskan mesin dan orang pilot, uji kering, lalu kirim karyawan asli bertahap sesuai [../development/pilot-kirim-karyawan-asli.md](../development/pilot-kirim-karyawan-asli.md).
 
 ## 6. Catatan verifikasi
 
-Disusun dari keluaran skrip yang dilaporkan sampai 10 Des 2026; belum diverifikasi ulang terhadap kode di luar `apps/frappe/realtime/utils.js` dan `tools/device_tool` (bagian Penempatan, K1, verifikasi jari). Bagian Device Tool tanggal 9 sampai 10 Des berdasarkan keluaran uji di PC pengembang dan mesin absensi; perubahan kode terakhir (urutan baca verifikasi) belum dikonfirmasi ter-commit pada saat catatan ini ditulis.
+Disusun dari keluaran skrip dan tangkapan layar yang dilaporkan sampai 11 Des 2026; belum diverifikasi ulang terhadap kode di luar `apps/frappe/realtime/utils.js` dan `tools/device_tool` (Penempatan, K1, K2, verifikasi jari). Bagian Device Tool berdasarkan uji di PC pengembang dan mesin absensi. Perubahan kode Device Tool sampai K2 tahap 3 dan tombol hapus sudah ter-commit dan ter-push.
