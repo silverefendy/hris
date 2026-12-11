@@ -111,7 +111,7 @@ namespace HrisDeviceTool
 
             Panel atas = new Panel();
             atas.Dock = DockStyle.Top;
-            atas.Height = 40;
+            atas.Height = 78;
             Control bMuat = Gaya.Tombol("Muat ulang", 100, delegate { Muat(); });
             bMuat.Location = new Point(4, 4);
             atas.Controls.Add(bMuat);
@@ -127,6 +127,9 @@ namespace HrisDeviceTool
             Control bKirim = Gaya.Tombol("Kirim user ke mesin...", 190, delegate { KirimKeMesin(); });
             bKirim.Location = new Point(602, 4);
             atas.Controls.Add(bKirim);
+            Control bHapus = Gaya.Tombol("Hapus user dari mesin...", 190, delegate { HapusDariMesin(); });
+            bHapus.Location = new Point(602, 42);
+            atas.Controls.Add(bHapus);
             Label cat = new Label();
             cat.Text = "Hitungan saja. Kirim lewat tombol di kiri.";
             cat.AutoSize = true;
