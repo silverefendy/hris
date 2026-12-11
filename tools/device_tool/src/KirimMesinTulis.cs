@@ -133,7 +133,7 @@ namespace HrisDeviceTool.Data
                 int pv2 = 0;
                 bool en2 = false;
                 bool terbaca = false;
-                // SSR_GetUserInfo dipanggil setelah jari dibaca (sebelum itu bacaan kembali ke bentuk 1272).
+                try { terbaca = zk.SSR_GetUserInfo(1, r.Id, ref n2, ref pw2, ref pv2, ref en2); } catch { terbaca = false; } // wajib sebelum jari dibaca: setelah ReadAllTemplate bacaan jari tanpa ini kosong (terbukti Showroom 11 Des)
 
                 List<JariKirim> daftarJari = null;
                 if (jariPerId != null) { jariPerId.TryGetValue(r.Id, out daftarJari); }
@@ -147,14 +147,14 @@ namespace HrisDeviceTool.Data
                     string t = "";
                     bool ada = false;
                     try { ada = zk.GetUserTmpExStr(1, r.Id, j.Jari, ref f, ref t, ref l); } catch { ada = false; }
-                    if (ada && (Bersih(t) == Bersih(j.Isi) || EkorNol(Bersih(t), Bersih(j.Isi)))) { cocok++; }
+                    if (ada && (Bersih(t) == Bersih(j.Isi) || EkorNol(Bersih(t), Bersih(j.Isi)) || CocokJari.SisipanSebelumUjung(Bersih(j.Isi), Bersih(t)))) { cocok++; }
                     else
                     {
                         rinci += (rinci.Length > 0 ? "; " : "") + "jari " + j.Jari + ": terbaca=" + ada + ", panjang " + Bersih(j.Isi).Length + "/" + Bersih(t).Length + ", hash " + Sha8(j.Isi) + "/" + Sha8(t);
                     }
                 }
 
-                try { terbaca = zk.SSR_GetUserInfo(1, r.Id, ref n2, ref pw2, ref pv2, ref en2); } catch { terbaca = false; }
+                // SSR_GetUserInfo sudah dipanggil sebelum jari dibaca.
                 if (terbaca && cocok == r.JariDitulis)
                 {
                     r.UserTerbaca = true;
