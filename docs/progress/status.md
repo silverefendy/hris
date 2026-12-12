@@ -1,8 +1,8 @@
-# Status Proyek
+﻿# Status Proyek
 
-Diperbarui: 11 Desember 2026
+Diperbarui: 12 Desember 2026
 
-Ringkasan kondisi terkini. Rincian sesi: [session-log-2026-12-11.md](session-log-2026-12-11.md) (Device Tool: verifikasi K1, K2 hapus, bukti fisik), [session-log-2026-12-10.md](session-log-2026-12-10.md) (Device Tool: K1, verifikasi jari), [session-log-2026-12-08.md](session-log-2026-12-08.md) (Device Tool), [session-log-2026-12-05.md](session-log-2026-12-05.md) (server). Versi panjang sebelumnya ada di riwayat git berkas ini.
+Ringkasan kondisi terkini. Rincian sesi: [session-log-2026-12-12.md](session-log-2026-12-12.md) (Device Tool: tab Penempatan, K3, perbaikan uji), [session-log-2026-12-11.md](session-log-2026-12-11.md) (Device Tool: verifikasi K1, K2 hapus, bukti fisik), [session-log-2026-12-10.md](session-log-2026-12-10.md) (Device Tool: K1, verifikasi jari), [session-log-2026-12-08.md](session-log-2026-12-08.md) (Device Tool), [session-log-2026-12-05.md](session-log-2026-12-05.md) (server). Versi panjang sebelumnya ada di riwayat git berkas ini.
 
 Rujukan: [go-live.md](go-live.md) (migrasi K-102), [../operations/go-live-infrastruktur-erp.md](../operations/go-live-infrastruktur-erp.md), [../decisions/keputusan-2026-12-04-jawaban-hrd.md](../decisions/keputusan-2026-12-04-jawaban-hrd.md), [../decisions/README.md](../decisions/README.md), [serah-terima-17nov2026.md](serah-terima-17nov2026.md).
 
@@ -64,7 +64,7 @@ Tabel G1 sampai G4 sudah ada di produksi (koreksi dari catatan sebelumnya yang m
 | Fitur dari jawaban HRD | Format slip, berkas transfer bank, laporan HRD standar, jatah cuti sebagai pengaturan | Sesi berikutnya |
 | Uji asap dan per peran produksi | Belum dilaporkan | IT |
 | Keamanan | 2FA peran sensitif; kata sandi bawaan Device Tool; reboot VPS (63 pembaruan) di luar jam kerja | IT |
-| Device Tool | Penempatan, Rencana kirim, K1 (kirim user dan jari ke satu mesin), dan K2 (hapus user dari satu mesin, hanya ID uji `999xx`) berjalan. Verifikasi jari K1 terbukti Sukses di satu mesin (11 Des) dan jari kiriman aplikasi terbukti dikenali fisik untuk satu kasus (ID uji, satu jari, satu mesin). Penyaring department di Karyawan sudah ada. Belum: kirim karyawan asli (rancangan pilot ada), hapus ID asli, layar pilih jari konflik, uji lintas model mesin, penyesuaian uji `T10`. Wajah dilewatkan. Rincian: [../development/device-tool-k1-dan-catatan-sdk.md](../development/device-tool-k1-dan-catatan-sdk.md) | IT |
+| Device Tool | Penempatan, Rencana kirim, K1 (kirim user dan jari ke satu mesin), dan K2 (hapus user dari satu mesin, hanya ID uji `999xx`) berjalan. Verifikasi jari K1 terbukti Sukses di satu mesin (11 Des) dan jari kiriman aplikasi terbukti dikenali fisik untuk satu kasus (ID uji, satu jari, satu mesin). Penyaring department di Karyawan sudah ada. Sejak 12 Des: Penempatan tampil sebagai tab (tombol di Karyawan berpindah ke tab), K3 (perbarui nama user di mesin sesuai master) terpasang dengan 36 uji tiruan hijau, tetapi belum diuji di mesin sungguhan (batas nama 24 huruf masih dugaan). Belum: uji K3 di mesin, kirim karyawan asli (rancangan pilot ada), hapus ID asli, layar pilih jari konflik, uji lintas model mesin, penyesuaian uji `T10`. Wajah dilewatkan. Rincian: [../development/device-tool-k1-dan-catatan-sdk.md](../development/device-tool-k1-dan-catatan-sdk.md) | IT |
 | Keputusan terbuka | Payroll Manager, satu atau dua bench, lisensi dan merek, nasib `test.local` | Efendy, HRD |
 | Dokumentasi | `data-model.md`, `api.md`, nomor K keputusan 4 Des, `SECURITY.md` (kontak menunggu konfirmasi) | IT |
 
