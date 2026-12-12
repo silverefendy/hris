@@ -90,7 +90,7 @@ public static class UjiShiftDb
         string berkas = Path.Combine(folder, "uji.sqlite");
         using (SQLiteConnection c = HdtDatabase.Buka(berkas))
         {
-            Cek("T8", "database baru berskema 5", Skalar(c, "PRAGMA user_version") == 5, "user_version " + Skalar(c, "PRAGMA user_version"));
+            Cek("T8", "database baru berskema 5", Skalar(c, "PRAGMA user_version") == HdtDatabase.VersiSkema, "user_version " + Skalar(c, "PRAGMA user_version"));
             DateTime kini = new DateTime(2026, 11, 28, 14, 0, 0);
             System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
             ShiftDb.Simpan(c, hb, kini);
@@ -127,10 +127,10 @@ public static class UjiShiftDb
         using (SQLiteConnection c = HdtDatabase.Buka(lama))
         {
             Cek("T15", "naik dari v4 ke v5, log lama utuh",
-                Skalar(c, "PRAGMA user_version") == 5 && Skalar(c, "select count(*) from log_absensi") == 1
+                Skalar(c, "PRAGMA user_version") == HdtDatabase.VersiSkema && Skalar(c, "select count(*) from log_absensi") == 1
                 && Skalar(c, "select count(*) from sqlite_master where name in ('jadwal_shift','aturan_shift','salin_shift')") == 3, "");
         }
-        string[] cad = Directory.GetFiles(Path.Combine(folder, "lama"), "hdt_sebelum_v5_*.sqlite");
+        string[] cad = Directory.GetFiles(Path.Combine(folder, "lama"), "hdt_sebelum_v" + HdtDatabase.VersiSkema + "_*.sqlite");
         Cek("T16", "cadangan dibuat sebelum naik versi", cad.Length == 1, cad.Length + " berkas");
     }
 }
