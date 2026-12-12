@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data.SQLite;
@@ -120,7 +120,7 @@ namespace HrisDeviceTool
             kanan.Controls.Add(Gaya.Tombol("Ekspor CSV", 100, delegate { if (!Peran.Boleh("OnEksporKaryawan")) return; AuditLog.Kat = "sistem"; Ekspor(); }));
             kanan.Controls.Add(Gaya.Tombol("Muat ulang", 100, delegate { Muat(); }));
             kanan.Controls.Add(Gaya.Tombol("Master user...", 120, delegate { if (!Peran.Boleh("OnLihatMaster")) return; AuditLog.Kat = "sistem"; using (MasterForm mf = new MasterForm()) { mf.ShowDialog(this); } }));
-            kanan.Controls.Add(Gaya.Tombol("Penempatan...", 120, delegate { if (!Peran.Boleh("OnLihatPenempatan")) return; AuditLog.Kat = "sistem"; using (PenempatanForm pf = new PenempatanForm()) { pf.ShowDialog(this); } }));
+            kanan.Controls.Add(Gaya.Tombol("Penempatan...", 120, delegate { if (!Peran.Boleh("OnLihatPenempatan")) return; AuditLog.Kat = "sistem"; if (PintasanTab.Penempatan != null) { PintasanTab.Penempatan(); } else { using (PenempatanForm pf = new PenempatanForm()) { pf.ShowDialog(this); } } }));
             baris1.Controls.Add(lc);
             baris1.Controls.Add(txtCari);
             baris1.Controls.Add(kanan);

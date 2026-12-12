@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -290,6 +290,7 @@ namespace HrisDeviceTool
             TabPage tpPenempatan = new TabPage("Penempatan");
             tabsUtama.TabPages.Add(tpPenempatan);
             PenempatanForm penempatanLayar = null;
+            PintasanTab.Penempatan = delegate { tabsUtama.SelectedTab = tpPenempatan; };
             tabsUtama.SelectedIndexChanged += delegate
             {
                 if (tabsUtama.SelectedTab != tpPenempatan) return;
