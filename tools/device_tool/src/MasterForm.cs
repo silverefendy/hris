@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data.SQLite;
@@ -274,9 +274,35 @@ namespace HrisDeviceTool
             }
             string nama;
             int priv;
-            if (!MasterDialog.Konflik(this, b.Id, rincian, b.Nama, b.Privilege, out nama, out priv)) return;
+            string namaHris = NamaHris(b.Id);
+            if (!MasterDialog.Konflik(this, b.Id, rincian, b.Nama, b.Privilege, namaHris, out nama, out priv)) return;
             if (priv > 0 && !Peran.Boleh("OnKonfirmasiPrivilege")) return;
             Jalankan(b.Id, delegate (SQLiteConnection c) { return MasterUbah.Selesaikan(c, b.Id, nama, priv, Pengguna(), Peran.NamaAktif); }, "selesaikan konflik");
+        }
+
+        // Nama dari salinan HRIS (karyawan_hris) bila id_finger ini tepat satu dokumen; selain itu kosong.
+        string NamaHris(string id)
+        {
+            try
+            {
+                using (SQLiteConnection c = HdtDatabase.Buka(HdtDatabase.BerkasDefault()))
+                using (SQLiteCommand cmd = new SQLiteCommand("SELECT nama FROM karyawan_hris WHERE TRIM(id_finger) = @i", c))
+                {
+                    cmd.Parameters.AddWithValue("@i", id);
+                    List<string> daftar = new List<string>();
+                    using (SQLiteDataReader r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            if (r.IsDBNull(0)) { continue; }
+                            string n = string.Join(" ", Convert.ToString(r.GetValue(0)).Split(new char[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries));
+                            if (n.Length > 0) { daftar.Add(n); }
+                        }
+                    }
+                    return daftar.Count == 1 ? daftar[0] : "";
+                }
+            }
+            catch (Exception) { return ""; }
         }
 
         void Nonaktifkan()

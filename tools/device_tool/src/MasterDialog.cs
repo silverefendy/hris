@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
@@ -147,6 +147,12 @@ namespace HrisDeviceTool
         // Menampilkan nilai per mesin lalu meminta nama dan privilege yang dipakai. False bila dibatalkan.
         public static bool Konflik(IWin32Window pemilik, string id, List<MesinMaster> rincian, string namaAwal, int? privAwal, out string nama, out int privilege)
         {
+            return Konflik(pemilik, id, rincian, namaAwal, privAwal, "", out nama, out privilege);
+        }
+
+        // namaHris: nama dari salinan HRIS (boleh kosong). Hanya menjadi pilihan, tidak mengubah nilai bawaan.
+        public static bool Konflik(IWin32Window pemilik, string id, List<MesinMaster> rincian, string namaAwal, int? privAwal, string namaHris, out string nama, out int privilege)
+        {
             nama = "";
             privilege = 0;
             using (Form f = new Form())
@@ -187,6 +193,7 @@ namespace HrisDeviceTool
                 {
                     if (m.Nama.Length > 0 && !unik.Contains(m.Nama)) { unik.Add(m.Nama); }
                 }
+                if (!string.IsNullOrEmpty(namaHris) && !unik.Contains(namaHris)) { unik.Insert(0, namaHris); }
                 foreach (string s in unik) { cn.Items.Add(s); }
                 cn.Text = namaAwal;
 
@@ -227,6 +234,24 @@ namespace HrisDeviceTool
                 f.Controls.Add(cn);
                 f.Controls.Add(l3);
                 f.Controls.Add(cp);
+
+                Label l5 = new Label();
+                l5.Location = new Point(12, 374);
+                l5.Size = new Size(410, 20);
+                if (string.IsNullOrEmpty(namaHris))
+                {
+                    l5.Text = "Nama HRIS: tidak ditemukan (atau id_finger dipakai lebih dari satu dokumen).";
+                }
+                else if (namaHris.Length > 24)
+                {
+                    l5.Text = "Nama HRIS: " + namaHris + " (" + namaHris.Length + " huruf, kemungkinan terpotong di mesin)";
+                    l5.ForeColor = Color.FromArgb(160, 60, 0);
+                }
+                else
+                {
+                    l5.Text = "Nama HRIS: " + namaHris + " (" + namaHris.Length + " huruf)";
+                }
+                f.Controls.Add(l5);
                 f.Controls.Add(l4);
                 f.Controls.Add(ok);
                 f.Controls.Add(batal);
