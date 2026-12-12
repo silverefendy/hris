@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
 
@@ -151,6 +151,51 @@ namespace HrisDeviceTool.Data
                 nama, privilege,
                 delegate(Kini k) { return "dikonfirmasi"; },
                 pengguna, peran, "selesaikan konflik");
+        }
+
+        // Menetapkan status dikonfirmasi tanpa mengubah nama dan privilege. Hanya draf atau manual, nama sah, privilege User (0).
+        public static string Konfirmasi(SQLiteConnection c, string id, string pengguna, string peran)
+        {
+            return Jalan(c, id,
+                delegate(Kini k)
+                {
+                    if (k.Status == "dikonfirmasi") { return "Sudah dikonfirmasi."; }
+                    if (k.Status == "konflik") { return "Baris berstatus konflik. Gunakan Selesaikan konflik."; }
+                    if (k.Status == "nonaktif") { return "Baris nonaktif. Aktifkan dulu."; }
+                    if (k.Status != "draf" && k.Status != "manual") { return "Status tidak dikenal: " + k.Status; }
+                    string salah = CekNama(Rapi(k.Nama));
+                    if (salah.Length > 0) { return salah; }
+                    if (k.Privilege != "0") { return "Privilege bukan User. Gunakan Selesaikan konflik."; }
+                    return "";
+                },
+                null, null,
+                delegate(Kini k) { return "dikonfirmasi"; },
+                pengguna, peran, "konfirmasi terpilih");
+        }
+
+        public const int MaksKonfirmasi = 50;
+
+        // Mengembalikan "" bila diproses (lihat berhasil dan dilewati), atau pesan bila seluruh permintaan ditolak.
+        public static string KonfirmasiBanyak(SQLiteConnection c, List<string> ids, string pengguna, string peran, List<string> dilewati, out int berhasil)
+        {
+            berhasil = 0;
+            if (ids == null || ids.Count == 0) { return "Tidak ada ID dipilih."; }
+            HashSet<string> unik = new HashSet<string>();
+            List<string> daftar = new List<string>();
+            foreach (string s in ids)
+            {
+                string id = (s ?? "").Trim();
+                if (id.Length > 0 && unik.Add(id)) { daftar.Add(id); }
+            }
+            if (daftar.Count == 0) { return "Tidak ada ID dipilih."; }
+            if (daftar.Count > MaksKonfirmasi) { return "Terlalu banyak: " + daftar.Count + " ID (maksimum " + MaksKonfirmasi + " per klik). Tidak ada yang diubah."; }
+            foreach (string id in daftar)
+            {
+                string hasil = Konfirmasi(c, id, pengguna, peran);
+                if (hasil.Length == 0) { berhasil++; }
+                else if (dilewati != null) { dilewati.Add(id + ": " + hasil); }
+            }
+            return "";
         }
 
         public static string Nonaktifkan(SQLiteConnection c, string id, string pengguna, string peran)

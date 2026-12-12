@@ -53,6 +53,7 @@ namespace HrisDeviceTool
             kanan.Controls.Add(Gaya.Tombol("Aktifkan", 80, delegate { Aktifkan(); }));
             kanan.Controls.Add(Gaya.Tombol("Nonaktifkan", 100, delegate { Nonaktifkan(); }));
             kanan.Controls.Add(Gaya.Tombol("Selesaikan konflik...", 160, delegate { Selesaikan(); }));
+            kanan.Controls.Add(Gaya.Tombol("Konfirmasi terpilih...", 170, delegate { KonfirmasiTerpilih(); }));
             kanan.Controls.Add(Gaya.Tombol("Ubah nama...", 110, delegate { UbahNama(); }));
             baris1.Controls.Add(lc);
             baris1.Controls.Add(txtCari);
@@ -110,6 +111,7 @@ namespace HrisDeviceTool
                 }
             };
 
+            grid.MultiSelect = true;
             Controls.Add(grid);
             Controls.Add(lblInfo);
             Controls.Add(baris2);
@@ -303,6 +305,48 @@ namespace HrisDeviceTool
                 }
             }
             catch (Exception) { return ""; }
+        }
+
+        void KonfirmasiTerpilih()
+        {
+            if (!Peran.Boleh("OnUbahMaster")) return;
+            HashSet<DataGridViewRow> baris = new HashSet<DataGridViewRow>();
+            foreach (DataGridViewCell sel in grid.SelectedCells) { baris.Add(sel.OwningRow); }
+            List<string> ids = new List<string>();
+            foreach (DataGridViewRow r in baris)
+            {
+                BarisMaster b = r.Tag as BarisMaster;
+                if (b != null) { ids.Add(b.Id); }
+            }
+            if (ids.Count == 0) { MessageBox.Show(this, "Pilih satu baris atau lebih dulu (Ctrl atau Shift untuk banyak baris).", "Konfirmasi terpilih"); return; }
+            if (ids.Count > MasterUbah.MaksKonfirmasi)
+            {
+                MessageBox.Show(this, "Terlalu banyak: " + ids.Count + " baris (maksimum " + MasterUbah.MaksKonfirmasi + " per klik).", "Konfirmasi terpilih", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            DialogResult tanya = MessageBox.Show(this,
+                "Konfirmasi " + ids.Count + " ID dengan nama dan privilege master apa adanya?\r\nNama tidak diubah. Hanya status draf atau manual dengan privilege User yang diproses.",
+                "Konfirmasi terpilih", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            if (tanya != DialogResult.Yes) return;
+
+            int berhasil = 0;
+            List<string> dilewati = new List<string>();
+            string galat;
+            try
+            {
+                using (SQLiteConnection c = HdtDatabase.Buka(HdtDatabase.BerkasDefault()))
+                {
+                    galat = MasterUbah.KonfirmasiBanyak(c, ids, Pengguna(), Peran.NamaAktif, dilewati, out berhasil);
+                }
+            }
+            catch (Exception ex) { galat = "Galat: " + ex.Message; }
+            try { AuditLog.Kat = "sistem"; AuditLog.Tulis("Master user konfirmasi terpilih", ids.Count + " dipilih, " + berhasil + " berhasil, " + dilewati.Count + " dilewati"); } catch (Exception) { }
+            Muat();
+            if (galat.Length > 0) { MessageBox.Show(this, galat, "Konfirmasi terpilih", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            string ringkas = "Berhasil dikonfirmasi: " + berhasil + ". Dilewati: " + dilewati.Count + ".";
+            int tampil = 0;
+            foreach (string d in dilewati) { if (tampil >= 12) break; ringkas += "\r\n" + d; tampil++; }
+            MessageBox.Show(this, ringkas, "Konfirmasi terpilih", MessageBoxButtons.OK, dilewati.Count > 0 ? MessageBoxIcon.Warning : MessageBoxIcon.Information);
         }
 
         void Nonaktifkan()
