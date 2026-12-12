@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Drawing;
@@ -130,6 +130,9 @@ namespace HrisDeviceTool
             Control bHapus = Gaya.Tombol("Hapus user dari mesin...", 190, delegate { HapusDariMesin(); });
             bHapus.Location = new Point(602, 42);
             atas.Controls.Add(bHapus);
+            Control bUbahNama = Gaya.Tombol("Perbarui nama di mesin...", 190, delegate { UbahNamaDiMesin(); });
+            bUbahNama.Location = new Point(802, 42);
+            atas.Controls.Add(bUbahNama);
             Label cat = new Label();
             cat.Text = "Hitungan saja. Kirim lewat tombol di kiri.";
             cat.AutoSize = true;
@@ -513,6 +516,122 @@ namespace HrisDeviceTool
             };
 
             using (HapusMesinForm f = new HapusMesinForm(k)) { f.ShowDialog(this); }
+        }
+
+        void UbahNamaDiMesin()
+        {
+            if (!Peran.Boleh("OnUbahNamaMesin")) { return; }
+            RencanaMesin rm = MesinTerpilih();
+            if (rm == null) { MessageBox.Show(this, "Pilih satu mesin dulu.", "Perbarui nama di mesin"); return; }
+            if (HubunganMesin.Buka == null || HubunganMesin.Tutup == null)
+            {
+                MessageBox.Show(this, "Fitur ini belum tersambung ke koneksi mesin aplikasi.", "Perbarui nama di mesin", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string namaMesin = rm.Mesin;
+            RencanaMesin dipilih = rm;
+            UbahNamaKonteks k = new UbahNamaKonteks();
+            k.NamaMesin = namaMesin;
+
+            k.Catat = delegate (string s)
+            {
+                try { AuditLog.Kat = "sistem"; AuditLog.Tulis("Perbarui nama di mesin", s); } catch (Exception) { }
+            };
+
+            k.TarikUserDiMesin = delegate
+            {
+                object zk = null;
+                try
+                {
+                    zk = HubunganMesin.Buka(namaMesin);
+                    if (zk == null) { return null; }
+                    List<string[]> users = Dev.ListUsers(zk, 20000);
+                    if (users == null) { return null; }
+                    if (users.Count == 0 && dipilih.DiMesin > 0) { return null; }
+                    Dictionary<string, string> daftar = new Dictionary<string, string>();
+                    foreach (string[] u in users)
+                    {
+                        if (u != null && u.Length > 1 && u[0] != null && u[0].Trim().Length > 0)
+                        {
+                            string id = u[0].Trim();
+                            if (!daftar.ContainsKey(id)) { daftar[id] = (u[1] ?? "").Trim(); }
+                        }
+                    }
+                    return daftar;
+                }
+                catch (Exception) { return null; }
+                finally
+                {
+                    if (zk != null) { try { HubunganMesin.Tutup(zk); } catch (Exception) { } }
+                }
+            };
+
+            k.BacaMaster = delegate
+            {
+                try
+                {
+                    using (SQLiteConnection kon = HdtDatabase.Buka(HdtDatabase.BerkasDefault()))
+                    using (SQLiteCommand cmd = new SQLiteCommand("SELECT id_mesin, nama_mesin FROM user_master WHERE status = 'dikonfirmasi'", kon))
+                    using (SQLiteDataReader rd = cmd.ExecuteReader())
+                    {
+                        Dictionary<string, string> d = new Dictionary<string, string>();
+                        while (rd.Read())
+                        {
+                            if (rd.IsDBNull(0)) { continue; }
+                            string id = rd.GetValue(0).ToString().Trim();
+                            string nm = rd.IsDBNull(1) ? "" : rd.GetValue(1).ToString().Trim();
+                            if (id.Length > 0) { d[id] = nm; }
+                        }
+                        return d;
+                    }
+                }
+                catch (Exception) { return null; }
+            };
+
+            k.Ubah = delegate (List<string[]> daftar, bool nonaktif)
+            {
+                HasilUbahBatch r = new HasilUbahBatch();
+                List<BarisUbahNama> baris = new List<BarisUbahNama>();
+                foreach (string[] a in daftar)
+                {
+                    BarisUbahNama b = new BarisUbahNama();
+                    b.Id = a[0];
+                    b.NamaBaru = a[1];
+                    baris.Add(b);
+                }
+                object zk = null;
+                try
+                {
+                    zk = HubunganMesin.Buka(namaMesin);
+                    if (zk == null) { r.Galat = "Gagal tersambung ke mesin."; return r; }
+                    string galat;
+                    r.Hasil = UbahNamaTulis.Ubah(zk, baris, nonaktif, k.Catat, out galat);
+                    r.Galat = galat;
+                }
+                finally
+                {
+                    if (zk != null) { try { HubunganMesin.Tutup(zk); } catch (Exception) { } }
+                }
+                if (r.Galat.Length > 0) { return r; }
+
+                // Verifikasi dengan sambungan baru (bacaan di sambungan yang sama tidak bisa dipercaya).
+                System.Threading.Thread.Sleep(2000);
+                object zkVerif = null;
+                try
+                {
+                    zkVerif = HubunganMesin.Buka(namaMesin);
+                    if (zkVerif != null) { UbahNamaTulis.Verifikasi(zkVerif, r.Hasil, k.Catat); }
+                    else { k.Catat("Verifikasi sambungan baru: gagal tersambung, hasil belum terverifikasi"); }
+                }
+                finally
+                {
+                    if (zkVerif != null) { try { HubunganMesin.Tutup(zkVerif); } catch (Exception) { } }
+                }
+                return r;
+            };
+
+            using (UbahNamaForm f = new UbahNamaForm(k)) { f.ShowDialog(this); }
         }
 
         static HashSet<string> KolomIdHapus(SQLiteConnection kon, string sql)
