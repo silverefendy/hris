@@ -107,7 +107,7 @@ namespace HrisDeviceTool
 
     public class MainForm : Form
     {
-        const string Versi = "0.9.14 (tab Penempatan, verifikasi jari)";
+        const string Versi = "0.9.16 (dialog Tambah Pembagian)";
         static readonly string[] NamaJari = new string[] {
             "Kelingking kiri", "Jari manis kiri", "Jari tengah kiri", "Telunjuk kiri", "Jempol kiri",
             "Jempol kanan", "Telunjuk kanan", "Jari tengah kanan", "Jari manis kanan", "Kelingking kanan" };
@@ -287,7 +287,7 @@ namespace HrisDeviceTool
             tpLog = BuildTabLog();
 
             tabsUtama.TabPages.Add(tpKaryawan);
-            TabPage tpPenempatan = new TabPage("Penempatan");
+            TabPage tpPenempatan = new TabPage("Kirim ke Mesin");
             tabsUtama.TabPages.Add(tpPenempatan);
             PenempatanForm penempatanLayar = null;
             PintasanTab.Penempatan = delegate { tabsUtama.SelectedTab = tpPenempatan; };
