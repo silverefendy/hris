@@ -107,7 +107,7 @@ namespace HrisDeviceTool
 
     public class MainForm : Form
     {
-        const string Versi = "0.9.16 (dialog Tambah Pembagian)";
+        const string Versi = "0.9.17 (tab Department)";
         static readonly string[] NamaJari = new string[] {
             "Kelingking kiri", "Jari manis kiri", "Jari tengah kiri", "Telunjuk kiri", "Jempol kiri",
             "Jempol kanan", "Telunjuk kanan", "Jari tengah kanan", "Jari manis kanan", "Kelingking kanan" };
@@ -287,6 +287,22 @@ namespace HrisDeviceTool
             tpLog = BuildTabLog();
 
             tabsUtama.TabPages.Add(tpKaryawan);
+            TabPage tpDepartment = new TabPage("Department");
+            tabsUtama.TabPages.Add(tpDepartment);
+            DepartmentPanel departmentLayar = null;
+            tabsUtama.SelectedIndexChanged += delegate
+            {
+                if (tabsUtama.SelectedTab != tpDepartment) return;
+                AuditLog.Kat = "sistem";
+                if (!Peran.Boleh("OnLihatDepartment")) { tabsUtama.SelectedTab = tpKaryawan; return; }
+                if (departmentLayar == null)
+                {
+                    departmentLayar = new DepartmentPanel(delegate { return st; });
+                    departmentLayar.Dock = DockStyle.Fill;
+                    tpDepartment.Controls.Add(departmentLayar);
+                }
+                else { departmentLayar.MuatUlang(); }
+            };
             TabPage tpPenempatan = new TabPage("Kirim ke Mesin");
             tabsUtama.TabPages.Add(tpPenempatan);
             PenempatanForm penempatanLayar = null;

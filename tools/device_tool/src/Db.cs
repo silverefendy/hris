@@ -10,7 +10,7 @@ namespace HrisDeviceTool.Data
     // Tidak menyimpan jalur absolut, jadi berkas bisa disalin antar PC.
     public static class HdtDatabase
     {
-        public const int VersiSkema = 11;
+        public const int VersiSkema = 12;
 
         private const string SkemaV1 = @"
 CREATE TABLE IF NOT EXISTS meta (kunci TEXT PRIMARY KEY, nilai TEXT);
@@ -321,6 +321,38 @@ CREATE TABLE IF NOT EXISTS penempatan_aturan (
 CREATE INDEX IF NOT EXISTS ix_penempatan_tipe ON penempatan_aturan (tipe, nilai);
 ";
 
+        // Skema v12: perubahan lokal department yang menunggu diunggah ke HRIS. Hanya menambah.
+        private const string SkemaV12 = @"
+CREATE TABLE IF NOT EXISTS department_ubah (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    aksi TEXT NOT NULL,
+    kode TEXT,
+    nama TEXT,
+    company TEXT,
+    induk TEXT,
+    is_group INTEGER NOT NULL DEFAULT 0,
+    aktif INTEGER NOT NULL DEFAULT 1,
+    status TEXT NOT NULL DEFAULT 'menunggu',
+    pesan TEXT,
+    dibuat TEXT,
+    oleh TEXT,
+    diunggah TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_department_ubah_status ON department_ubah (status);
+";
+
+        public static void MigrasiV12(SQLiteConnection c)
+        {
+            int versi = Convert.ToInt32(Skalar(c, "PRAGMA user_version"));
+            if (versi >= 12) { return; }
+            using (SQLiteTransaction t = c.BeginTransaction())
+            {
+                using (SQLiteCommand cmd = new SQLiteCommand(SkemaV12, c, t)) { cmd.ExecuteNonQuery(); }
+                using (SQLiteCommand cmd2 = new SQLiteCommand("PRAGMA user_version = 12", c, t)) { cmd2.ExecuteNonQuery(); }
+                t.Commit();
+            }
+        }
+
         public static void MigrasiV11(SQLiteConnection c)
         {
             int versi = Convert.ToInt32(Skalar(c, "PRAGMA user_version"));
@@ -483,7 +515,7 @@ CREATE INDEX IF NOT EXISTS ix_penempatan_tipe ON penempatan_aturan (tipe, nilai)
                 MigrasiV3(c);
                 MigrasiV4(c);
                 MigrasiV5(c);
-                MigrasiV6(c); MigrasiV7(c); MigrasiV8(c); MigrasiV9(c); MigrasiV10(c); MigrasiV11(c);
+                MigrasiV6(c); MigrasiV7(c); MigrasiV8(c); MigrasiV9(c); MigrasiV10(c); MigrasiV11(c); MigrasiV12(c);
                 return c;
             }
             catch
