@@ -119,7 +119,7 @@ namespace UjiHapusPilih
             Cek(HapusMesinPilih.IdUji("99900") && HapusMesinPilih.IdUji("99999") && HapusMesinPilih.IdUji(" 99901 "), "H14a 99900, 99999, dan 99901 berspasi adalah ID uji");
             Cek(!HapusMesinPilih.IdUji("99800") && !HapusMesinPilih.IdUji("99901a") && !HapusMesinPilih.IdUji("") && !HapusMesinPilih.IdUji(null), "H14b 99800, 99901a, kosong, null bukan ID uji");
             Cek(!HapusMesinPilih.IdUji("\uFF19\uFF19\uFF19\uFF10\uFF11"), "H14c angka lebar penuh bukan ID uji");
-            Cek(HapusMesinPilih.TahapAwalHanyaIdUji, "H14d bawaan tahap awal: hanya ID uji");
+            Cek(!HapusMesinPilih.TahapAwalHanyaIdUji && HapusMesinPilih.BatasBawaan == 5, "H14d kunci ID uji dibuka, batas bawaan 5");
 
             // H15 daftar calon kosong atau null
             h = HapusMesinPilih.Susun(null, S("99901"), true, false, null, 50);

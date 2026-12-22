@@ -447,6 +447,7 @@ namespace HrisDeviceTool
                     List<string[]> users = Dev.ListUsers(zk, 20000);
                     if (users == null) { return null; }
                     if (users.Count == 0 && dipilih.DiMesin > 0) { return null; }
+                    k.Admin.Clear();
                     Dictionary<string, string> daftar = new Dictionary<string, string>();
                     foreach (string[] u in users)
                     {
@@ -454,6 +455,7 @@ namespace HrisDeviceTool
                         {
                             string id = u[0].Trim();
                             if (!daftar.ContainsKey(id)) { daftar[id] = (u[1] ?? "").Trim(); }
+                            if (u.Length < 3 || u[2] != "0") { k.Admin.Add(id); }
                         }
                     }
                     return daftar;
@@ -463,6 +465,44 @@ namespace HrisDeviceTool
                 {
                     if (zk != null) { try { HubunganMesin.Tutup(zk); } catch (Exception) { } }
                 }
+            };
+
+            k.BacaKelompok = delegate
+            {
+                try
+                {
+                    using (SQLiteConnection kon = HdtDatabase.Buka(HdtDatabase.BerkasDefault()))
+                    {
+                        DataKelompok d = new DataKelompok();
+                        using (SQLiteCommand cmd = new SQLiteCommand("SELECT m.id_mesin, COALESCE(NULLIF(TRIM(m.department), ''), h.department) FROM user_master m LEFT JOIN karyawan_hris h ON h.dokumen = m.dokumen_hris", kon))
+                        using (SQLiteDataReader rd = cmd.ExecuteReader())
+                        {
+                            while (rd.Read())
+                            {
+                                if (rd.IsDBNull(0) || rd.IsDBNull(1)) { continue; }
+                                d.DeptId[rd.GetValue(0).ToString().Trim()] = rd.GetValue(1).ToString().Trim();
+                            }
+                        }
+                        using (SQLiteCommand cmd = new SQLiteCommand("SELECT nama, induk FROM department_hris", kon))
+                        using (SQLiteDataReader rd = cmd.ExecuteReader())
+                        {
+                            while (rd.Read())
+                            {
+                                if (rd.IsDBNull(0) || rd.IsDBNull(1)) { continue; }
+                                d.Induk[rd.GetValue(0).ToString().Trim()] = rd.GetValue(1).ToString().Trim();
+                            }
+                        }
+                        foreach (KeyValuePair<string, List<string>> kv in PenempatanDb.Hitung(kon).PerId)
+                        {
+                            foreach (string m in kv.Value)
+                            {
+                                if (string.Equals(m, namaMesin, StringComparison.OrdinalIgnoreCase)) { d.Pembagian.Add(kv.Key); }
+                            }
+                        }
+                        return d;
+                    }
+                }
+                catch (Exception) { return null; }
             };
 
             k.CekCadangan = delegate (List<string> ids)

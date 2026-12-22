@@ -24,6 +24,8 @@ namespace HrisDeviceTool
         // menghapus (parameter: ID, nonaktifkan mesin) dan sudah termasuk verifikasi sambungan baru.
         public Func<List<string>, bool, HasilHapusBatch> Hapus;
         public Action<string> Catat;
+        public HashSet<string> Admin = new HashSet<string>();
+        public Func<DataKelompok> BacaKelompok;
     }
 
     public class KetikNamaMesinHapusDialog : Form
@@ -83,6 +85,11 @@ namespace HrisDeviceTool
         List<CalonHapus> calonTerakhir;
         HashSet<string> idDiMesinTerakhir;
         bool sedangIsi;
+        ComboBox cmbMode = new ComboBox();
+        ComboBox cmbDept = new ComboBox();
+        List<string> deptNama = new List<string>();
+        DataKelompok kel;
+        bool sedangKelompok;
 
         public HapusMesinForm(HapusMesinKonteks konteks)
         {
@@ -104,7 +111,7 @@ namespace HrisDeviceTool
             peringatan.Left = 14; peringatan.Top = 38; peringatan.Width = 750; peringatan.Height = 40;
             peringatan.ForeColor = Color.Firebrick;
             peringatan.Text = "Menghapus user DAN semua sidik jarinya dari mesin ini. Tidak bisa dibatalkan.\r\n"
-                + "Tahap awal: hanya ID uji 999xx. User tanpa cadangan di master dilewati.";
+                + "Admin mesin dan user tanpa cadangan dilewati. Wajah tidak dicadangkan.";
             peringatan.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
             btnTarik.Left = 14; btnTarik.Top = 84; btnTarik.Width = 210; btnTarik.Height = 32;
@@ -140,7 +147,23 @@ namespace HrisDeviceTool
             tips.Left = 332; tips.Top = 160; tips.Width = 430; tips.Height = 20;
             tips.Text = "Shift+Spasi: centang atau lepas semua baris yang disorot.";
 
-            lv.Left = 14; lv.Top = 190; lv.Width = 750; lv.Height = 296;
+            Label lbPilih = new Label();
+            lbPilih.Left = 14; lbPilih.Top = 192; lbPilih.Width = 110; lbPilih.Height = 20;
+            lbPilih.Text = "Pilih berdasarkan:";
+            cmbMode.Left = 128; cmbMode.Top = 188; cmbMode.Width = 180;
+            cmbMode.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbMode.Items.AddRange(new object[] { "Manual", "Department", "Masuk pembagian", "Di luar pembagian" });
+            cmbMode.SelectedIndex = 0;
+            cmbMode.SelectedIndexChanged += delegate { if (!sedangKelompok) { TerapkanKelompok(); } };
+            cmbDept.Left = 318; cmbDept.Top = 188; cmbDept.Width = 446;
+            cmbDept.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbDept.Enabled = false;
+            cmbDept.SelectedIndexChanged += delegate { if (!sedangKelompok) { TerapkanKelompok(); } };
+            Controls.Add(lbPilih);
+            Controls.Add(cmbMode);
+            Controls.Add(cmbDept);
+
+            lv.Left = 14; lv.Top = 220; lv.Width = 750; lv.Height = 266;
             lv.View = View.Details;
             lv.CheckBoxes = true;
             lv.FullRowSelect = true;
@@ -196,6 +219,7 @@ namespace HrisDeviceTool
         {
             calonTerakhir = null;
             idDiMesinTerakhir = null;
+            ResetKelompok();
             lv.Items.Clear();
             lblRingkas.Text = pesan;
         }
@@ -258,10 +282,12 @@ namespace HrisDeviceTool
                     c.Id = kv.Key;
                     c.Nama = kv.Value;
                     c.AdaCadangan = cad.Contains(kv.Key);
+                    c.Admin = k.Admin.Contains(kv.Key);
                     calon.Add(c);
                 }
                 idDiMesinTerakhir = new HashSet<string>(users.Keys);
                 calonTerakhir = calon;
+                SiapkanKelompok();
                 Catat("Tarik ulang user mesin " + k.NamaMesin + ": " + users.Count + " user");
                 Tampilkan();
             }
@@ -309,6 +335,88 @@ namespace HrisDeviceTool
             UpdateRingkas();
         }
 
+        void ResetKelompok()
+        {
+            sedangKelompok = true;
+            kel = null;
+            deptNama.Clear();
+            cmbDept.Items.Clear();
+            cmbDept.Enabled = false;
+            cmbMode.SelectedIndex = 0;
+            nud.Value = HapusMesinPilih.BatasBawaan;
+            sedangKelompok = false;
+        }
+
+        void SiapkanKelompok()
+        {
+            ResetKelompok();
+            lv.Items.Clear();
+            kel = k.BacaKelompok == null ? null : k.BacaKelompok();
+            if (kel == null) { return; }
+            sedangKelompok = true;
+            foreach (KeyValuePair<string, int> kv in HapusMesinKelompok.DaftarDepartment(idDiMesinTerakhir, kel))
+            {
+                deptNama.Add(kv.Key);
+                cmbDept.Items.Add(kv.Key + "  (" + kv.Value + " di mesin)");
+            }
+            sedangKelompok = false;
+        }
+
+        void TerapkanKelompok()
+        {
+            if (calonTerakhir == null) { return; }
+            int mode = cmbMode.SelectedIndex;
+            cmbDept.Enabled = mode == HapusMesinKelompok.Department;
+            CentangSemua(false);
+            nud.Value = HapusMesinPilih.BatasBawaan;
+            if (mode == HapusMesinKelompok.Manual) { return; }
+            if (kel == null) { Info("Data department dan pembagian tidak bisa dibaca. Tidak ada yang dicentang.", true); return; }
+            string dept = "";
+            if (mode == HapusMesinKelompok.Department)
+            {
+                if (cmbDept.SelectedIndex < 0) { return; }
+                dept = deptNama[cmbDept.SelectedIndex];
+            }
+            else
+            {
+                if (kel.Pembagian.Count == 0) { Info("Mesin ini belum punya pembagian. Tidak ada yang dicentang.", true); return; }
+                if (mode == HapusMesinKelompok.MasukPembagian)
+                {
+                    Info("Orang di pembagian SEHARUSNYA ada di mesin ini. Nonaktifkan aturannya dulu, kalau tidak mereka muncul lagi di Perlu ditambah.", true);
+                }
+            }
+            HashSet<string> cocok = HapusMesinKelompok.Pilih(mode, dept, idDiMesinTerakhir, kel);
+            int n = 0, sisa = 0;
+            sedangIsi = true;
+            foreach (ListViewItem it in lv.Items)
+            {
+                if (!cocok.Contains(it.Text)) { continue; }
+                if (n < HapusMesinPilih.BatasMaks) { it.Checked = true; n++; }
+                else { sisa++; }
+            }
+            sedangIsi = false;
+            if (n > 0) { nud.Value = n; }
+            UpdateRingkas();
+            if (sisa > 0) { lblRingkas.Text += " Sisa " + sisa + " untuk putaran berikutnya."; }
+        }
+
+        string RingkasDept(List<BarisHapus> daftar)
+        {
+            if (kel == null) { return ""; }
+            SortedDictionary<string, int> h = new SortedDictionary<string, int>();
+            foreach (BarisHapus b in daftar)
+            {
+                string dept;
+                if (!kel.DeptId.TryGetValue(b.Id, out dept) || dept.Length == 0) { dept = "(tanpa department)"; }
+                int n;
+                h.TryGetValue(dept, out n);
+                h[dept] = n + 1;
+            }
+            StringBuilder s = new StringBuilder("\r\nPer department:\r\n");
+            foreach (KeyValuePair<string, int> kv in h) { s.Append("  ").Append(kv.Key).Append(": ").Append(kv.Value).Append("\r\n"); }
+            return s.ToString();
+        }
+
         void UpdateRingkas()
         {
             if (calonTerakhir == null) { return; }
@@ -353,6 +461,7 @@ namespace HrisDeviceTool
                 tampil++;
             }
             if (p.Terpilih.Count > tampil) { sb.Append("... dan ").Append(p.Terpilih.Count - tampil).Append(" lainnya\r\n"); }
+            sb.Append(RingkasDept(p.Terpilih));
             sb.Append("\r\nTindakan ini TIDAK BISA DIBATALKAN. Lanjut?");
             DialogResult r1 = MessageBox.Show(this, sb.ToString(), "Konfirmasi 1 dari 2",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);

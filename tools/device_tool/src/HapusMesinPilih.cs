@@ -10,6 +10,7 @@ namespace HrisDeviceTool.Data
 
     public class CalonHapus
     {
+        public bool Admin;
         public string Id = "";
         public string Nama = "";
         public bool AdaCadangan;
@@ -41,11 +42,11 @@ namespace HrisDeviceTool.Data
 
     public static class HapusMesinPilih
     {
-        public const int BatasBawaan = 50;
+        public const int BatasBawaan = 5;
         public const int BatasMaks = 100;
 
-        // Tahap awal: hanya ID uji 999xx yang boleh dihapus. Dibuka bertahap setelah disetujui.
-        public static readonly bool TahapAwalHanyaIdUji = true;
+        // Kunci ID uji 999xx sudah dibuka (22 Des 2026). Ubah ke true untuk mengunci lagi.
+        public static readonly bool TahapAwalHanyaIdUji = false;
 
         public const string TandaSiap = "siap dihapus";
         public const string TandaTanpaCadangan = "tanpa cadangan (dipaksa)";
@@ -55,6 +56,7 @@ namespace HrisDeviceTool.Data
         public const string AlasanTidakAda = "tidak ada di mesin";
         public const string AlasanBukanIdUji = "bukan ID uji 999xx (tahap awal)";
         public const string AlasanTanpaCadangan = "belum ada cadangan di master";
+        public const string AlasanAdmin = "admin mesin (dilindungi)";
 
         // ID uji: tepat 5 angka 0-9 berawalan 999. Angka bentuk lain (mis. lebar penuh) tidak dihitung.
         public static bool IdUji(string id)
@@ -106,6 +108,7 @@ namespace HrisDeviceTool.Data
                     if (id.Length == 0) { d.Alasan = AlasanIdKosong; h.Dilewati.Add(d); continue; }
                     if (!terlihat.Add(id)) { d.Alasan = AlasanDobel; h.Dilewati.Add(d); continue; }
                     if (!idDiMesin.Contains(id)) { d.Alasan = AlasanTidakAda; h.Dilewati.Add(d); continue; }
+                    if (c.Admin) { d.Alasan = AlasanAdmin; h.Dilewati.Add(d); continue; }
                     if (hanyaIdUji && !IdUji(id)) { d.Alasan = AlasanBukanIdUji; h.Dilewati.Add(d); continue; }
                     if (!c.AdaCadangan && !izinTanpaCadangan) { d.Alasan = AlasanTanpaCadangan; h.Dilewati.Add(d); continue; }
 
