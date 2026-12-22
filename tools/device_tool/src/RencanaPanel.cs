@@ -24,7 +24,7 @@ namespace HrisDeviceTool
         List<RencanaMesin> data = new List<RencanaMesin>();
         List<string[]> belumMasuk = new List<string[]>();
         bool mengisi;
-        bool pemisahDiatur;
+        bool pemisahDiatur; Dictionary<string, string> deptId = new Dictionary<string, string>();
 
         // Lebar kolom dipakai sebagai bobot: kolom otomatis mengisi lebar tabel, tanpa scroll mendatar.
         static DataGridView Grid(string[] kolom, int[] lebar)
@@ -56,7 +56,7 @@ namespace HrisDeviceTool
             gMesin.Dock = DockStyle.Fill;
             gMesin.SelectionChanged += delegate { if (!mengisi) { IsiDetail(); } };
 
-            gDetail = Grid(new string[] { "ID Finger", "Nama (master)", "Nama (mesin)", "Kategori" }, new int[] { 90, 260, 260, 200 });
+            gDetail = Grid(new string[] { "ID Finger", "Nama (master)", "Nama (mesin)", "Kategori", "Department" }, new int[] { 90, 220, 220, 150, 220 }); gDetail.Columns[4].DisplayIndex = 3;
             gDetail.Dock = DockStyle.Fill;
 
             Panel barFilter = new Panel();
@@ -208,7 +208,7 @@ namespace HrisDeviceTool
                         Dictionary<string, string> nama = PenempatanDb.NamaSemuaId(c);
                         List<string> mesin = PenempatanPilihan.Mesin(c);
                         List<SnapRow> snap = BacaSnapshot(c);
-                        data = PenempatanRencana.Hitung(h.PerId, nama, snap, mesin, DateTime.Now);
+                        data = PenempatanRencana.Hitung(h.PerId, nama, snap, mesin, DateTime.Now); deptId = BacaDept(c);
                         belumMasuk = PenempatanDb.DaftarBelumMasuk(c, h);
                     }
                 }
@@ -228,6 +228,23 @@ namespace HrisDeviceTool
         {
             if (gMesin.CurrentRow == null) { return null; }
             return gMesin.CurrentRow.Tag as RencanaMesin;
+        }
+
+        static Dictionary<string, string> BacaDept(SQLiteConnection c)
+        {
+            Dictionary<string, string> d = new Dictionary<string, string>();
+            using (SQLiteCommand cmd = new SQLiteCommand("SELECT m.id_mesin, COALESCE(NULLIF(TRIM(m.department), ''), k.department) FROM user_master m LEFT JOIN karyawan_hris k ON k.dokumen = m.dokumen_hris", c))
+            using (SQLiteDataReader r = cmd.ExecuteReader())
+            {
+                while (r.Read()) { if (!r.IsDBNull(0)) { d[Teks(r, 0)] = Teks(r, 1); } }
+            }
+            return d;
+        }
+
+        string DeptDari(string id)
+        {
+            string v;
+            return deptId.TryGetValue(id, out v) ? v : "";
         }
 
         static Color WarnaKat(string kat)
@@ -705,8 +722,8 @@ namespace HrisDeviceTool
             foreach (RencanaBaris b in rm.Baris)
             {
                 if (kat.Length > 0 && b.Kategori != kat) { continue; }
-                if (kata.Length > 0 && (b.Id + " " + b.NamaMaster + " " + b.NamaMesin).ToLowerInvariant().IndexOf(kata) < 0) { continue; }
-                int i = gDetail.Rows.Add(b.Id, b.NamaMaster, b.NamaMesin, b.Kategori);
+                if (kata.Length > 0 && (b.Id + " " + b.NamaMaster + " " + b.NamaMesin + " " + DeptDari(b.Id)).ToLowerInvariant().IndexOf(kata) < 0) { continue; }
+                int i = gDetail.Rows.Add(b.Id, b.NamaMaster, b.NamaMesin, b.Kategori, DeptDari(b.Id));
                 gDetail.Rows[i].DefaultCellStyle.BackColor = WarnaKat(b.Kategori);
                 tampil++;
             }
@@ -762,10 +779,10 @@ namespace HrisDeviceTool
             List<string[]> baris = new List<string[]>();
             foreach (DataGridViewRow r in gDetail.Rows)
             {
-                baris.Add(new string[] { rm.Mesin, Convert.ToString(r.Cells[0].Value), Convert.ToString(r.Cells[1].Value), Convert.ToString(r.Cells[2].Value), Convert.ToString(r.Cells[3].Value) });
+                baris.Add(new string[] { rm.Mesin, Convert.ToString(r.Cells[0].Value), Convert.ToString(r.Cells[1].Value), Convert.ToString(r.Cells[2].Value), Convert.ToString(r.Cells[3].Value), Convert.ToString(r.Cells[4].Value) });
             }
             TulisCsv("Rencana kirim " + rm.Mesin, "rencana_kirim_" + rm.Mesin + "_" + Stempel() + ".csv",
-                new string[] { "Mesin", "ID Finger", "Nama (master)", "Nama (mesin)", "Kategori" }, baris);
+                new string[] { "Mesin", "ID Finger", "Nama (master)", "Nama (mesin)", "Kategori", "Department" }, baris);
         }
 
         void EksporSemua()
@@ -774,11 +791,11 @@ namespace HrisDeviceTool
             foreach (RencanaMesin rm in data)
             {
                 if (!rm.AdaSnapshot) { continue; }
-                foreach (RencanaBaris b in rm.Baris) { baris.Add(new string[] { rm.Mesin, b.Id, b.NamaMaster, b.NamaMesin, b.Kategori }); }
+                foreach (RencanaBaris b in rm.Baris) { baris.Add(new string[] { rm.Mesin, b.Id, b.NamaMaster, b.NamaMesin, b.Kategori, DeptDari(b.Id) }); }
             }
             if (baris.Count == 0) { MessageBox.Show("Belum ada data untuk diekspor.", "Rencana kirim"); return; }
             TulisCsv("Rencana kirim semua mesin", "rencana_kirim_semua_" + Stempel() + ".csv",
-                new string[] { "Mesin", "ID Finger", "Nama (master)", "Nama (mesin)", "Kategori" }, baris);
+                new string[] { "Mesin", "ID Finger", "Nama (master)", "Nama (mesin)", "Kategori", "Department" }, baris);
         }
 
         void EksporBelumMasuk()

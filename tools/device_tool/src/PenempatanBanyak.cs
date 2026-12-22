@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Drawing;
@@ -206,7 +206,7 @@ namespace HrisDeviceTool
             }
             catch (Exception) { daftarOrang = new List<string[]>(); }
 
-            Text = "Tambah Pembagian";
+            Text = "Tambah ke Daftar";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;

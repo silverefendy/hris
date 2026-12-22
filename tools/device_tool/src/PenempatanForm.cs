@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Drawing;
@@ -56,7 +56,7 @@ namespace HrisDeviceTool
         public PenempatanDialog(List<string> departments, List<string> mesinList)
         {
             daftarDept = departments;
-            Text = "Tambah Pembagian";
+            Text = "Tambah ke Daftar";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -241,19 +241,19 @@ namespace HrisDeviceTool
             atas.Dock = DockStyle.Top;
             atas.Height = 42;
             atas.WrapContents = false;
-            atas.Controls.Add(Gaya.Tombol("Tambah Pembagian...", 170, delegate { Tambah(); }));
+            atas.Controls.Add(Gaya.Tombol("Tambah ke Daftar...", 170, delegate { Tambah(); }));
             atas.Controls.Add(Gaya.Tombol("Hapus", 80, delegate { HapusAtauMassal(); }));
             atas.Controls.Add(Gaya.Tombol("Aktif / nonaktif", 120, delegate { AlihkanAtauMassal(); }));
             atas.Controls.Add(Gaya.Tombol("Muat ulang", 100, delegate { Muat(); }));
             Label cat = new Label();
-            cat.Text = "Daftar pembagian disimpan di database lokal. Kirim ke mesin lewat sub-tab Rencana Kirim.";
+            cat.Text = "Daftar disimpan di database lokal. Kirim ke mesin lewat sub-tab Rencana Kirim.";
             cat.AutoSize = true;
             cat.Margin = new Padding(16, 9, 0, 0);
             atas.Controls.Add(cat);
 
             TabControl tab = new TabControl();
             tab.Dock = DockStyle.Fill;
-            TabPage pAturan = new TabPage("Daftar Pembagian");
+            TabPage pAturan = new TabPage("Daftar");
             TabPage pHasil = new TabPage("Cek per Orang");
             TabPage pRingkas = new TabPage("Ringkasan");
 
