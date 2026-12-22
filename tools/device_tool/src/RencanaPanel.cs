@@ -208,7 +208,7 @@ namespace HrisDeviceTool
                         Dictionary<string, string> nama = PenempatanDb.NamaSemuaId(c);
                         List<string> mesin = PenempatanPilihan.Mesin(c);
                         List<SnapRow> snap = BacaSnapshot(c);
-                        data = PenempatanRencana.Hitung(h.PerId, nama, snap, mesin, DateTime.Now); deptId = BacaDept(c);
+                        data = PenempatanRencana.Hitung(h.PerId, nama, snap, mesin, DateTime.Now, h.PerIdHapus, h.Konflik); deptId = BacaDept(c);
                         belumMasuk = PenempatanDb.DaftarBelumMasuk(c, h);
                     }
                 }
@@ -249,6 +249,8 @@ namespace HrisDeviceTool
 
         static Color WarnaKat(string kat)
         {
+            if (kat == PenempatanRencana.KatHapus) { return Color.FromArgb(255, 205, 205); }
+            if (kat == PenempatanRencana.KatKonflik) { return Color.FromArgb(255, 180, 120); }
             if (kat == PenempatanRencana.KatTambah) { return Color.FromArgb(255, 235, 205); }
             if (kat == PenempatanRencana.KatNamaBeda) { return Color.FromArgb(255, 250, 205); }
             if (kat == PenempatanRencana.KatLuar) { return Color.FromArgb(230, 230, 250); }

@@ -14,11 +14,14 @@ namespace HrisDeviceTool.Data
         public bool Aktif;
         public string Dibuat = "";
         public string Oleh = "";
+        public string Tindakan = "kirim";
     }
 
     public class PenempatanHasil
     {
         public Dictionary<string, List<string>> PerId = new Dictionary<string, List<string>>();
+        public Dictionary<string, List<string>> PerIdHapus = new Dictionary<string, List<string>>();
+        public HashSet<string> Konflik = new HashSet<string>();
         public Dictionary<string, string> NamaId = new Dictionary<string, string>();
         public Dictionary<string, string> DeptId = new Dictionary<string, string>();
         public Dictionary<string, int> PerMesin = new Dictionary<string, int>();
@@ -43,6 +46,8 @@ namespace HrisDeviceTool.Data
         public const string TipeOrang = "orang";
         public const string TipeKecuali = "kecuali";
         public const string Semua = "*";
+        public const string TindakanKirim = "kirim";
+        public const string TindakanHapus = "hapus";
 
         sealed class UserRow
         {
@@ -80,10 +85,10 @@ namespace HrisDeviceTool.Data
             return string.Join(" ", s.Split(new char[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries));
         }
 
-        static List<UserRow> BacaUser(SQLiteConnection c)
+        static List<UserRow> BacaUser(SQLiteConnection c, bool termasukNonaktif = false)
         {
             List<UserRow> hasil = new List<UserRow>();
-            string sql = "SELECT m.id_mesin, m.nama_mesin, COALESCE(NULLIF(TRIM(m.department), ''), k.department) FROM user_master m LEFT JOIN karyawan_hris k ON k.dokumen = m.dokumen_hris WHERE m.status <> 'nonaktif' ORDER BY m.id_mesin";
+            string sql = "SELECT m.id_mesin, m.nama_mesin, COALESCE(NULLIF(TRIM(m.department), ''), k.department) FROM user_master m LEFT JOIN karyawan_hris k ON k.dokumen = m.dokumen_hris" + (termasukNonaktif ? "" : " WHERE m.status <> 'nonaktif'") + " ORDER BY m.id_mesin";
             using (SQLiteCommand cmd = new SQLiteCommand(sql, c))
             using (SQLiteDataReader r = cmd.ExecuteReader())
             {
@@ -156,10 +161,11 @@ namespace HrisDeviceTool.Data
             a.Aktif = Convert.ToInt64(r.GetValue(5)) != 0;
             a.Dibuat = Teks(r.GetValue(6));
             a.Oleh = Teks(r.GetValue(7));
+            a.Tindakan = Teks(r.GetValue(8)) == TindakanHapus ? TindakanHapus : TindakanKirim;
             return a;
         }
 
-        const string KolomAturan = "id, tipe, nilai, mesin, sub_ikut, aktif, dibuat, oleh";
+        const string KolomAturan = "id, tipe, nilai, mesin, sub_ikut, aktif, dibuat, oleh, tindakan";
 
         public static List<PenempatanAturan> Daftar(SQLiteConnection c)
         {
@@ -188,6 +194,7 @@ namespace HrisDeviceTool.Data
         public static string Uraian(PenempatanAturan a)
         {
             string s = a.Tipe + " " + a.Nilai + " -> " + a.Mesin;
+            if (a.Tindakan == TindakanHapus) { s = "[hapus] " + s; }
             if (a.Tipe == TipeDepartment) { s += a.SubIkut ? " (+sub-department)" : " (tanpa sub-department)"; }
             if (!a.Aktif) { s += " [nonaktif]"; }
             return s;
@@ -226,12 +233,14 @@ namespace HrisDeviceTool.Data
         }
 
         // Mengembalikan "" bila berhasil, atau pesan alasan penolakan.
-        public static string Tambah(SQLiteConnection c, string tipe, string nilai, string mesin, bool subIkut, string pengguna, string peran)
+        public static string Tambah(SQLiteConnection c, string tipe, string nilai, string mesin, bool subIkut, string pengguna, string peran, string tindakan = TindakanKirim)
         {
             tipe = Kecil(tipe);
             nilai = Rapi(nilai);
             mesin = Rapi(mesin);
             if (tipe != TipeDepartment && tipe != TipeOrang && tipe != TipeKecuali) { return "Tipe aturan tidak dikenal."; }
+            tindakan = Kecil(tindakan);
+            if (tindakan != TindakanKirim && tindakan != TindakanHapus) { return "Tindakan tidak dikenal."; }
             if (nilai.Length == 0) { return "Nilai aturan kosong."; }
             if (mesin.Length == 0) { return "Mesin kosong."; }
             if (tipe == TipeKecuali && nilai == Semua) { return "Pengecualian harus untuk satu ID."; }
@@ -248,15 +257,16 @@ namespace HrisDeviceTool.Data
             }
             using (SQLiteTransaction t = c.BeginTransaction())
             {
-                using (SQLiteCommand cek = new SQLiteCommand("SELECT COUNT(*) FROM penempatan_aturan WHERE tipe = @t AND lower(nilai) = lower(@n) AND mesin = @m", c, t))
+                using (SQLiteCommand cek = new SQLiteCommand("SELECT COUNT(*) FROM penempatan_aturan WHERE tipe = @t AND lower(nilai) = lower(@n) AND mesin = @m AND tindakan = @k", c, t))
                 {
                     cek.Parameters.AddWithValue("@t", tipe);
                     cek.Parameters.AddWithValue("@n", nilai);
                     cek.Parameters.AddWithValue("@m", mesinSimpan);
+                    cek.Parameters.AddWithValue("@k", tindakan);
                     if (Convert.ToInt64(cek.ExecuteScalar()) > 0) { return "Aturan yang sama sudah ada."; }
                 }
                 long id;
-                using (SQLiteCommand cmd = new SQLiteCommand("INSERT INTO penempatan_aturan (tipe, nilai, mesin, sub_ikut, aktif, dibuat, oleh) VALUES (@t, @n, @m, @s, 1, @d, @o)", c, t))
+                using (SQLiteCommand cmd = new SQLiteCommand("INSERT INTO penempatan_aturan (tipe, nilai, mesin, sub_ikut, aktif, dibuat, oleh, tindakan) VALUES (@t, @n, @m, @s, 1, @d, @o, @k)", c, t))
                 {
                     cmd.Parameters.AddWithValue("@t", tipe);
                     cmd.Parameters.AddWithValue("@n", nilai);
@@ -264,6 +274,7 @@ namespace HrisDeviceTool.Data
                     cmd.Parameters.AddWithValue("@s", subIkut ? 1 : 0);
                     cmd.Parameters.AddWithValue("@d", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
                     cmd.Parameters.AddWithValue("@o", Nilai(pengguna));
+                    cmd.Parameters.AddWithValue("@k", tindakan);
                     cmd.ExecuteNonQuery();
                 }
                 using (SQLiteCommand cmd2 = new SQLiteCommand("SELECT last_insert_rowid()", c, t)) { id = Convert.ToInt64(cmd2.ExecuteScalar()); }
@@ -312,6 +323,37 @@ namespace HrisDeviceTool.Data
             return "";
         }
 
+        public static string SetTindakan(SQLiteConnection c, long id, string tindakan, string pengguna, string peran)
+        {
+            tindakan = Kecil(tindakan);
+            if (tindakan != TindakanKirim && tindakan != TindakanHapus) { return "Tindakan tidak dikenal."; }
+            using (SQLiteTransaction t = c.BeginTransaction())
+            {
+                PenempatanAturan a = BacaSatu(c, t, id);
+                if (a == null) { return "Aturan tidak ditemukan."; }
+                if (a.Tindakan == tindakan) { return ""; }
+                using (SQLiteCommand cek = new SQLiteCommand("SELECT COUNT(*) FROM penempatan_aturan WHERE tipe = @t AND lower(nilai) = lower(@n) AND mesin = @m AND tindakan = @k", c, t))
+                {
+                    cek.Parameters.AddWithValue("@t", a.Tipe);
+                    cek.Parameters.AddWithValue("@n", a.Nilai);
+                    cek.Parameters.AddWithValue("@m", a.Mesin);
+                    cek.Parameters.AddWithValue("@k", tindakan);
+                    if (Convert.ToInt64(cek.ExecuteScalar()) > 0) { return "Aturan yang sama sudah ada."; }
+                }
+                string lama = Uraian(a);
+                using (SQLiteCommand cmd = new SQLiteCommand("UPDATE penempatan_aturan SET tindakan = @k WHERE id = @i", c, t))
+                {
+                    cmd.Parameters.AddWithValue("@k", tindakan);
+                    cmd.Parameters.AddWithValue("@i", id);
+                    cmd.ExecuteNonQuery();
+                }
+                a.Tindakan = tindakan;
+                Catat(c, t, pengguna, peran, IdKunci(a), lama, Uraian(a), "ganti tindakan aturan #" + id);
+                t.Commit();
+            }
+            return "";
+        }
+
         static List<string> Tujuan(string mesin, List<string> semua, Dictionary<string, string> kanon, PenempatanHasil h)
         {
             List<string> hasil = new List<string>();
@@ -341,7 +383,7 @@ namespace HrisDeviceTool.Data
             List<string[]> l = new List<string[]>();
             foreach (UserRow u in BacaUser(c))
             {
-                if (h.PerId.ContainsKey(u.Id)) { continue; }
+                if (h.PerId.ContainsKey(u.Id) || h.PerIdHapus.ContainsKey(u.Id)) { continue; }
                 l.Add(new string[] { u.Id, u.Nama, u.Dept });
             }
             l.Sort(delegate (string[] a, string[] b)
@@ -355,6 +397,33 @@ namespace HrisDeviceTool.Data
         }
 
         public static PenempatanHasil Hitung(SQLiteConnection c)
+        {
+            PenempatanHasil h = HitungSatu(c, TindakanKirim);
+            PenempatanHasil x = HitungSatu(c, TindakanHapus);
+            h.PerIdHapus = x.PerId;
+            h.AturanAktif += x.AturanAktif;
+            h.AturanIdTidakAda += x.AturanIdTidakAda;
+            h.AturanMesinTidakAda += x.AturanMesinTidakAda;
+            foreach (string id in new List<string>(h.PerIdHapus.Keys))
+            {
+                List<string> kirim;
+                if (!h.PerId.TryGetValue(id, out kirim)) { continue; }
+                List<string> hapus = h.PerIdHapus[id];
+                foreach (string m in new List<string>(hapus))
+                {
+                    if (!kirim.Contains(m)) { continue; }
+                    h.Konflik.Add(id + "\u0001" + m.ToLowerInvariant());
+                    kirim.Remove(m);
+                    hapus.Remove(m);
+                    h.PerMesin[m] = h.PerMesin[m] - 1;
+                }
+                if (kirim.Count == 0) { h.PerId.Remove(id); h.NamaId.Remove(id); h.DeptId.Remove(id); }
+                if (hapus.Count == 0) { h.PerIdHapus.Remove(id); }
+            }
+            return h;
+        }
+
+        static PenempatanHasil HitungSatu(SQLiteConnection c, string tindakan)
         {
             PenempatanHasil h = new PenempatanHasil();
             List<string> semuaMesin = new List<string>();
@@ -370,7 +439,7 @@ namespace HrisDeviceTool.Data
                     kanon[Kecil(n)] = n;
                 }
             }
-            List<UserRow> users = BacaUser(c);
+            List<UserRow> users = BacaUser(c, tindakan == TindakanHapus);
             Dictionary<string, UserRow> perId = new Dictionary<string, UserRow>();
             Dictionary<string, List<string>> perDept = new Dictionary<string, List<string>>();
             foreach (UserRow u in users)
@@ -387,7 +456,7 @@ namespace HrisDeviceTool.Data
             HashSet<string> kecuali = new HashSet<string>();
             foreach (PenempatanAturan a in Daftar(c))
             {
-                if (!a.Aktif) { continue; }
+                if (!a.Aktif || a.Tindakan != tindakan) { continue; }
                 h.AturanAktif++;
                 List<string> tujuan = Tujuan(a.Mesin, semuaMesin, kanon, h);
                 if (tujuan.Count == 0) { continue; }

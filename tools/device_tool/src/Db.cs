@@ -10,7 +10,7 @@ namespace HrisDeviceTool.Data
     // Tidak menyimpan jalur absolut, jadi berkas bisa disalin antar PC.
     public static class HdtDatabase
     {
-        public const int VersiSkema = 12;
+        public const int VersiSkema = 13;
 
         private const string SkemaV1 = @"
 CREATE TABLE IF NOT EXISTS meta (kunci TEXT PRIMARY KEY, nilai TEXT);
@@ -341,6 +341,19 @@ CREATE TABLE IF NOT EXISTS department_ubah (
 CREATE INDEX IF NOT EXISTS ix_department_ubah_status ON department_ubah (status);
 ";
 
+        // Skema v13: tindakan pada aturan penempatan (kirim atau hapus). Hanya menambah.
+        public static void MigrasiV13(SQLiteConnection c)
+        {
+            int versi = Convert.ToInt32(Skalar(c, "PRAGMA user_version"));
+            if (versi >= 13) { return; }
+            using (SQLiteTransaction t = c.BeginTransaction())
+            {
+                TambahKolom(c, t, "penempatan_aturan", "tindakan", "TEXT NOT NULL DEFAULT 'kirim'");
+                using (SQLiteCommand cmd = new SQLiteCommand("PRAGMA user_version = 13", c, t)) { cmd.ExecuteNonQuery(); }
+                t.Commit();
+            }
+        }
+
         public static void MigrasiV12(SQLiteConnection c)
         {
             int versi = Convert.ToInt32(Skalar(c, "PRAGMA user_version"));
@@ -515,7 +528,7 @@ CREATE INDEX IF NOT EXISTS ix_department_ubah_status ON department_ubah (status)
                 MigrasiV3(c);
                 MigrasiV4(c);
                 MigrasiV5(c);
-                MigrasiV6(c); MigrasiV7(c); MigrasiV8(c); MigrasiV9(c); MigrasiV10(c); MigrasiV11(c); MigrasiV12(c);
+                MigrasiV6(c); MigrasiV7(c); MigrasiV8(c); MigrasiV9(c); MigrasiV10(c); MigrasiV11(c); MigrasiV12(c); MigrasiV13(c);
                 return c;
             }
             catch

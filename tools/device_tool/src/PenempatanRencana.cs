@@ -30,6 +30,8 @@ namespace HrisDeviceTool.Data
         public bool Usang;
         public int DiMesin;
         public int Ditambah;
+        public int Dihapus;
+        public int Konflik;
         public int Sesuai;
         public int NamaBeda;
         public int DiLuarAturan;
@@ -47,8 +49,10 @@ namespace HrisDeviceTool.Data
         public const string KatNamaBeda = "Nama berbeda";
         public const string KatLuar = "Di mesin, tidak di aturan";
         public const string KatTakDikenal = "Tidak diketahui master";
+        public const string KatHapus = "Perlu dihapus";
+        public const string KatKonflik = "Konflik kirim/hapus";
 
-        public static readonly string[] SemuaKategori = new string[] { KatTambah, KatNamaBeda, KatLuar, KatTakDikenal, KatSesuai };
+        public static readonly string[] SemuaKategori = new string[] { KatTambah, KatHapus, KatKonflik, KatNamaBeda, KatLuar, KatTakDikenal, KatSesuai };
 
         // Huruf kecil, isi dalam kurung dibuang, spasi dirapikan.
         public static string Rapikan(string s)
@@ -57,6 +61,14 @@ namespace HrisDeviceTool.Data
             string t = Regex.Replace(s, @"\([^)]*\)", " ");
             t = Regex.Replace(t, @"\s+", " ").Trim().ToLowerInvariant();
             return t;
+        }
+
+        static bool DaftarHapus(Dictionary<string, List<string>> peta, string id, string mesin)
+        {
+            List<string> l;
+            if (peta == null || !peta.TryGetValue(id, out l)) { return false; }
+            foreach (string m in l) { if (string.Equals(m, mesin, StringComparison.OrdinalIgnoreCase)) { return true; } }
+            return false;
         }
 
         static int BandingId(string a, string b)
@@ -80,7 +92,7 @@ namespace HrisDeviceTool.Data
         // perId: ID -> daftar mesin menurut aturan. namaMaster: ID -> nama di master user aktif.
         // snap: isi snapshot user mesin. daftarMesin: semua nama mesin.
         public static List<RencanaMesin> Hitung(Dictionary<string, List<string>> perId, Dictionary<string, string> namaMaster,
-            List<SnapRow> snap, List<string> daftarMesin, DateTime sekarang)
+            List<SnapRow> snap, List<string> daftarMesin, DateTime sekarang, Dictionary<string, List<string>> perIdHapus = null, HashSet<string> konflik = null)
         {
             Dictionary<string, HashSet<string>> target = new Dictionary<string, HashSet<string>>();
             foreach (KeyValuePair<string, List<string>> kv in perId)
@@ -142,11 +154,13 @@ namespace HrisDeviceTool.Data
                     bool dikenal = namaMaster.TryGetValue(s.Id, out master);
                     if (master == null) { master = ""; }
                     string kat;
-                    if (tset.Contains(s.Id))
+                    if (konflik != null && konflik.Contains(s.Id + "\u0001" + kunci)) { kat = KatKonflik; rm.Konflik++; }
+                    else if (tset.Contains(s.Id))
                     {
                         if (master.Length == 0 || Rapikan(master) == Rapikan(s.Nama)) { kat = KatSesuai; rm.Sesuai++; }
                         else { kat = KatNamaBeda; rm.NamaBeda++; }
                     }
+                    else if (DaftarHapus(perIdHapus, s.Id, nama)) { kat = KatHapus; rm.Dihapus++; }
                     else if (!dikenal) { kat = KatTakDikenal; rm.TidakDikenal++; }
                     else { kat = KatLuar; rm.DiLuarAturan++; }
                     Tambah(rm, s.Id, master, s.Nama ?? "", kat);
