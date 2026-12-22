@@ -9,6 +9,7 @@ namespace HrisDeviceTool.Data
         public Dictionary<string, string> DeptId = new Dictionary<string, string>();
         public Dictionary<string, string> Induk = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         public HashSet<string> Pembagian = new HashSet<string>();
+        public HashSet<string> DaftarHapus = new HashSet<string>();
     }
 
     public static class HapusMesinKelompok
@@ -17,6 +18,7 @@ namespace HrisDeviceTool.Data
         public const int Department = 1;
         public const int MasukPembagian = 2;
         public const int LuarPembagian = 3;
+        public const int DariDaftarHapus = 4;
 
         // Department user beserta semua induknya. Aman terhadap siklus.
         static List<string> Rantai(string dept, DataKelompok d)
@@ -70,6 +72,7 @@ namespace HrisDeviceTool.Data
                 }
                 else if (mode == MasukPembagian) { if (d.Pembagian.Contains(id)) { h.Add(id); } }
                 else if (mode == LuarPembagian) { if (!d.Pembagian.Contains(id)) { h.Add(id); } }
+                else if (mode == DariDaftarHapus) { if (d.DaftarHapus.Contains(id)) { h.Add(id); } }
             }
             return h;
         }

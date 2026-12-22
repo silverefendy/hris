@@ -152,7 +152,7 @@ namespace HrisDeviceTool
             lbPilih.Text = "Pilih berdasarkan:";
             cmbMode.Left = 128; cmbMode.Top = 188; cmbMode.Width = 180;
             cmbMode.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbMode.Items.AddRange(new object[] { "Manual", "Department", "Masuk pembagian", "Di luar pembagian" });
+            cmbMode.Items.AddRange(new object[] { "Manual", "Department", "Masuk pembagian", "Di luar pembagian", "Daftar Hapus" });
             cmbMode.SelectedIndex = 0;
             cmbMode.SelectedIndexChanged += delegate { if (!sedangKelompok) { TerapkanKelompok(); } };
             cmbDept.Left = 318; cmbDept.Top = 188; cmbDept.Width = 446;
@@ -173,8 +173,9 @@ namespace HrisDeviceTool
             lv.Columns.Add("Nama", 280);
             lv.Columns.Add("Cadangan", 100);
             lv.Columns.Add("Status", 240);
+            UrutCentang.Pasang(lv);
             lv.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            lv.ItemChecked += delegate { if (!sedangIsi) { UpdateRingkas(); } };
+            lv.ItemChecked += delegate { if (!sedangIsi && !UrutCentang.Sibuk) { UpdateRingkas(); } };
             lv.KeyDown += LvKeyDown;
 
             lblRingkas.Left = 14; lblRingkas.Top = 492; lblRingkas.Width = 750; lblRingkas.Height = 40;
@@ -318,6 +319,7 @@ namespace HrisDeviceTool
                 it.Checked = tercentang.Contains(b.Id);
                 lv.Items.Add(it);
             }
+            NomorList.Hitung(lv);
             lv.EndUpdate();
             sedangIsi = false;
 
@@ -377,7 +379,10 @@ namespace HrisDeviceTool
                 if (cmbDept.SelectedIndex < 0) { return; }
                 dept = deptNama[cmbDept.SelectedIndex];
             }
-            else
+            else if (mode == HapusMesinKelompok.DariDaftarHapus)
+            {
+                if (kel.DaftarHapus.Count == 0) { Info("Daftar Hapus untuk mesin ini kosong. Tidak ada yang dicentang.", true); return; }
+            }else
             {
                 if (kel.Pembagian.Count == 0) { Info("Mesin ini belum punya pembagian. Tidak ada yang dicentang.", true); return; }
                 if (mode == HapusMesinKelompok.MasukPembagian)
@@ -395,6 +400,7 @@ namespace HrisDeviceTool
                 else { sisa++; }
             }
             sedangIsi = false;
+            UrutCentang.CentangDiAtas(lv);
             if (n > 0) { nud.Value = n; }
             UpdateRingkas();
             if (sisa > 0) { lblRingkas.Text += " Sisa " + sisa + " untuk putaran berikutnya."; }

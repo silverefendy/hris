@@ -180,6 +180,7 @@ namespace HrisDeviceTool
         DataGridView gAturan;
         DataGridView gHasil;
         TextBox txtCari;
+        ComboBox cmbLihat;
         HashSet<string> tercentang = new HashSet<string>();
         bool mengisi;
         RencanaPanel rencana;
@@ -284,6 +285,8 @@ namespace HrisDeviceTool
             kCentang.ReadOnly = false;
             kCentang.SortMode = DataGridViewColumnSortMode.NotSortable;
             gHasil.Columns.Insert(0, kCentang);
+            kCentang.SortMode = DataGridViewColumnSortMode.Automatic;
+            NomorBaris.Pasang(gHasil);
             gHasil.CurrentCellDirtyStateChanged += delegate { if (gHasil.IsCurrentCellDirty) { gHasil.CommitEdit(DataGridViewDataErrorContexts.Commit); } };
             gHasil.CellValueChanged += GantiCentang;
             Panel barCari = new Panel();
@@ -295,8 +298,16 @@ namespace HrisDeviceTool
             lc.Location = new Point(4, 9);
             txtCari = new TextBox();
             txtCari.Location = new Point(40, 6);
-            txtCari.Width = 260;
+            txtCari.Width = 130;
             txtCari.TextChanged += delegate { IsiHasil(); };
+            cmbLihat = new ComboBox();
+            cmbLihat.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbLihat.Items.AddRange(new object[] { "Daftar Kirim", "Daftar Hapus" });
+            cmbLihat.SelectedIndex = 0;
+            cmbLihat.Location = new Point(180, 6);
+            cmbLihat.Width = 125;
+            cmbLihat.SelectedIndexChanged += delegate { tercentang.Clear(); IsiHasil(); UbahLabelCentang(); };
+            barCari.Controls.Add(cmbLihat);
             barCari.Controls.Add(lc);
             barCari.Controls.Add(txtCari);
             Control bSemua = Gaya.Tombol("Centang semua yang tampil", 190, delegate { CentangSemuaTampil(true); });
@@ -360,6 +371,7 @@ namespace HrisDeviceTool
                         namaId = PenempatanDb.NamaSemuaId(c);
                     }
                 }
+                if (cmbLihat != null && hasil.PerId.Count == 0 && hasil.PerIdHapus.Count > 0) { cmbLihat.SelectedIndex = 1; }
                 IsiAturan();
                 IsiHasil();
                 IsiRingkas();
@@ -394,10 +406,20 @@ namespace HrisDeviceTool
             return string.CompareOrdinal(a, b);
         }
 
+        bool LihatHapus()
+        {
+            return cmbLihat != null && cmbLihat.SelectedIndex == 1;
+        }
+
+        Dictionary<string, List<string>> Peta()
+        {
+            return LihatHapus() ? hasil.PerIdHapus : hasil.PerId;
+        }
+
         void IsiHasil()
         {
             string kata = (txtCari.Text ?? "").Trim().ToLowerInvariant();
-            List<string> ids = new List<string>(hasil.PerId.Keys);
+            List<string> ids = new List<string>(Peta().Keys);
             ids.Sort(BandingId);
             gHasil.Rows.Clear();
             foreach (string id in ids)
@@ -406,9 +428,9 @@ namespace HrisDeviceTool
                 string dept;
                 hasil.NamaId.TryGetValue(id, out nama);
                 hasil.DeptId.TryGetValue(id, out dept);
-                string mesin = string.Join(", ", hasil.PerId[id].ToArray());
+                string mesin = string.Join(", ", Peta()[id].ToArray());
                 if (kata.Length > 0 && (id + " " + nama + " " + dept + " " + mesin).ToLowerInvariant().IndexOf(kata) < 0) { continue; }
-                gHasil.Rows.Add(tercentang.Contains(id), id, nama, dept, hasil.PerId[id].Count, mesin);
+                gHasil.Rows.Add(tercentang.Contains(id), id, nama, dept, Peta()[id].Count, mesin);
             }
         }
 
@@ -528,13 +550,13 @@ namespace HrisDeviceTool
         {
             if (!Peran.Boleh("OnUbahPenempatan")) { return; }
             List<string> ids = new List<string>();
-            foreach (string id in tercentang) { if (hasil.PerId.ContainsKey(id)) { ids.Add(id); } }
+            foreach (string id in tercentang) { if (Peta().ContainsKey(id)) { ids.Add(id); } }
             ids.Sort(BandingId);
             if (ids.Count == 0) { MessageBox.Show("Centang minimal satu orang dulu.", "Penempatan"); return; }
             List<string> mesinAda = new List<string>();
             foreach (string id in ids)
             {
-                foreach (string m in hasil.PerId[id]) { if (!mesinAda.Contains(m)) { mesinAda.Add(m); } }
+                foreach (string m in Peta()[id]) { if (!mesinAda.Contains(m)) { mesinAda.Add(m); } }
             }
             mesinAda.Sort(StringComparer.OrdinalIgnoreCase);
             string mesinPilih = PilihMesinPengecualian(mesinAda, ids.Count);
@@ -555,8 +577,8 @@ namespace HrisDeviceTool
             {
                 foreach (string id in ids)
                 {
-                    if (mesinPilih != PenempatanDb.Semua && !hasil.PerId[id].Contains(mesinPilih)) { tidakAda++; continue; }
-                    string p = PenempatanDb.Tambah(c, PenempatanDb.TipeKecuali, id, mesinPilih, false, Pengguna(), Peran.NamaAktif);
+                    if (mesinPilih != PenempatanDb.Semua && !Peta()[id].Contains(mesinPilih)) { tidakAda++; continue; }
+                    string p = PenempatanDb.Tambah(c, PenempatanDb.TipeKecuali, id, mesinPilih, false, Pengguna(), Peran.NamaAktif, LihatHapus() ? PenempatanDb.TindakanHapus : PenempatanDb.TindakanKirim);
                     if (p.Length == 0) { dibuat++; tercentang.Remove(id); }
                     else if (p == "Aturan yang sama sudah ada.") { ganda++; tercentang.Remove(id); }
                     else { gagal++; if (galatPertama.Length == 0) { galatPertama = p; } }

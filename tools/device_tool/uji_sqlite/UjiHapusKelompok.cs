@@ -48,6 +48,10 @@ namespace UjiHapusKelompok
             HasilPilihHapus p = HapusMesinPilih.Susun(l, new HashSet<string>(mesin), false, true, new HashSet<string>(mesin), 100);
             Cek(p.Terpilih.Count == 0 && p.Dilewati.Count == 1 && p.Dilewati[0].Alasan == HapusMesinPilih.AlasanAdmin, "K10 admin tidak bisa dihapus walau dicentang");
 
+            d.DaftarHapus.Add("2"); d.DaftarHapus.Add("88");
+            h = HapusMesinKelompok.Pilih(4, "", mesin, d);
+            Cek(h.Count == 1 && h.Contains("2"), "K11 daftar hapus, hanya yang ada di mesin");
+
             Console.WriteLine("Total " + total + ", GAGAL " + gagal);
             return gagal == 0 ? 0 : 1;
         }

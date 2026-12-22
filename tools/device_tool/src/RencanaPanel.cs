@@ -511,6 +511,13 @@ namespace HrisDeviceTool
                                 d.Induk[rd.GetValue(0).ToString().Trim()] = rd.GetValue(1).ToString().Trim();
                             }
                         }
+                        foreach (KeyValuePair<string, List<string>> kv in PenempatanDb.Hitung(kon).PerIdHapus)
+                        {
+                            foreach (string m in kv.Value)
+                            {
+                                if (string.Equals(m, namaMesin, StringComparison.OrdinalIgnoreCase)) { d.DaftarHapus.Add(kv.Key); }
+                            }
+                        }
                         foreach (KeyValuePair<string, List<string>> kv in PenempatanDb.Hitung(kon).PerId)
                         {
                             foreach (string m in kv.Value)

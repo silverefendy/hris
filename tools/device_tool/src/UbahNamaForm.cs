@@ -146,8 +146,9 @@ namespace HrisDeviceTool
             lv.Columns.Add("Nama di mesin", 280);
             lv.Columns.Add("Nama master (baru)", 280);
             lv.Columns.Add("Huruf", 60);
+            UrutCentang.Pasang(lv);
             lv.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            lv.ItemChecked += delegate { if (!sedangIsi) { UpdateRingkas(); } };
+            lv.ItemChecked += delegate { if (!sedangIsi && !UrutCentang.Sibuk) { UpdateRingkas(); } };
             lv.KeyDown += LvKeyDown;
 
             lblRingkas.Left = 14; lblRingkas.Top = 492; lblRingkas.Width = 750; lblRingkas.Height = 40;
@@ -284,6 +285,7 @@ namespace HrisDeviceTool
                 it.Checked = tercentang.Contains(b.Id);
                 lv.Items.Add(it);
             }
+            NomorList.Hitung(lv);
             lv.EndUpdate();
             sedangIsi = false;
 

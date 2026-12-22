@@ -420,6 +420,12 @@ namespace HrisDeviceTool.Data
                 if (kirim.Count == 0) { h.PerId.Remove(id); h.NamaId.Remove(id); h.DeptId.Remove(id); }
                 if (hapus.Count == 0) { h.PerIdHapus.Remove(id); }
             }
+            foreach (string id in h.PerIdHapus.Keys)
+            {
+                string v;
+                if (x.NamaId.TryGetValue(id, out v)) { h.NamaId[id] = v; }
+                if (x.DeptId.TryGetValue(id, out v)) { h.DeptId[id] = v; }
+            }
             return h;
         }
 

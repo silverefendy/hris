@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Text;
@@ -122,6 +122,7 @@ namespace HrisDeviceTool
             lv.Columns.Add("ID", 90);
             lv.Columns.Add("Nama", 300);
             lv.Columns.Add("Jari", 300);
+            UrutCentang.Pasang(lv);
             lv.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
 
             lblRingkas.Left = 14; lblRingkas.Top = 452; lblRingkas.Width = 730; lblRingkas.Height = 36;
@@ -238,6 +239,7 @@ namespace HrisDeviceTool
                 it.Tag = b;
                 lv.Items.Add(it);
             }
+            NomorList.Hitung(lv);
             lblRingkas.Text = string.Format("Siap dikirim: {0} user (batas {1}). Tersisa untuk klik berikutnya: {2}. Dilewati: {3}.",
                 lv.CheckedItems.Count, h.Batas, h.Tersisa.Count, h.Dilewati.Count);
             int takDicentang = h.Terpilih.Count - lv.CheckedItems.Count;
