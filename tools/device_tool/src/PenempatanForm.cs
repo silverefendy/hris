@@ -244,6 +244,7 @@ namespace HrisDeviceTool
             atas.Controls.Add(Gaya.Tombol("Tambah ke Daftar...", 170, delegate { Tambah(); }));
             atas.Controls.Add(Gaya.Tombol("Hapus", 80, delegate { HapusAtauMassal(); }));
             atas.Controls.Add(Gaya.Tombol("Aktif / nonaktif", 120, delegate { AlihkanAtauMassal(); }));
+            atas.Controls.Add(Gaya.Tombol("Ganti Kirim/Hapus", 150, delegate { GantiTindakan(); }));
             atas.Controls.Add(Gaya.Tombol("Muat ulang", 100, delegate { Muat(); }));
             Label cat = new Label();
             cat.Text = "Daftar disimpan di database lokal. Kirim ke mesin lewat sub-tab Rencana Kirim.";
@@ -257,7 +258,7 @@ namespace HrisDeviceTool
             TabPage pHasil = new TabPage("Cek per Orang");
             TabPage pRingkas = new TabPage("Ringkasan");
 
-            gAturan = BuatGrid(new string[] { "No.", "Tipe", "Target", "Nama", "Mesin", "Sub-dept", "Status", "Dibuat", "Oleh" });
+            gAturan = BuatGrid(new string[] { "No.", "Tipe", "Target", "Nama", "Mesin", "Sub-dept", "Status", "Dibuat", "Oleh", "Tindakan" });
             gAturan.ReadOnly = false;
             gAturan.MultiSelect = true;
             foreach (DataGridViewColumn kolA in gAturan.Columns) { kolA.ReadOnly = true; }
@@ -268,6 +269,7 @@ namespace HrisDeviceTool
             kCentangA.ReadOnly = false;
             kCentangA.SortMode = DataGridViewColumnSortMode.NotSortable;
             gAturan.Columns.Insert(0, kCentangA);
+            gAturan.Columns["k9"].DisplayIndex = 3;
             gAturan.CurrentCellDirtyStateChanged += delegate { if (gAturan.IsCurrentCellDirty) { gAturan.CommitEdit(DataGridViewDataErrorContexts.Commit); } };
             pAturan.Controls.Add(gAturan);
 
@@ -379,7 +381,8 @@ namespace HrisDeviceTool
             foreach (PenempatanAturan a in aturan)
             {
                 string sub = a.Tipe == PenempatanDb.TipeDepartment ? (a.SubIkut ? "ya" : "tidak") : "";
-                gAturan.Rows.Add(false, a.Id, a.Tipe, a.Nilai, NamaAturan(a), a.Mesin == PenempatanDb.Semua ? "* (semua)" : a.Mesin, sub, a.Aktif ? "aktif" : "nonaktif", a.Dibuat, a.Oleh);
+                gAturan.Rows.Add(false, a.Id, a.Tipe, a.Nilai, NamaAturan(a), a.Mesin == PenempatanDb.Semua ? "* (semua)" : a.Mesin, sub, a.Aktif ? "aktif" : "nonaktif", a.Dibuat, a.Oleh, a.Tindakan == PenempatanDb.TindakanHapus ? "Hapus" : "Kirim");
+                if (a.Tindakan == PenempatanDb.TindakanHapus) { gAturan.Rows[gAturan.Rows.Count - 1].DefaultCellStyle.BackColor = Color.FromArgb(255, 225, 225); }
             }
         }
 
@@ -663,6 +666,40 @@ namespace HrisDeviceTool
             MessageBox.Show("Berhasil: " + ubah + ". Gagal: " + gagal + " (" + galatPertama + ")", "Aktif / nonaktif", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
+        void GantiTindakan()
+        {
+            if (!Peran.Boleh("OnUbahPenempatan")) { return; }
+            List<long> ids = AturanDicentang();
+            if (ids.Count == 0 && IdTerpilih() > 0) { ids.Add(IdTerpilih()); }
+            if (ids.Count == 0) { MessageBox.Show("Pilih atau centang aturan dulu.", "Daftar"); return; }
+            bool semuaHapus = true;
+            foreach (long id in ids)
+            {
+                PenempatanAturan a = Cari(id);
+                if (a != null && a.Tindakan != PenempatanDb.TindakanHapus) { semuaHapus = false; break; }
+            }
+            string baru = semuaHapus ? PenempatanDb.TindakanKirim : PenempatanDb.TindakanHapus;
+            string tanya = "Ubah " + ids.Count + " aturan menjadi " + baru.ToUpperInvariant() + "?\r\n\r\nHanya database lokal. Tidak ada yang dikirim atau dihapus di mesin.";
+            if (MessageBox.Show(tanya, "Ganti tindakan", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) { return; }
+            int ubah = 0;
+            int gagal = 0;
+            string galatPertama = "";
+            bool selesai = false;
+            Jalankan(delegate (SQLiteConnection c)
+            {
+                foreach (long id in ids)
+                {
+                    string p = PenempatanDb.SetTindakan(c, id, baru, Pengguna(), Peran.NamaAktif);
+                    if (p.Length == 0) { ubah++; }
+                    else { gagal++; if (galatPertama.Length == 0) { galatPertama = p; } }
+                }
+                selesai = true;
+                return "";
+            }, "ganti tindakan", ids.Count + " aturan -> " + baru);
+            if (!selesai || gagal == 0) { return; }
+            MessageBox.Show("Berhasil: " + ubah + ". Gagal: " + gagal + " (" + galatPertama + ")", "Ganti tindakan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
         void IsiRingkas()
         {
             StringBuilder sb = new StringBuilder();
@@ -672,7 +709,10 @@ namespace HrisDeviceTool
             sb.Append("ID yang tercakup aturan : " + hasil.PerId.Count + br);
             sb.Append("ID belum masuk aturan   : " + (diag.TotalUser - hasil.PerId.Count) + br);
             sb.Append(br);
-            sb.Append("Jumlah ID per mesin:" + br);
+            sb.Append("ID masuk daftar hapus   : " + hasil.PerIdHapus.Count + br);
+            sb.Append("Konflik kirim/hapus     : " + hasil.Konflik.Count + br);
+            sb.Append(br);
+            sb.Append("Jumlah ID per mesin (kirim):" + br);
             List<string> mesin = new List<string>(hasil.PerMesin.Keys);
             mesin.Sort(StringComparer.OrdinalIgnoreCase);
             if (mesin.Count == 0) { sb.Append("  (belum ada)" + br); }
@@ -749,9 +789,10 @@ namespace HrisDeviceTool
                 string tipe = dlg.Tipe;
                 List<string> nilaiList = dlg.NilaiList;
                 List<string> mesinPilihList = dlg.MesinList;
+                string tindakan = dlg.Tindakan;
                 bool sub = dlg.SubIkut;
                 HasilBanyak hb = new HasilBanyak();
-                Jalankan(delegate (SQLiteConnection c) { return PenempatanBanyak.Terapkan(c, tipe, nilaiList, mesinPilihList, sub, Pengguna(), Peran.NamaAktif, hb); }, "tambah aturan", tipe + " " + nilaiList.Count + " nilai x " + mesinPilihList.Count + " mesin");
+                Jalankan(delegate (SQLiteConnection c) { return PenempatanBanyak.Terapkan(c, tipe, nilaiList, mesinPilihList, sub, Pengguna(), Peran.NamaAktif, hb, tindakan); }, "tambah aturan", tindakan + " " + tipe + " " + nilaiList.Count + " nilai x " + mesinPilihList.Count + " mesin");
                 if (hb.Ditambah > 0 || hb.Duplikat > 0) { MessageBox.Show("Aturan baru: " + hb.Ditambah + ". Sudah ada (dilewati): " + hb.Duplikat + ".", "Kirim ke Mesin", MessageBoxButtons.OK, MessageBoxIcon.Information); }
             }
         }

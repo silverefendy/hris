@@ -37,14 +37,14 @@ namespace HrisDeviceTool
 
         // Mengembalikan "" bila selesai, atau pesan galat. Duplikat bukan galat.
         public static string Terapkan(SQLiteConnection c, string tipe, List<string> nilai, List<string> mesin,
-            bool subIkut, string pengguna, string peran, HasilBanyak h)
+            bool subIkut, string pengguna, string peran, HasilBanyak h, string tindakan = "kirim")
         {
             if (nilai == null || nilai.Count == 0 || mesin == null || mesin.Count == 0) { return "Tidak ada kombinasi untuk disimpan."; }
             foreach (string n in nilai)
             {
                 foreach (string m in mesin)
                 {
-                    string r = PenempatanDb.Tambah(c, tipe, n, m, subIkut, pengguna, peran) ?? "";
+                    string r = PenempatanDb.Tambah(c, tipe, n, m, subIkut, pengguna, peran, tindakan) ?? "";
                     if (r.Length == 0) { h.Ditambah++; }
                     else if (r == PesanDuplikat) { h.Duplikat++; }
                     else { return "Berhenti pada " + n + " -> " + m + ": " + r + " (sudah ditambah " + h.Ditambah + ")."; }
@@ -167,6 +167,7 @@ namespace HrisDeviceTool
         static readonly string[] TipeLabel = { "Per Department", "Per Orang", "Kecualikan" };
 
         ComboBox cmbTipe = new ComboBox();
+        ComboBox cmbTindakan = new ComboBox();
         TextBox txtCari = new TextBox();
         ListView lv = new ListView();
         Button bTambah = new Button();
@@ -188,6 +189,7 @@ namespace HrisDeviceTool
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) };
 
         public string Tipe = "";
+        public string Tindakan = "kirim";
         public List<string> NilaiList = new List<string>();
         public List<string> MesinList = new List<string>();
         public bool SubIkut = true;
@@ -300,6 +302,18 @@ namespace HrisDeviceTool
             batal.Size = new Size(100, 30);
             batal.Location = new Point(580, 648);
             batal.DialogResult = DialogResult.Cancel;
+
+            Label lTindakan = new Label();
+            lTindakan.Text = "Tindakan";
+            lTindakan.AutoSize = true;
+            lTindakan.Location = new Point(350, 18);
+            cmbTindakan.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbTindakan.Items.AddRange(new object[] { "Kirim (harus ada di mesin)", "Hapus (tidak boleh ada di mesin)" });
+            cmbTindakan.SelectedIndex = 0;
+            cmbTindakan.Location = new Point(420, 14);
+            cmbTindakan.Width = 260;
+            Controls.Add(lTindakan);
+            Controls.Add(cmbTindakan);
 
             Controls.Add(l1);
             Controls.Add(cmbTipe);
@@ -468,6 +482,16 @@ namespace HrisDeviceTool
                 if (MessageBox.Show(this, "Ini akan membuat sampai " + kombinasi + " aturan (" + nilai.Count + " x " + mesin.Count + "). Lanjutkan?",
                     "Kirim ke Mesin", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) { return; }
             }
+
+            string tindakan = cmbTindakan.SelectedIndex == 1 ? PenempatanDb.TindakanHapus : PenempatanDb.TindakanKirim;
+            if (tindakan == PenempatanDb.TindakanHapus)
+            {
+                string tanya = "Masukkan ke daftar HAPUS?\r\n\r\n" + nilai.Count + " pilihan x " + mesin.Count + " mesin."
+                    + (mesin.Contains("*") || nilai.Contains("*") ? "\r\nPERHATIAN: pilihan ini memuat * (semua)." : "")
+                    + "\r\n\r\nBelum ada yang dihapus dari mesin.";
+                if (MessageBox.Show(this, tanya, "Daftar hapus", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) { return; }
+            }
+            Tindakan = tindakan;
 
             Tipe = tipe;
             NilaiList = nilai;
