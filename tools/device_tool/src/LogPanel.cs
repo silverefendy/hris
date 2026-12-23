@@ -283,7 +283,7 @@ namespace HrisDeviceTool
                     IsiStatus(status);
                     if (status.Count == 0)
                     {
-                        lblPeringatan.Text = "Belum ada log di database. Gunakan Tarik log mesin atau Impor CSV ke database.";
+                        lblPeringatan.Text = "Belum ada log di database. Gunakan Ambil log mesin atau Impor CSV ke database.";
                         lblPeringatan.ForeColor = Color.Firebrick;
                     }
                     else
@@ -578,7 +578,7 @@ static string JamHarian(bool ada, DateTime w, DateTime tanggal)
 
             if (jadwalAda == 0)
             {
-                lblInfo.Text = "Belum ada jadwal shift pada rentang ini. Gunakan tombol Salin shift dari HRIS di atas untuk rentang tanggal ini.";
+                lblInfo.Text = "Belum ada jadwal shift pada rentang ini. Gunakan tombol Ambil shift dari HRIS di atas untuk rentang tanggal ini.";
             }
             else
             {

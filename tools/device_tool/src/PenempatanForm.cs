@@ -161,7 +161,7 @@ namespace HrisDeviceTool
             string nilai = (cmbNilai.Text ?? "").Trim();
             if (nilai.Length == 0)
             {
-                MessageBox.Show("Department atau ID belum diisi.", "Kirim ke Mesin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Department atau ID belum diisi.", "Distribusi karyawan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             Tipe = Convert.ToString(cmbTipe.SelectedItem);
@@ -232,7 +232,7 @@ namespace HrisDeviceTool
 
         public PenempatanForm()
         {
-            Text = "Kirim ke Mesin";
+            Text = "Distribusi karyawan";
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(1100, 620);
             MinimumSize = new Size(900, 420);
@@ -379,7 +379,7 @@ namespace HrisDeviceTool
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Gagal memuat: " + ex.Message, "Kirim ke Mesin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Gagal memuat: " + ex.Message, "Distribusi karyawan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             finally
             {
@@ -779,7 +779,7 @@ namespace HrisDeviceTool
             }
             if (pesan.Length > 0)
             {
-                MessageBox.Show(pesan, "Kirim ke Mesin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(pesan, "Distribusi karyawan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             AuditLog.Kat = "sistem";
@@ -802,7 +802,7 @@ namespace HrisDeviceTool
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Gagal membaca daftar: " + ex.Message, "Kirim ke Mesin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Gagal membaca daftar: " + ex.Message, "Distribusi karyawan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             using (PenempatanBanyakDialog dlg = new PenempatanBanyakDialog(dept, mesin))
@@ -815,7 +815,7 @@ namespace HrisDeviceTool
                 bool sub = dlg.SubIkut;
                 HasilBanyak hb = new HasilBanyak();
                 Jalankan(delegate (SQLiteConnection c) { return PenempatanBanyak.Terapkan(c, tipe, nilaiList, mesinPilihList, sub, Pengguna(), Peran.NamaAktif, hb, tindakan); }, "tambah aturan", tindakan + " " + tipe + " " + nilaiList.Count + " nilai x " + mesinPilihList.Count + " mesin");
-                if (hb.Ditambah > 0 || hb.Duplikat > 0) { MessageBox.Show("Aturan baru: " + hb.Ditambah + ". Sudah ada (dilewati): " + hb.Duplikat + ".", "Kirim ke Mesin", MessageBoxButtons.OK, MessageBoxIcon.Information); }
+                if (hb.Ditambah > 0 || hb.Duplikat > 0) { MessageBox.Show("Aturan baru: " + hb.Ditambah + ". Sudah ada (dilewati): " + hb.Duplikat + ".", "Distribusi karyawan", MessageBoxButtons.OK, MessageBoxIcon.Information); }
             }
         }
 

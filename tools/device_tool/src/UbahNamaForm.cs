@@ -108,7 +108,7 @@ namespace HrisDeviceTool
             info.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
             btnTarik.Left = 14; btnTarik.Top = 84; btnTarik.Width = 210; btnTarik.Height = 32;
-            btnTarik.Text = "Tarik ulang user mesin";
+            btnTarik.Text = "Ambil ulang user mesin";
             btnTarik.Enabled = izin;
             btnTarik.Click += delegate { Tarik(); };
 
@@ -152,7 +152,7 @@ namespace HrisDeviceTool
             lv.KeyDown += LvKeyDown;
 
             lblRingkas.Left = 14; lblRingkas.Top = 492; lblRingkas.Width = 750; lblRingkas.Height = 40;
-            lblRingkas.Text = izin ? "Klik Tarik ulang user mesin untuk memulai." : "Hanya peran administrator yang boleh mengubah nama user di mesin.";
+            lblRingkas.Text = izin ? "Klik Ambil ulang user mesin untuk memulai." : "Hanya peran administrator yang boleh mengubah nama user di mesin.";
             lblRingkas.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
 
             btnUbah.Left = 14; btnUbah.Top = 538; btnUbah.Width = 220; btnUbah.Height = 34;
@@ -259,7 +259,7 @@ namespace HrisDeviceTool
                 }
                 idDiMesinTerakhir = new HashSet<string>(users.Keys);
                 calonTerakhir = calon;
-                Catat("Tarik ulang user mesin " + k.NamaMesin + ": " + users.Count + " user, " + calon.Count + " punya master dikonfirmasi");
+                Catat("Ambil ulang user mesin " + k.NamaMesin + ": " + users.Count + " user, " + calon.Count + " punya master dikonfirmasi");
                 Tampilkan();
             }
             finally { Cursor = Cursors.Default; }
@@ -317,7 +317,7 @@ namespace HrisDeviceTool
             if (!izin) { return; }
             if (calonTerakhir == null || idDiMesinTerakhir == null)
             {
-                Info("Klik Tarik ulang user mesin dulu. Perubahan tidak boleh memakai data lama.", false);
+                Info("Klik Ambil ulang user mesin dulu. Perubahan tidak boleh memakai data lama.", false);
                 return;
             }
             HashSet<string> dicentang = IdTercentang();
@@ -392,7 +392,7 @@ namespace HrisDeviceTool
             string ringkas = "Selesai. Diperbarui dan terverifikasi: " + sukses + ", ditulis tetapi belum terverifikasi: " + belumVerif
                 + ", gagal atau tidak diproses: " + (gagal) + ".";
             Catat("SELESAI perbarui nama di mesin " + k.NamaMesin + ": " + ringkas);
-            Kosongkan("Selesai. Tarik ulang user mesin untuk melihat keadaan terbaru, lalu perbarui snapshot lewat tab Karyawan.");
+            Kosongkan("Selesai. Ambil ulang user mesin untuk melihat keadaan terbaru, lalu perbarui snapshot lewat menu Karyawan.");
             Info(ringkas + (det.Length > 0 ? "\r\n\r\n" + det.ToString() : "")
                 + "\r\n\r\nSnapshot di database belum berubah. Jalankan Karyawan > Ambil user dari mesin.", gagal + belumVerif > 0);
         }

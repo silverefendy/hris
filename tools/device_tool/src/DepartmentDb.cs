@@ -245,7 +245,7 @@ namespace HrisDeviceTool.Data
             if (induk.Length == 0) { return "Induk wajib dipilih."; }
             Dictionary<string, DeptBaris> peta = PetaCermin(c);
             DeptBaris ind;
-            if (!peta.TryGetValue(induk, out ind)) { return "Induk tidak ada di salinan HRIS. Tarik dari HRIS dulu."; }
+            if (!peta.TryGetValue(induk, out ind)) { return "Induk tidak ada di salinan HRIS. Ambil dari HRIS dulu."; }
             if (ind.IsGroup == 0) { return "Induk harus department berstatus Is Group."; }
             foreach (DeptBaris d in peta.Values)
             {
@@ -284,7 +284,7 @@ namespace HrisDeviceTool.Data
         {
             Dictionary<string, DeptBaris> peta = PetaCermin(c);
             DeptBaris d;
-            if (!peta.TryGetValue(kode ?? "", out d)) { return "Department tidak ada di salinan HRIS. Tarik dari HRIS dulu."; }
+            if (!peta.TryGetValue(kode ?? "", out d)) { return "Department tidak ada di salinan HRIS. Ambil dari HRIS dulu."; }
             induk = (induk ?? "").Trim();
             if (d.Induk.Length == 0) { induk = ""; }   // akar tetap akar
             else

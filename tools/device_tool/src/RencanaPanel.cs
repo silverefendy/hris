@@ -107,7 +107,7 @@ namespace HrisDeviceTool
             petunjuk.Dock = DockStyle.Top;
             petunjuk.Height = 22;
             petunjuk.Padding = new Padding(4, 4, 0, 0);
-            petunjuk.Text = "Pilih satu mesin untuk melihat rincian. Geser pemisah di tengah untuk mengatur tinggi tabel. Snapshot diperbarui lewat tab Karyawan > Ambil user dari mesin...";
+            petunjuk.Text = "Pilih satu mesin untuk melihat rincian. Geser pemisah di tengah untuk mengatur tinggi tabel. Snapshot diperbarui lewat menu Karyawan > Ambil user dari mesin...";
 
             Panel atas = new Panel();
             atas.Dock = DockStyle.Top;
@@ -300,7 +300,7 @@ namespace HrisDeviceTool
         {
             RencanaMesin rm = MesinTerpilih();
             if (rm == null) { MessageBox.Show(this, "Pilih satu mesin dulu.", "Kirim user ke mesin"); return; }
-            if (!rm.AdaSnapshot) { MessageBox.Show(this, "Mesin ini belum punya snapshot. Ambil dulu lewat tab Karyawan.", "Kirim user ke mesin"); return; }
+            if (!rm.AdaSnapshot) { MessageBox.Show(this, "Mesin ini belum punya snapshot. Ambil dulu lewat menu Karyawan.", "Kirim user ke mesin"); return; }
             if (HubunganMesin.Buka == null || HubunganMesin.Tutup == null)
             {
                 MessageBox.Show(this, "Pengiriman belum tersambung ke koneksi mesin aplikasi.", "Kirim user ke mesin", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -721,7 +721,7 @@ namespace HrisDeviceTool
             if (rm == null) { lblInfo.Text = ""; return; }
             if (!rm.AdaSnapshot)
             {
-                lblInfo.Text = "Belum ada snapshot untuk mesin ini. Ambil dulu lewat tab Karyawan.";
+                lblInfo.Text = "Belum ada snapshot untuk mesin ini. Ambil dulu lewat menu Karyawan.";
                 return;
             }
             string kat = cmbKat.SelectedItem as string;

@@ -467,12 +467,12 @@ namespace HrisDeviceTool
 
             if (nilai.Count == 0)
             {
-                MessageBox.Show(this, "Department atau orang belum dipilih.", "Kirim ke Mesin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Department atau orang belum dipilih.", "Distribusi karyawan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (mesin.Count == 0)
             {
-                MessageBox.Show(this, "Pilih minimal satu mesin, atau * (semua mesin).", "Kirim ke Mesin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Pilih minimal satu mesin, atau * (semua mesin).", "Distribusi karyawan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -480,7 +480,7 @@ namespace HrisDeviceTool
             if (kombinasi > 50)
             {
                 if (MessageBox.Show(this, "Ini akan membuat sampai " + kombinasi + " aturan (" + nilai.Count + " x " + mesin.Count + "). Lanjutkan?",
-                    "Kirim ke Mesin", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) { return; }
+                    "Distribusi karyawan", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) { return; }
             }
 
             string tindakan = cmbTindakan.SelectedIndex == 1 ? PenempatanDb.TindakanHapus : PenempatanDb.TindakanKirim;

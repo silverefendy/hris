@@ -254,7 +254,7 @@ namespace HrisDeviceTool
         // ---------- tab ----------
         static void GayaTab(TabControl t)
         {
-            if (t.Alignment != TabAlignment.Top) { return; }
+            if (t.Alignment != TabAlignment.Top || t is TabTanpaKepala) { return; }
             SetGaya(t, ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             t.Padding = new Point(18, 7);
             foreach (TabPage p in t.TabPages) { WarnaiHalaman(p); }

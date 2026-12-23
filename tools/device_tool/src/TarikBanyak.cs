@@ -311,7 +311,7 @@ namespace HrisDeviceTool
                                 + ", baru " + h.Baru + ", sudah ada " + h.Dilewati + (tidakValid > 0 ? ", tidak valid " + tidakValid : "")
                                 + (diMesin >= 0 && diMesin != semua.Count + tidakValid ? " | PERHATIAN: mesin melaporkan " + diMesin : "")
                                 + " | durasi " + Durasi(sw.Elapsed) + infoCsv + infoMesin);
-                            AuditLog.Tulis("Tarik banyak mesin", "mesin " + m.Nama + ", terbaca " + semua.Count + ", disimpan " + pakai.Count + ", baru " + h.Baru);
+                            AuditLog.Tulis("Ambil banyak mesin", "mesin " + m.Nama + ", terbaca " + semua.Count + ", disimpan " + pakai.Count + ", baru " + h.Baru);
                         }
                         catch (Exception ex)
                         {
@@ -335,8 +335,8 @@ namespace HrisDeviceTool
                 pf.Close();
                 pf.Dispose();
             }
-            AuditLog.Tulis("Tarik banyak mesin", "selesai, berhasil " + berhasil + ", gagal " + gagal + ", baru " + totalBaru);
-            string kepala = "Tarik banyak mesin selesai.\r\nBerhasil: " + berhasil + ", gagal: " + gagal + ", baris baru di database: " + totalBaru + ". Tidak ada yang diubah di mesin.\r\nTotal waktu: " + Durasi(swTotal.Elapsed) + ".\r\n\r\n";
+            AuditLog.Tulis("Ambil banyak mesin", "selesai, berhasil " + berhasil + ", gagal " + gagal + ", baru " + totalBaru);
+            string kepala = "Ambil banyak mesin selesai.\r\nBerhasil: " + berhasil + ", gagal: " + gagal + ", baris baru di database: " + totalBaru + ". Tidak ada yang diubah di mesin.\r\nTotal waktu: " + Durasi(swTotal.Elapsed) + ".\r\n\r\n";
             return kepala + sb.ToString();
         }
     }

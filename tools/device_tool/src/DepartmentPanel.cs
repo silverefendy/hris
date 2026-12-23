@@ -118,12 +118,12 @@ namespace HrisDeviceTool
                 cmbCompany.Enabled = false;
                 chkGroup.Enabled = false;
                 lblBantu.Text = "Nama, Company, dan Is Group tidak bisa diubah dari sini (dikunci oleh HRIS setelah tersinkron ke ERPNext). "
-                    + "Yang bisa diubah: induk dan status aktif. Perubahan disimpan lokal dulu; kirim lewat Unggah ke HRIS.";
+                    + "Yang bisa diubah: induk dan status aktif. Perubahan disimpan lokal dulu; kirim lewat Kirim ke HRIS.";
             }
             else
             {
                 lblBantu.Text = "Department baru. Company wajib diisi dan induk harus department berstatus Is Group. "
-                    + "Nama dokumen dibentuk server (Nama - singkatan Company). Disimpan lokal dulu; kirim lewat Unggah ke HRIS. "
+                    + "Nama dokumen dibentuk server (Nama - singkatan Company). Disimpan lokal dulu; kirim lewat Kirim ke HRIS. "
                     + "Department baru juga membuat Department di ERPNext.";
             }
             if (kunciIdentitas) { cmbInduk.Enabled = !akarKunci; }
@@ -182,8 +182,8 @@ namespace HrisDeviceTool
 
             FlowLayoutPanel atas = new FlowLayoutPanel();
             atas.Dock = DockStyle.Top;
-            atas.Height = 42;
-            atas.WrapContents = false;
+            atas.AutoSize = true;
+            atas.WrapContents = true;
             Label lc = new Label();
             lc.Text = "Cari";
             lc.AutoSize = true;
@@ -197,8 +197,8 @@ namespace HrisDeviceTool
             atas.Controls.Add(Gaya.Tombol("Tambah...", 100, delegate { Tambah(); }));
             atas.Controls.Add(Gaya.Tombol("Ubah...", 90, delegate { Ubah(); }));
             atas.Controls.Add(Gaya.Tombol("Batalkan perubahan", 160, delegate { Batalkan(); }));
-            atas.Controls.Add(Gaya.Tombol("Tarik dari HRIS", 130, delegate { Tarik(); }));
-            atas.Controls.Add(Gaya.Tombol("Unggah ke HRIS...", 150, delegate { Unggah(); }));
+            atas.Controls.Add(Gaya.Tombol("Ambil dari HRIS", 130, delegate { Tarik(); }));
+            atas.Controls.Add(Gaya.Tombol("Kirim ke HRIS...", 150, delegate { Unggah(); }));
             atas.Controls.Add(Gaya.Tombol("Muat ulang", 100, delegate { Muat(); }));
             atas.Controls.Add(Gaya.Tombol("Department karyawan...", 190, delegate { if (!Peran.Boleh("OnDeptKaryawan")) { return; } using (DeptKaryawanForm f = new DeptKaryawanForm(this.ambilStore())) { f.ShowDialog(this); } Muat(); }));
 
@@ -256,7 +256,7 @@ namespace HrisDeviceTool
                     int menunggu = DepartmentDb.Menunggu(c).Count;
                     string waktu = DepartmentDb.TerakhirDisalin(c);
                     lblInfo.Text = "  " + semua.Count + " department. Perubahan lokal belum diunggah: " + menunggu
-                        + ". Salinan HRIS terakhir: " + (waktu.Length == 0 ? "belum pernah (klik Tarik dari HRIS)" : waktu) + ".";
+                        + ". Salinan HRIS terakhir: " + (waktu.Length == 0 ? "belum pernah (klik Ambil dari HRIS)" : waktu) + ".";
                 }
             }
             catch (Exception ex)
@@ -305,7 +305,7 @@ namespace HrisDeviceTool
                     List<string> grup = DepartmentDb.DaftarGrup(c);
                     if (grup.Count == 0)
                     {
-                        MessageBox.Show(this, "Salinan department dari HRIS masih kosong. Klik Tarik dari HRIS dulu.", Judul);
+                        MessageBox.Show(this, "Salinan department dari HRIS masih kosong. Klik Ambil dari HRIS dulu.", Judul);
                         return;
                     }
                     using (DepartmentDialog dlg = new DepartmentDialog("Tambah department", null, false, DepartmentDb.DaftarCompany(c), grup))
@@ -480,7 +480,7 @@ namespace HrisDeviceTool
             if (galat.Length > 0)
             {
                 AuditLog.Tulis("Department unggah", "GAGAL: " + KirimHris.Potong(galat, 200));
-                MessageBox.Show(this, galat + "\r\n\r\nKeadaan di HRIS tidak diketahui. Klik Tarik dari HRIS untuk melihat keadaan terbaru sebelum mengulang.", Judul, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, galat + "\r\n\r\nKeadaan di HRIS tidak diketahui. Klik Ambil dari HRIS untuk melihat keadaan terbaru sebelum mengulang.", Judul, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             int ok = 0;

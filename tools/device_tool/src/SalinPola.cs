@@ -9,7 +9,7 @@ using HrisDeviceTool.Data;
 
 namespace HrisDeviceTool
 {
-    // Tombol "Salin pola dari HRIS": mengambil pola shift bersama (hanya baca di server) lalu menyimpannya lokal.
+    // Tombol "Ambil pola dari HRIS": mengambil pola shift bersama (hanya baca di server) lalu menyimpannya lokal.
     public static class SalinPola
     {
         const string Jalur = "/api/method/hris.hris_attendance.integrations.pola_shift_api.get_pola_shift";
