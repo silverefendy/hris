@@ -200,6 +200,7 @@ namespace HrisDeviceTool
             atas.Controls.Add(Gaya.Tombol("Tarik dari HRIS", 130, delegate { Tarik(); }));
             atas.Controls.Add(Gaya.Tombol("Unggah ke HRIS...", 150, delegate { Unggah(); }));
             atas.Controls.Add(Gaya.Tombol("Muat ulang", 100, delegate { Muat(); }));
+            atas.Controls.Add(Gaya.Tombol("Department karyawan...", 190, delegate { if (!Peran.Boleh("OnDeptKaryawan")) { return; } using (DeptKaryawanForm f = new DeptKaryawanForm(this.ambilStore())) { f.ShowDialog(this); } Muat(); }));
 
             lblInfo = new Label();
             lblInfo.Dock = DockStyle.Top;

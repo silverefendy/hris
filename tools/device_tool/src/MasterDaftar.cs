@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Text;
@@ -60,7 +60,7 @@ namespace HrisDeviceTool.Data
             foreach (MasterBaris b in lap.Baris) { hitung[b.IdMesin] = b; }
 
             List<BarisMaster> hasil = new List<BarisMaster>();
-            using (SQLiteCommand cmd = new SQLiteCommand("SELECT id_mesin, nama_mesin, privilege, nomor_kartu, dokumen_hris, status, sumber, diubah, no_induk, department FROM user_master", c))
+            using (SQLiteCommand cmd = new SQLiteCommand("SELECT id_mesin, nama_mesin, privilege, nomor_kartu, dokumen_hris, status, sumber, diubah, no_induk, COALESCE(NULLIF(TRIM(department), ''), (SELECT k.department FROM karyawan_hris k WHERE k.id_finger = user_master.id_mesin LIMIT 1)) AS department FROM user_master", c))
             using (SQLiteDataReader r = cmd.ExecuteReader())
             {
                 while (r.Read())
