@@ -1,6 +1,6 @@
 {
  "actions": [],
- "allow_rename": 0,
+ "allow_rename": 1,
  "autoname": "field:device_name",
  "creation": "2026-10-28 00:00:00.000000",
  "doctype": "DocType",
@@ -201,7 +201,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-18 23:16:55.408351",
+ "modified": "2026-12-23 03:12:03.910801",
  "modified_by": "Administrator",
  "module": "HRIS Attendance",
  "name": "HRIS Device",

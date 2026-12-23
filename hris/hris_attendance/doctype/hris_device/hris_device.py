@@ -8,12 +8,42 @@ from frappe.model.document import Document
 HOSTNAME_RE = re.compile(r"^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$")
 
 
+ROLE_RENAME = {"System Manager", "HRIS Manager", "HRIS Direksi"}
+PANJANG_NAMA_MAKS = 100
+
+
 class HRISDevice(Document):
 	def validate(self):
 		self.device_name = (self.device_name or "").strip()
 		self.serial_number = (self.serial_number or "").strip()
 		self.set_device_code()
 		self.validate_network()
+
+	def before_rename(self, old, new, merge=False):
+		if frappe.session.user != "Administrator" and not (ROLE_RENAME & set(frappe.get_roles())):
+			frappe.throw(_("Anda tidak berhak mengganti nama mesin."), frappe.PermissionError)
+		if merge:
+			frappe.throw(_("Dua mesin tidak boleh digabung. Pilih nama yang belum dipakai."))
+		new = (new or "").strip()
+		if not new or "|" in new or len(new) > PANJANG_NAMA_MAKS:
+			frappe.throw(_("Nama mesin wajib diisi, maksimal {0} karakter, tanpa tanda |.").format(PANJANG_NAMA_MAKS))
+		return new
+
+	def after_rename(self, old, new, merge=False):
+		# Field Link sudah diperbarui Frappe. Kunci teks "mesin|..." harus ikut diganti.
+		nilai = {"old": old + "|", "new": new + "|"}
+		frappe.db.sql(
+			"""update `tabHRIS Raw Log`
+			set punch_key = concat(%(new)s, substring(punch_key, char_length(%(old)s) + 1))
+			where left(punch_key, char_length(%(old)s)) = %(old)s""",
+			nilai,
+		)
+		frappe.db.sql(
+			"""update `tabHRIS Device User`
+			set name = concat(%(new)s, device_user_id), user_key = concat(%(new)s, device_user_id)
+			where device = %(device)s""",
+			{"new": new + "|", "device": new},
+		)
 
 	def set_device_code(self):
 		code = (self.device_code or "").strip().upper()
