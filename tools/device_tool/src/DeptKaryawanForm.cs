@@ -14,7 +14,8 @@ namespace HrisDeviceTool
         Store st;
         DataGridView g;
         ComboBox cmbTampil, cmbDept;
-        TextBox txtCari;
+        TextBox txtCari, txtCariDept;
+List<string[]> pilihan = new List<string[]>(); // department yang lolos pencarian
         Label lblInfo;
         List<DkBaris> semua = new List<DkBaris>();
         List<string[]> dept = new List<string[]>(); // kode, nama tampil
@@ -51,6 +52,12 @@ namespace HrisDeviceTool
             cmbDept.Width = 300;
             kedua.Controls.Add(cmbDept);
             kedua.Controls.Add(Gaya.Tombol("Isi department", 130, delegate { IsiDept(); }));
+kedua.Controls.Add(Teks("Cari department"));
+txtCariDept = new TextBox();
+txtCariDept.Width = 200;
+txtCariDept.Margin = new Padding(3, 6, 12, 0);
+txtCariDept.TextChanged += delegate { IsiPilihanDept(); };
+kedua.Controls.Add(txtCariDept);
 
             FlowLayoutPanel ketiga = Baris();
             ketiga.Controls.Add(Gaya.Tombol("Terpilih: HRIS", 140, delegate { Pilih(DeptKaryawan.PakaiHris, false); }));
@@ -144,8 +151,8 @@ namespace HrisDeviceTool
                     }
                     semua = DeptKaryawan.Baca(c);
                 }
-                cmbDept.Items.Clear();
-                foreach (string[] d in dept) { cmbDept.Items.Add(d[1]); }
+                IsiPilihanDept();
+                
             }
             catch (Exception ex)
             {
@@ -155,17 +162,41 @@ namespace HrisDeviceTool
             Isi();
         }
 
-        void Isi()
+        // Semua kata harus ada di nama, kode, atau company department.
+static bool Cocok(string teks, string kata)
+{
+    foreach (string k in kata.ToLowerInvariant().Split(new char[] { ' ' }, StringSplitOptions.RemoveEmptyEntries))
+    {
+        if (teks.ToLowerInvariant().IndexOf(k, StringComparison.Ordinal) < 0) { return false; }
+    }
+    return true;
+}
+
+void IsiPilihanDept()
+{
+    pilihan = new List<string[]>();
+    cmbDept.Items.Clear();
+    foreach (string[] d in dept)
+    {
+        if (!Cocok(d[1] + " " + d[0], txtCariDept.Text)) { continue; }
+        pilihan.Add(d);
+        cmbDept.Items.Add(d[1]);
+    }
+    // Terpilih otomatis hanya bila sedang mencari, supaya tidak salah isi.
+    if (pilihan.Count > 0 && txtCariDept.Text.Trim().Length > 0) { cmbDept.SelectedIndex = 0; }
+}
+
+void Isi()
         {
             string tampil = Convert.ToString(cmbTampil.SelectedItem);
-            string kata = (txtCari.Text ?? "").Trim().ToLowerInvariant();
+            string kata = (txtCari.Text ?? "").Trim();
             g.SuspendLayout();
             g.Rows.Clear();
             foreach (DkBaris b in semua)
             {
-                if (tampil == "Perlu tindakan") { if (b.Status == DeptKaryawan.Sama && b.Hasil.Length == 0) { continue; } }
+                if (tampil == "Perlu tindakan") { if (b.Status == DeptKaryawan.TidakAda || (b.Status == DeptKaryawan.Sama && b.Hasil.Length == 0)) { continue; } }
                 else if (tampil != "Semua" && b.Status != tampil) { continue; }
-                if (kata.Length > 0 && (b.Id + " " + b.Nama + " " + Tampil(b.Hris) + " " + Tampil(b.Alat)).ToLowerInvariant().IndexOf(kata, StringComparison.Ordinal) < 0) { continue; }
+                if (kata.Length > 0 && !Cocok(b.Id + " " + b.Nama + " " + Tampil(b.Hris) + " " + Tampil(b.Alat) + " " + b.Status + " " + b.Pakai + " " + b.Hasil, kata)) { continue; }
                 int i = g.Rows.Add(new object[] { b.Id, b.Nama, Tampil(b.Hris), Tampil(b.Alat), b.Status, b.Pakai, b.Hasil });
                 g.Rows[i].Tag = b;
                 if (b.Status == DeptKaryawan.Beda) { g.Rows[i].DefaultCellStyle.BackColor = Color.FromArgb(255, 242, 204); }
@@ -201,7 +232,7 @@ namespace HrisDeviceTool
         {
             List<DkBaris> t = Terpilih();
             if (t.Count == 0 || cmbDept.SelectedIndex < 0) { MessageBox.Show(this, "Pilih baris dan department dulu.", Judul); return; }
-            string kode = dept[cmbDept.SelectedIndex][0];
+            string kode = pilihan[cmbDept.SelectedIndex][0];
             if (MessageBox.Show(this, "Isi \"" + Tampil(kode) + "\" untuk " + t.Count + " karyawan?\r\nBelum dikirim ke HRIS.", Judul, MessageBoxButtons.YesNo) != DialogResult.Yes) { return; }
             try
             {
