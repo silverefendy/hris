@@ -27,7 +27,7 @@ namespace HrisDeviceTool.Data
         public int Diperbarui;
     }
 
-    // Impor CSV aplikasi absensi lama ke tabel induk_aplikasi_lama.
+    // Import CSV aplikasi absensi lama ke tabel induk_aplikasi_lama.
     public static class ImporLama
     {
         public static readonly string[] Kolom = {

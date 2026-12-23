@@ -61,7 +61,7 @@ namespace HrisDeviceTool
             b1.Controls.Add(Tbl("Bulan ini", 340, 90, delegate { Rentang(0); }));
             b1.Controls.Add(Tbl("Bulan lalu", 436, 90, delegate { Rentang(1); }));
             b1.Controls.Add(Tbl("7 hari terakhir", 532, 120, delegate { Rentang(2); }));
-            b1.Controls.Add(Tbl("Muat ulang", 658, 100, delegate { Muat(); }));
+            b1.Controls.Add(Tbl("Refresh", 658, 100, delegate { Muat(); }));
             chkLibur = new CheckBox();
             chkLibur.Text = "Sembunyikan libur";
             chkLibur.AutoSize = true;
@@ -119,7 +119,7 @@ namespace HrisDeviceTool
             chkNol.AutoSize = true;
             chkNol.Location = new Point(480, 8);
             b2.Controls.Add(chkNol);
-            b2.Controls.Add(Tbl("Ekspor CSV", 700, 100, delegate { if (!Peran.Boleh("OnEksporLog")) return; AuditLog.Kat = "tarik-log"; Ekspor(); }));
+            b2.Controls.Add(Tbl("Export CSV", 700, 100, delegate { if (!Peran.Boleh("OnEksporLog")) return; AuditLog.Kat = "tarik-log"; Ekspor(); }));
 
             lblPeringatan = new Label();
             lblPeringatan.Dock = DockStyle.Top;
@@ -283,7 +283,7 @@ namespace HrisDeviceTool
                     IsiStatus(status);
                     if (status.Count == 0)
                     {
-                        lblPeringatan.Text = "Belum ada log di database. Gunakan Ambil log mesin atau Impor CSV ke database.";
+                        lblPeringatan.Text = "Belum ada log di database. Gunakan Pull log atau Import CSV.";
                         lblPeringatan.ForeColor = Color.Firebrick;
                     }
                     else
@@ -578,7 +578,7 @@ static string JamHarian(bool ada, DateTime w, DateTime tanggal)
 
             if (jadwalAda == 0)
             {
-                lblInfo.Text = "Belum ada jadwal shift pada rentang ini. Gunakan tombol Ambil shift dari HRIS di atas untuk rentang tanggal ini.";
+                lblInfo.Text = "Belum ada jadwal shift pada rentang ini. Gunakan tombol Pull shift di atas untuk rentang tanggal ini.";
             }
             else
             {
@@ -746,9 +746,9 @@ static string JamHarian(bool ada, DateTime w, DateTime tanggal)
         {
             if (harianKotor) { MuatHarian(); }
             int jml = harianTampil.Count;
-            if (jml == 0) { MessageBox.Show("Tidak ada baris harian untuk diekspor.", "Ekspor CSV"); return; }
+            if (jml == 0) { MessageBox.Show("Tidak ada baris harian untuk diekspor.", "Export CSV"); return; }
             if (MessageBox.Show("Berkas CSV berisi data pribadi karyawan. Simpan di tempat yang aman.\r\n\r\nLanjutkan?",
-                "Ekspor CSV", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                "Export CSV", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
                 dlg.Title = "Ekspor laporan harian";
@@ -759,11 +759,11 @@ static string JamHarian(bool ada, DateTime w, DateTime tanggal)
                 {
                     File.WriteAllText(dlg.FileName, CsvHarian(), new UTF8Encoding(true));
                     AuditLog.Tulis("Ekspor log", "harian " + jml + " baris");
-                    MessageBox.Show("Selesai:\r\n" + dlg.FileName, "Ekspor CSV");
+                    MessageBox.Show("Selesai:\r\n" + dlg.FileName, "Export CSV");
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Gagal menyimpan: " + ex.Message, "Ekspor CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Gagal menyimpan: " + ex.Message, "Export CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }
@@ -834,12 +834,12 @@ static string JamHarian(bool ada, DateTime w, DateTime tanggal)
         void Ekspor()
         {
             if (sub.SelectedIndex == 3) { EksporHarian(); return; }
-            if (sub.SelectedIndex > 1) { MessageBox.Show("Ekspor tersedia untuk tab Rincian, Rekap, dan Harian.", "Ekspor CSV"); return; }
+            if (sub.SelectedIndex > 1) { MessageBox.Show("Ekspor tersedia untuk tab Rincian, Rekap, dan Harian.", "Export CSV"); return; }
             bool rek = sub.SelectedIndex == 1;
             int jml = rek ? rekapTampil.Count : rincianTampil.Count;
-            if (jml == 0) { MessageBox.Show("Tidak ada baris untuk diekspor.", "Ekspor CSV"); return; }
+            if (jml == 0) { MessageBox.Show("Tidak ada baris untuk diekspor.", "Export CSV"); return; }
             if (MessageBox.Show("Berkas CSV berisi data pribadi karyawan. Simpan di tempat yang aman.\r\n\r\nLanjutkan?",
-                "Ekspor CSV", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                "Export CSV", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
                 dlg.Title = "Ekspor " + (rek ? "rekap" : "rincian") + " log";
@@ -850,11 +850,11 @@ static string JamHarian(bool ada, DateTime w, DateTime tanggal)
                 {
                     File.WriteAllText(dlg.FileName, rek ? CsvRekap() : CsvRincian(), new UTF8Encoding(true));
                     AuditLog.Tulis("Ekspor log", (rek ? "rekap " : "rincian ") + jml + " baris");
-                    MessageBox.Show("Selesai:\r\n" + dlg.FileName, "Ekspor CSV");
+                    MessageBox.Show("Selesai:\r\n" + dlg.FileName, "Export CSV");
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Gagal menyimpan: " + ex.Message, "Ekspor CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Gagal menyimpan: " + ex.Message, "Export CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }

@@ -143,7 +143,7 @@ namespace HrisDeviceTool
             btnBatal = Tombol("Batal", 410, 8, 70);
             btnBatal.Enabled = false;
             btnBatal.Click += delegate { batal = true; };
-            btnEkspor = Tombol("Ekspor CSV + manifest", 490, 8, 170);
+            btnEkspor = Tombol("Export CSV + manifest", 490, 8, 170);
             btnEkspor.Click += delegate { OnEkspor(); };
             chkNama = new CheckBox();
             chkNama.Text = "Sertakan nama di CSV";

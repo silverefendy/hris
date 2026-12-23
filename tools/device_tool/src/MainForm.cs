@@ -107,7 +107,7 @@ namespace HrisDeviceTool
 
     public class MainForm : Form
     {
-        const string Versi = "0.9.20 (menu samping)";
+        const string Versi = "0.9.22 (rencana push)";
         static readonly string[] NamaJari = new string[] {
             "Kelingking kiri", "Jari manis kiri", "Jari tengah kiri", "Telunjuk kiri", "Jempol kiri",
             "Jempol kanan", "Telunjuk kanan", "Jari tengah kanan", "Jari manis kanan", "Kelingking kanan" };
@@ -163,7 +163,7 @@ namespace HrisDeviceTool
             };
             HubunganMesin.Tutup = delegate (object hubZk) { Done(hubZk); };
             if (st.Data.Mesin.Count == 0)
-                Log("Belum ada mesin. Buka menu Daftar mesin lalu klik Tambah untuk mendaftarkan mesin pertama.");
+                Log("Belum ada mesin. Buka menu Devices lalu klik Add untuk mendaftarkan mesin pertama.");
             if (st.SecretsLocked)
                 Log("Comm Key tersimpan tidak dibuka (migrasi dari kata sandi lama dilewati). Comm Key akan ditanyakan saat menghubungkan.");
         }
@@ -303,7 +303,7 @@ namespace HrisDeviceTool
                 }
                 else { departmentLayar.MuatUlang(); }
             };
-            TabPage tpPenempatan = new TabPage("Distribusi karyawan");
+            TabPage tpPenempatan = new TabPage("Distribusi");
             tabsUtama.TabPages.Add(tpPenempatan);
             PenempatanForm penempatanLayar = null;
             PintasanTab.Penempatan = delegate { tabsUtama.SelectedTab = tpPenempatan; };
@@ -340,13 +340,13 @@ namespace HrisDeviceTool
             m.Kelompok("DATA");
             m.Halaman("Karyawan", tabsUtama.TabPages[0]);
             m.Halaman("Department", tabsUtama.TabPages[1]);
-            m.Kelompok("MESIN");
-            m.Halaman("Daftar mesin", tabsUtama.TabPages[4]);
-            m.Halaman("Distribusi karyawan", tabsUtama.TabPages[2]);
-            m.Halaman("Log absensi", tabsUtama.TabPages[3]);
-            m.Kelompok("SISTEM");
-            m.Halaman("Pengaturan", tabsUtama.TabPages[5]);
-            m.Halaman("Bantuan", tabsUtama.TabPages[6]);
+            m.Kelompok("DEVICE");
+            m.Halaman("Devices", tabsUtama.TabPages[4]);
+            m.Halaman("Distribusi", tabsUtama.TabPages[2]);
+            m.Halaman("Logs", tabsUtama.TabPages[3]);
+            m.Kelompok("SYSTEM");
+            m.Halaman("Settings", tabsUtama.TabPages[5]);
+            m.Halaman("Help", tabsUtama.TabPages[6]);
             m.Akun(Peran.NamaAktif,
                 delegate { AuditLog.Kat = "sistem"; Akun.Ganti(st); },
                 delegate { if (MessageBox.Show("Keluar dari akun \"" + Peran.NamaAktif + "\" dan kembali ke dialog Masuk?", "Keluar akun", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return; AuditLog.Kat = "sistem"; AuditLog.Tulis("Logout", "keluar akun " + Peran.NamaAktif); KeluarAkun = true; Close(); });
@@ -418,9 +418,9 @@ namespace HrisDeviceTool
             lvMesin.ListViewItemSorter = sM;
             lvMesin.ColumnClick += delegate (object o, ColumnClickEventArgs e) { SortClick(lvMesin, sM, ColM, e.Column); };
             kiri.Controls.Add(lvMesin);
-            kiri.Controls.Add(Btn("Tambah", 8, 356, 132, delegate { if (!Peran.Boleh("OnTambah")) return; AuditLog.Kat = "mesin"; OnTambah(); }));
-            kiri.Controls.Add(Btn("Ubah", 148, 356, 132, delegate { if (!Peran.Boleh("OnUbah")) return; AuditLog.Kat = "mesin"; OnUbah(); }));
-            kiri.Controls.Add(Btn("Hapus", 288, 356, 132, delegate { if (!Peran.Boleh("OnHapus")) return; AuditLog.Kat = "mesin"; OnHapus(); }));
+            kiri.Controls.Add(Btn("Add", 8, 356, 132, delegate { if (!Peran.Boleh("OnTambah")) return; AuditLog.Kat = "mesin"; OnTambah(); }));
+            kiri.Controls.Add(Btn("Edit", 148, 356, 132, delegate { if (!Peran.Boleh("OnUbah")) return; AuditLog.Kat = "mesin"; OnUbah(); }));
+            kiri.Controls.Add(Btn("Delete", 288, 356, 132, delegate { if (!Peran.Boleh("OnHapus")) return; AuditLog.Kat = "mesin"; OnHapus(); }));
             kiri.Controls.Add(Btn("Naik", 8, 390, 132, delegate { if (!Peran.Boleh("OnGeser")) return; AuditLog.Kat = "mesin"; OnGeser(-1); }));
             kiri.Controls.Add(Btn("Turun", 148, 390, 132, delegate { if (!Peran.Boleh("OnGeser")) return; AuditLog.Kat = "mesin"; OnGeser(1); }));
             kiri.Controls.Add(Btn("A-Z", 288, 390, 132, delegate { if (!Peran.Boleh("OnUrutAz")) return; AuditLog.Kat = "mesin"; OnUrutAz(); }));
@@ -431,7 +431,7 @@ namespace HrisDeviceTool
             tpSemua = BuildTabSemua();
             tpSemua.Controls.Add(Btn("Cek semua", 315, 12, 110, delegate { if (!Peran.Boleh("OnCekSemua")) return; AuditLog.Kat = "mesin"; OnCekSemua(); }));
             tpSemua.Controls.Add(Btn("Bandingkan 2 mesin", 435, 12, 160, delegate { if (!Peran.Boleh("OnBanding")) return; AuditLog.Kat = "bandingkan"; OnBanding(); }));
-            tpSemua.Controls.Add(Btn("Kirim user HRIS", 435, 46, 160, delegate { if (!Peran.Boleh("OnKirimHris")) return; AuditLog.Kat = "semua-mesin"; OnKirimUser(); }));
+            tpSemua.Controls.Add(Btn("Push user", 435, 46, 160, delegate { if (!Peran.Boleh("OnKirimHris")) return; AuditLog.Kat = "semua-mesin"; OnKirimUser(); }));
             sub.TabPages.Add(tpSemua);
             sub.TabPages.Add(BuildTabInfo());
             sub.TabPages.Add(BuildTabUser());
@@ -552,20 +552,24 @@ namespace HrisDeviceTool
         {
             TabPage p = new TabPage("Log absensi");
             p.Size = new Size(1180, 560);
-            p.Controls.Add(Btn("Ambil log mesin", 15, 12, 160, delegate { if (!Peran.Boleh("OnTarikLog")) return; AuditLog.Kat = "tarik-log"; OnTarikLog(); }));
-            p.Controls.Add(Btn("Kelola salinan", 185, 12, 160, delegate { if (!Peran.Boleh("OnKelolaSalinan")) return; AuditLog.Kat = "tarik-log"; OnKelolaSalinan(); }));
-            p.Controls.Add(Btn("Impor CSV ke database", 355, 12, 190, delegate { if (!Peran.Boleh("OnImporLog")) return; AuditLog.Kat = "tarik-log"; OnImporLog(); }));
-            p.Controls.Add(Btn("Ambil banyak mesin", 555, 12, 170, delegate { if (!Peran.Boleh("OnTarikBanyak")) return; AuditLog.Kat = "tarik-log"; OnTarikBanyak(); }));
-            p.Controls.Add(Btn("Ambil shift dari HRIS", 735, 46, 180, delegate { if (!Peran.Boleh("OnSalinShift")) return; AuditLog.Kat = "sistem"; SalinShift.Jalankan(this, st); }));
-            p.Controls.Add(Btn("Ambil pola dari HRIS", 735, 82, 180, delegate { if (!Peran.Boleh("OnSalinShift")) return; AuditLog.Kat = "sistem"; SalinPola.Jalankan(this, st); }));
-            p.Controls.Add(Lbl("Alur kirim log ke HRIS:   1. Ambil log mesin   >   2. Kelola salinan   >   3. Kirim ke HRIS (dicentang)", 15, 54));
-            p.Controls.Add(Lbl("Ambil log menyimpan salinan CSV di komputer ini. Kirim dilakukan dari Kelola salinan.\r\nKirim ulang aman: baris yang sudah ada di HRIS dihitung duplicate, bukan data ganda.", 15, 80));
-            lblRingkasLog = Lbl("", 15, 128);
+            Button bTarik = Btn("Pull log", 15, 12, 120, delegate { if (!Peran.Boleh("OnTarikLog")) return; AuditLog.Kat = "tarik-log"; OnTarikLog(); });
+            p.Controls.Add(bTarik);
+            Gaya.Utama(bTarik);
+            p.Controls.Add(Btn("Pull multi", 145, 12, 120, delegate { if (!Peran.Boleh("OnTarikBanyak")) return; AuditLog.Kat = "tarik-log"; OnTarikBanyak(); }));
+            p.Controls.Add(Btn("Kelola salinan", 275, 12, 130, delegate { if (!Peran.Boleh("OnKelolaSalinan")) return; AuditLog.Kat = "tarik-log"; OnKelolaSalinan(); }));
+            Button bLain = Lainnya.Tombol(
+                "Import CSV", (EventHandler)delegate { if (!Peran.Boleh("OnImporLog")) return; AuditLog.Kat = "tarik-log"; OnImporLog(); },
+                "Pull shift", (EventHandler)delegate { if (!Peran.Boleh("OnSalinShift")) return; AuditLog.Kat = "sistem"; SalinShift.Jalankan(this, st); },
+                "Pull pola", (EventHandler)delegate { if (!Peran.Boleh("OnSalinShift")) return; AuditLog.Kat = "sistem"; SalinPola.Jalankan(this, st); });
+            bLain.Location = new Point(415, 12);
+            p.Controls.Add(bLain);
+            p.Controls.Add(Lbl("Alur: Pull log > Kelola salinan > Push HRIS. Push ulang aman, data yang sudah ada dilewati.", 15, 52));
+            lblRingkasLog = Lbl("", 15, 80);
             lblRingkasLog.Font = new Font(Font, FontStyle.Bold);
             p.Controls.Add(lblRingkasLog);
             logPanel = new LogPanel();
-            logPanel.Location = new Point(8, 156);
-            logPanel.Size = new Size(1160, 392);
+            logPanel.Location = new Point(8, 108);
+            logPanel.Size = new Size(1160, 440);
             logPanel.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             p.Controls.Add(logPanel);
             return p;
@@ -622,7 +626,7 @@ namespace HrisDeviceTool
             TabPage p = new TabPage("Ringkasan semua");
             p.Size = new Size(722, 409);
             p.Controls.Add(Btn("Ringkas semua mesin", 15, 12, 170, delegate { if (!Peran.Boleh("OnRingkas")) return; AuditLog.Kat = "semua-mesin"; OnRingkas(); }));
-            p.Controls.Add(Btn("Ekspor CSV", 195, 12, 110, delegate { if (!Peran.Boleh("OnEkspor")) return; AuditLog.Kat = "semua-mesin"; OnEkspor(); }));
+            p.Controls.Add(Btn("Export CSV", 195, 12, 110, delegate { if (!Peran.Boleh("OnEkspor")) return; AuditLog.Kat = "semua-mesin"; OnEkspor(); }));
             p.Controls.Add(Lbl("Hanya membaca. Baris kuning = selisih jam lebih dari 60 detik.", 15, 54));
             lvSum = MakeList(ColS, new int[] { 110, 75, 80, 60, 90, 55, 60, 120, 150 });
             NomorList.Pasang(lvSum);
@@ -723,7 +727,7 @@ namespace HrisDeviceTool
             p.Controls.Add(Btn("Diagnostik", 15, 15, 140, delegate { if (!Peran.Boleh("OnDiagnostik")) return; AuditLog.Kat = "bantuan"; OnDiagnostik(); }));
             p.Controls.Add(Btn("Buka folder data", 165, 15, 150, delegate { BukaFolder(st.DataDir); }));
             p.Controls.Add(Btn("Buka folder panduan", 325, 15, 170, delegate { if (!Peran.Boleh("OnPanduan")) return; AuditLog.Kat = "bantuan"; OnPanduan(); }));
-            Label ket = Lbl("Pekerjaan harian: 1. Log absensi > Ambil log mesin.  2. Log absensi > Kelola salinan > Kirim ke HRIS.  3. Karyawan > periksa daftar gabungan.\r\n\r\nDiagnostik memeriksa: komponen mesin (zkemkeeper), folder data, dan koneksi ke semua mesin terdaftar.\r\n\r\nPindah ke PC lain: salin SELURUH folder aplikasi (exe + folder data).\r\nComm Key yang disimpan dienkripsi Windows (hanya terbaca di PC ini, tanpa kata sandi). Di PC lain, isi Comm Key dan token HRIS (Pengaturan > Koneksi HRIS) sekali lagi.\r\n\r\nPanduan lengkap ada di folder docs (ditambahkan setelah tahap ini teruji).\r\nVersi: " + Versi, 15, 60);
+            Label ket = Lbl("Pekerjaan harian: 1. Logs > Pull log.  2. Logs > Kelola salinan > Push HRIS.  3. Karyawan > periksa daftar gabungan.\r\n\r\nDiagnostik memeriksa: komponen mesin (zkemkeeper), folder data, dan koneksi ke semua mesin terdaftar.\r\n\r\nPindah ke PC lain: salin SELURUH folder aplikasi (exe + folder data).\r\nComm Key yang disimpan dienkripsi Windows (hanya terbaca di PC ini, tanpa kata sandi). Di PC lain, isi Comm Key dan token HRIS (Pengaturan > Koneksi HRIS) sekali lagi.\r\n\r\nPanduan lengkap ada di folder docs (ditambahkan setelah tahap ini teruji).\r\nVersi: " + Versi, 15, 60);
             ket.AutoSize = false;
             ket.Size = new Size(700, 300);
             ket.UseMnemonic = false;
@@ -843,7 +847,7 @@ namespace HrisDeviceTool
             try
             {
                 if (st.Data.Mesin.Count < 1) { Msg("Belum ada mesin terdaftar."); return; }
-                List<MesinItem> daftar = PilihBanyakMesin.Tanya(this, st.Data.Mesin, "Ambil user dari mesin",
+                List<MesinItem> daftar = PilihBanyakMesin.Tanya(this, st.Data.Mesin, "Pull user",
                     "Daftar user disimpan ke database lokal. Mesin hanya dibaca. Data lama dari mesin yang sama diganti. Kata sandi mesin tidak disimpan.", null);
                 if (daftar == null) return;
 
@@ -922,7 +926,7 @@ namespace HrisDeviceTool
             catch (Exception ex)
             {
                 Cursor = Cursors.Default;
-                Msg("Ambil banyak mesin GAGAL: " + ex.Message);
+                Msg("Pull multi GAGAL: " + ex.Message);
             }
         }
 
@@ -932,7 +936,7 @@ namespace HrisDeviceTool
             {
                 string folder = Path.Combine(st.DataDir, "tarikan");
                 if (!Directory.Exists(folder)) { Msg("Folder tarikan belum ada: " + folder); return; }
-                if (MessageBox.Show("Impor salinan CSV di folder tarikan ke database lokal?\r\n\r\n" + folder + "\r\n\r\nAman diulang: baris yang sudah ada dilewati dan berkas yang sudah pernah diimpor tidak dibaca lagi. Mesin tidak disentuh.", "Impor CSV ke database", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                if (MessageBox.Show("Impor salinan CSV di folder tarikan ke database lokal?\r\n\r\n" + folder + "\r\n\r\nAman diulang: baris yang sudah ada dilewati dan berkas yang sudah pernah diimpor tidak dibaca lagi. Mesin tidak disentuh.", "Import CSV", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
                 Cursor = Cursors.WaitCursor;
                 global::HrisDeviceTool.Data.HasilImporLog h;
                 using (global::System.Data.SQLite.SQLiteConnection c = global::HrisDeviceTool.Data.HdtDatabase.Buka(global::HrisDeviceTool.Data.HdtDatabase.BerkasDefault()))
@@ -1038,7 +1042,7 @@ namespace HrisDeviceTool
         {
             if (lvMesin.SelectedItems.Count == 0)
             {
-                Msg("Pilih mesin di menu Daftar mesin (daftar kiri) dulu, atau klik Tambah.");
+                Msg("Pilih mesin di menu Devices (daftar kiri) dulu, atau klik Add.");
                 return null;
             }
             return (MesinItem)lvMesin.SelectedItems[0].Tag;
@@ -1506,7 +1510,7 @@ namespace HrisDeviceTool
         {
             if (enrollZk != null) { Msg("Sesi daftar masih terbuka. Klik 'Selesai & baca' dulu."); return; }
             if (st.Data.Mesin.Count < 1) { Msg("Belum ada mesin terdaftar."); return; }
-            List<MesinItem> daftar = PilihBanyakMesin.Tanya(this, st.Data.Mesin, "Ambil sidik jari",
+            List<MesinItem> daftar = PilihBanyakMesin.Tanya(this, st.Data.Mesin, "Pull jari",
                 "Template disimpan terenkripsi di database lokal. Mesin hanya dibaca. Membaca banyak mesin bisa lama.", awal);
             if (daftar == null) return;
             try

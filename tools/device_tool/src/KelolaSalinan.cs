@@ -367,7 +367,7 @@ namespace HrisDeviceTool
             Controls.Add(btnPulih);
             Controls.Add(btnPermanen);
             Controls.Add(btnKosong);
-            btnKirim = Tombol("Kirim ke HRIS (dicentang)", 160, 518, 190);
+            btnKirim = Tombol("Push HRIS (dicentang)", 160, 518, 190);
             btnKirim.Click += delegate { OnKirim(); };
             btnPengHris = Tombol("Pengaturan HRIS", 360, 518, 140);
             btnPengHris.Click += delegate { OnPengaturanHris(); };
@@ -501,7 +501,7 @@ namespace HrisDeviceTool
             if (url.Length == 0 || !HrisToken.Valid(tok))
             {
                 MessageBox.Show("Alamat server atau token HRIS belum diatur.\r\nMinta administrator mengisinya lewat tombol Pengaturan HRIS.",
-                    "Kirim ke HRIS", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    "Push HRIS", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             List<string> masalah = new List<string>();
@@ -518,13 +518,13 @@ namespace HrisDeviceTool
             if (masalah.Count > 0)
             {
                 MessageBox.Show("Tidak bisa dikirim:\r\n\r\n" + string.Join("\r\n", masalah.ToArray()),
-                    "Kirim ke HRIS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    "Push HRIS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             string tanya = "Kirim " + p.Count + " salinan (" + totalBaris.ToString("N0") + " baris) ke " + url + " ?\r\n\r\n" +
                 "Kirim ulang aman: baris yang sudah ada di HRIS dihitung duplicate, bukan data ganda.";
             tanya += BuatPemetaan(p);
-            if (MessageBox.Show(tanya, "Kirim ke HRIS", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (MessageBox.Show(tanya, "Push HRIS", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             int ke = 0, sukses = 0;
             foreach (SalinanItem it in p)
@@ -539,10 +539,10 @@ namespace HrisDeviceTool
                 catch (Exception ex)
                 {
                     AuditLog.Tulis("Salinan kirim HRIS", "GAGAL baca " + it.Base + ": " + ex.Message);
-                    MessageBox.Show("Berkas tidak bisa dibaca:\r\n" + ex.Message, "Kirim ke HRIS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Berkas tidak bisa dibaca:\r\n" + ex.Message, "Push HRIS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     break;
                 }
-                KirimHasil h = KirimProgressForm.Tampilkan(this, o, "Kirim ke HRIS: " + o.NamaDiHris + " (" + ke + " dari " + p.Count + ")");
+                KirimHasil h = KirimProgressForm.Tampilkan(this, o, "Push HRIS: " + o.NamaDiHris + " (" + ke + " dari " + p.Count + ")");
                 if (h == null) break;
                 AuditLog.Tulis("Salinan kirim HRIS", "mesin " + it.Mesin + ", berkas " + it.Base + ", " + h.Ringkas() +
                     (h.Pesan.Length > 0 ? ", " + h.Pesan : ""));
@@ -560,7 +560,7 @@ namespace HrisDeviceTool
                 else
                 {
                     MessageBox.Show(h.Error + " baris gagal. Rincian ada di berkas " + it.Base + ".hdterr (folder salinan).",
-                        "Kirim ke HRIS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        "Push HRIS", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     break;
                 }
             }

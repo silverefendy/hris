@@ -115,7 +115,7 @@ namespace HrisDeviceTool
             peringatan.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
             btnTarik.Left = 14; btnTarik.Top = 84; btnTarik.Width = 210; btnTarik.Height = 32;
-            btnTarik.Text = "Tarik ulang user mesin";
+            btnTarik.Text = "Pull ulang user";
             btnTarik.Enabled = izin;
             btnTarik.Click += delegate { Tarik(); };
 
@@ -177,9 +177,11 @@ namespace HrisDeviceTool
             lv.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             lv.ItemChecked += delegate { if (!sedangIsi && !UrutCentang.Sibuk) { UpdateRingkas(); } };
             lv.KeyDown += LvKeyDown;
+            // Baris yang dilewati tidak boleh dicentang dengan cara apa pun.
+            lv.ItemCheck += delegate (object o, ItemCheckEventArgs e) { if (e.Index < lv.Items.Count && lv.Items[e.Index].Tag != null) { e.NewValue = CheckState.Unchecked; } };
 
             lblRingkas.Left = 14; lblRingkas.Top = 492; lblRingkas.Width = 750; lblRingkas.Height = 40;
-            lblRingkas.Text = izin ? "Klik Tarik ulang user mesin untuk memulai." : "Hanya peran administrator yang boleh menghapus user dari mesin.";
+            lblRingkas.Text = izin ? "Klik Pull ulang user untuk memulai." : "Hanya peran administrator yang boleh menghapus user dari mesin.";
             lblRingkas.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
 
             btnHapus.Left = 14; btnHapus.Top = 538; btnHapus.Width = 220; btnHapus.Height = 34;
@@ -319,6 +321,16 @@ namespace HrisDeviceTool
                 it.Checked = tercentang.Contains(b.Id);
                 lv.Items.Add(it);
             }
+            foreach (DilewatiHapus d in p.Dilewati)
+            {
+                ListViewItem it = new ListViewItem(d.Id);
+                it.SubItems.Add(d.Nama);
+                it.SubItems.Add("-");
+                it.SubItems.Add("dilewati: " + d.Alasan);
+                it.ForeColor = Color.Gray;
+                it.Tag = d;
+                lv.Items.Add(it);
+            }
             NomorList.Hitung(lv);
             lv.EndUpdate();
             sedangIsi = false;
@@ -395,7 +407,7 @@ namespace HrisDeviceTool
             sedangIsi = true;
             foreach (ListViewItem it in lv.Items)
             {
-                if (!cocok.Contains(it.Text)) { continue; }
+                if (it.Tag != null || !cocok.Contains(it.Text)) { continue; }
                 if (n < HapusMesinPilih.BatasMaks) { it.Checked = true; n++; }
                 else { sisa++; }
             }
@@ -437,7 +449,7 @@ namespace HrisDeviceTool
             if (!izin) { return; }
             if (calonTerakhir == null || idDiMesinTerakhir == null)
             {
-                Info("Klik Tarik ulang user mesin dulu. Penghapusan tidak boleh memakai data lama.", false);
+                Info("Klik Pull ulang user dulu. Penghapusan tidak boleh memakai data lama.", false);
                 return;
             }
             HashSet<string> dicentang = IdTercentang();
@@ -517,7 +529,7 @@ namespace HrisDeviceTool
             string ringkas = "Selesai. Terhapus dan terverifikasi: " + sukses + ", dihapus tetapi belum terverifikasi: " + belumVerif
                 + ", gagal: " + gagal + ", tidak diproses (berhenti di galat): " + tidakDiproses + ".";
             Catat("SELESAI hapus dari mesin " + k.NamaMesin + ": " + ringkas);
-            Kosongkan("Selesai. Klik Tarik ulang user mesin untuk melihat keadaan terbaru.");
+            Kosongkan("Selesai. Klik Pull ulang user untuk melihat keadaan terbaru.");
             Info(ringkas + (det.Length > 0 ? "\r\n\r\n" + det.ToString() : ""), gagal + belumVerif + tidakDiproses > 0);
         }
     }

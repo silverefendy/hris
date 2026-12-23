@@ -95,34 +95,30 @@ namespace HrisDeviceTool
             Dock = DockStyle.Fill;
             Padding = new Padding(8);
 
-            // Baris 1: cari (kiri) dan tombol (kanan)
-            Panel baris1 = new Panel();
+            // Baris 1: cari, lalu aksi (utama di depan)
+            FlowLayoutPanel baris1 = new FlowLayoutPanel();
             baris1.Dock = DockStyle.Top;
-            baris1.Height = 38;
+            baris1.Height = 40;
+            baris1.WrapContents = false;
             Label lc = new Label();
             lc.Text = "Cari";
             lc.AutoSize = true;
-            lc.Location = new Point(0, 9);
+            lc.Margin = new Padding(0, 9, 6, 0);
             txtCari = new TextBox();
-            txtCari.Location = new Point(34, 6);
-            txtCari.Width = 180;
+            txtCari.Width = 200;
+            txtCari.Margin = new Padding(0, 6, 14, 0);
             txtCari.TextChanged += delegate { Isi(); };
-            FlowLayoutPanel kanan = new FlowLayoutPanel();
-            kanan.Dock = DockStyle.Right;
-            kanan.FlowDirection = FlowDirection.RightToLeft;
-            kanan.WrapContents = false;
-            kanan.Width = 834;
-            Button bUser = Gaya.Tombol("Ambil user dari mesin...", 180, ambilUser);
-            Gaya.Utama(bUser);
-            kanan.Controls.Add(bUser);
-            kanan.Controls.Add(Gaya.Tombol("Ambil sidik jari...", 140, ambilJari));
-            kanan.Controls.Add(Gaya.Tombol("Ambil dari HRIS...", 150, salinHris));
-            kanan.Controls.Add(Gaya.Tombol("Ekspor CSV", 100, delegate { if (!Peran.Boleh("OnEksporKaryawan")) return; AuditLog.Kat = "sistem"; Ekspor(); }));
-            kanan.Controls.Add(Gaya.Tombol("Muat ulang", 100, delegate { Muat(); }));
-            kanan.Controls.Add(Gaya.Tombol("Master user...", 120, delegate { if (!Peran.Boleh("OnLihatMaster")) return; AuditLog.Kat = "sistem"; using (MasterForm mf = new MasterForm()) { mf.ShowDialog(this); } }));
             baris1.Controls.Add(lc);
             baris1.Controls.Add(txtCari);
-            baris1.Controls.Add(kanan);
+            Button bUser = Gaya.Tombol("Pull user...", 110, ambilUser);
+            Gaya.Utama(bUser);
+            baris1.Controls.Add(bUser);
+            baris1.Controls.Add(Gaya.Tombol("Pull jari...", 100, ambilJari));
+            baris1.Controls.Add(Gaya.Tombol("Pull HRIS...", 110, salinHris));
+            baris1.Controls.Add(Lainnya.Tombol(
+                "Master user...", (EventHandler)delegate { if (!Peran.Boleh("OnLihatMaster")) return; AuditLog.Kat = "sistem"; using (MasterForm mf = new MasterForm()) { mf.ShowDialog(this); } },
+                "Export CSV", (EventHandler)delegate { if (!Peran.Boleh("OnEksporKaryawan")) return; AuditLog.Kat = "sistem"; Ekspor(); },
+                "Refresh", (EventHandler)delegate { Muat(); }));
 
             // Baris 2: saringan
             FlowLayoutPanel baris2 = new FlowLayoutPanel();
@@ -279,7 +275,7 @@ namespace HrisDeviceTool
             }
             mengisi = false;
             lblInfo.Text = semua.Count == 0
-                ? "Belum ada data. Klik \"Ambil user dari mesin\" (butuh peran manager ke atas)."
+                ? "Belum ada data. Klik \"Pull user\" (butuh peran manager ke atas)."
                 : "Menampilkan " + grid.Rows.Count + " dari " + semua.Count + " ID.   Tanda ? pada Sidik jari = template mesin itu belum diambil.";
             TampilRinci();
         }
@@ -354,9 +350,9 @@ namespace HrisDeviceTool
         {
             List<Karyawan> tampil = new List<Karyawan>();
             foreach (DataGridViewRow r in grid.Rows) tampil.Add((Karyawan)r.Tag);
-            if (tampil.Count == 0) { MessageBox.Show("Tidak ada baris untuk diekspor.", "Ekspor CSV"); return; }
+            if (tampil.Count == 0) { MessageBox.Show("Tidak ada baris untuk diekspor.", "Export CSV"); return; }
             if (MessageBox.Show("Berkas CSV berisi data pribadi karyawan. Simpan di tempat yang aman.\r\n\r\nLanjutkan?",
-                "Ekspor CSV", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                "Export CSV", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
                 dlg.Title = "Ekspor daftar karyawan";
@@ -367,11 +363,11 @@ namespace HrisDeviceTool
                 {
                     File.WriteAllText(dlg.FileName, DaftarKaryawan.Csv(tampil), new UTF8Encoding(true));
                     AuditLog.Tulis("Ekspor karyawan", tampil.Count + " baris");
-                    MessageBox.Show("Selesai:\r\n" + dlg.FileName, "Ekspor CSV");
+                    MessageBox.Show("Selesai:\r\n" + dlg.FileName, "Export CSV");
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Gagal menyimpan: " + ex.Message, "Ekspor CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Gagal menyimpan: " + ex.Message, "Export CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }

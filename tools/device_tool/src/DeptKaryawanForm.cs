@@ -282,7 +282,7 @@ void Isi()
                 }
                 StringBuilder sb = new StringBuilder();
                 sb.Append("Pakai HRIS (nilai di Device Tool diganti): " + keAlat.Count);
-                sb.Append("\r\nKirim ke HRIS: " + lolos + " lolos cek, " + (keHris.Count - lolos) + " ditolak (lihat kolom Hasil).");
+                sb.Append("\r\nPush HRIS: " + lolos + " lolos cek, " + (keHris.Count - lolos) + " ditolak (lihat kolom Hasil).");
                 sb.Append("\r\n\r\nPerubahan department memengaruhi perhitungan gaji. Lanjutkan?");
                 Cursor = Cursors.Default;
                 Isi();

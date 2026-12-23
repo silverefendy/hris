@@ -336,7 +336,7 @@ namespace HrisDeviceTool
                 pf.Dispose();
             }
             AuditLog.Tulis("Ambil banyak mesin", "selesai, berhasil " + berhasil + ", gagal " + gagal + ", baru " + totalBaru);
-            string kepala = "Ambil banyak mesin selesai.\r\nBerhasil: " + berhasil + ", gagal: " + gagal + ", baris baru di database: " + totalBaru + ". Tidak ada yang diubah di mesin.\r\nTotal waktu: " + Durasi(swTotal.Elapsed) + ".\r\n\r\n";
+            string kepala = "Pull multi selesai.\r\nBerhasil: " + berhasil + ", gagal: " + gagal + ", baris baru di database: " + totalBaru + ". Tidak ada yang diubah di mesin.\r\nTotal waktu: " + Durasi(swTotal.Elapsed) + ".\r\n\r\n";
             return kepala + sb.ToString();
         }
     }

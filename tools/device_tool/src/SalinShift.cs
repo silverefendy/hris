@@ -10,11 +10,11 @@ using HrisDeviceTool.Data;
 
 namespace HrisDeviceTool
 {
-    // Tombol "Ambil shift dari HRIS": mengambil jadwal (hanya baca di server) lalu menyimpannya lokal.
+    // Tombol "Pull shift": mengambil jadwal (hanya baca di server) lalu menyimpannya lokal.
     public static class SalinShift
     {
         const string Jalur = "/api/method/hris.hris_attendance.integrations.shift_api.get_jadwal_shift";
-        const string Judul = "Ambil shift dari HRIS";
+        const string Judul = "Pull shift";
 
         static bool TanyaRentang(IWin32Window pemilik, out DateTime dari, out DateTime sampai)
         {

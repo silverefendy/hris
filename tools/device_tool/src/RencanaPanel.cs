@@ -107,37 +107,22 @@ namespace HrisDeviceTool
             petunjuk.Dock = DockStyle.Top;
             petunjuk.Height = 22;
             petunjuk.Padding = new Padding(4, 4, 0, 0);
-            petunjuk.Text = "Pilih satu mesin untuk melihat rincian. Geser pemisah di tengah untuk mengatur tinggi tabel. Snapshot diperbarui lewat menu Karyawan > Ambil user dari mesin...";
+            petunjuk.Text = "Pilih satu mesin untuk melihat rincian. Geser pemisah di tengah untuk mengatur tinggi tabel. Snapshot diperbarui lewat menu Karyawan > Pull user...";
 
-            Panel atas = new Panel();
+            FlowLayoutPanel atas = new FlowLayoutPanel();
             atas.Dock = DockStyle.Top;
-            atas.Height = 78;
-            Control bMuat = Gaya.Tombol("Muat ulang", 100, delegate { Muat(); });
-            bMuat.Location = new Point(4, 4);
-            atas.Controls.Add(bMuat);
-            Control bMesin = Gaya.Tombol("Ekspor mesin ini...", 150, delegate { EksporMesin(); });
-            bMesin.Location = new Point(110, 4);
-            atas.Controls.Add(bMesin);
-            Control bSemua = Gaya.Tombol("Ekspor semua...", 130, delegate { EksporSemua(); });
-            bSemua.Location = new Point(266, 4);
-            atas.Controls.Add(bSemua);
-            Control bBelum = Gaya.Tombol("ID belum masuk aturan...", 190, delegate { EksporBelumMasuk(); });
-            bBelum.Location = new Point(402, 4);
-            atas.Controls.Add(bBelum);
-            Control bKirim = Gaya.Tombol("Kirim user ke mesin...", 190, delegate { KirimKeMesin(); });
-            bKirim.Location = new Point(602, 4);
+            atas.Height = 40;
+            atas.WrapContents = false;
+            Button bKirim = Gaya.Tombol("Push user...", 120, delegate { KirimKeMesin(); });
+            Gaya.Utama(bKirim);
             atas.Controls.Add(bKirim);
-            Control bHapus = Gaya.Tombol("Hapus user dari mesin...", 190, delegate { HapusDariMesin(); });
-            bHapus.Location = new Point(602, 42);
-            atas.Controls.Add(bHapus);
-            Control bUbahNama = Gaya.Tombol("Perbarui nama di mesin...", 190, delegate { UbahNamaDiMesin(); });
-            bUbahNama.Location = new Point(802, 42);
-            atas.Controls.Add(bUbahNama);
-            Label cat = new Label();
-            cat.Text = "Hitungan saja. Kirim lewat tombol di kiri.";
-            cat.AutoSize = true;
-            cat.Location = new Point(802, 13);
-            atas.Controls.Add(cat);
+            atas.Controls.Add(Gaya.Tombol("Delete di mesin...", 140, delegate { HapusDariMesin(); }));
+            atas.Controls.Add(Gaya.Tombol("Rename di mesin...", 140, delegate { UbahNamaDiMesin(); }));
+            atas.Controls.Add(Lainnya.Tombol(
+                "Export mesin ini...", (EventHandler)delegate { EksporMesin(); },
+                "Export semua...", (EventHandler)delegate { EksporSemua(); },
+                "ID belum masuk aturan...", (EventHandler)delegate { EksporBelumMasuk(); },
+                "Refresh", (EventHandler)delegate { Muat(); }));
 
             Controls.Add(split);
             Controls.Add(petunjuk);

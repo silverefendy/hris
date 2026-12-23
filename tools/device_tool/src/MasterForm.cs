@@ -48,8 +48,8 @@ namespace HrisDeviceTool
             kanan.FlowDirection = FlowDirection.RightToLeft;
             kanan.WrapContents = false;
             kanan.Width = 720;
-            kanan.Controls.Add(Gaya.Tombol("Ekspor CSV", 100, delegate { Ekspor(); }));
-            kanan.Controls.Add(Gaya.Tombol("Muat ulang", 100, delegate { Muat(); }));
+            kanan.Controls.Add(Gaya.Tombol("Export CSV", 100, delegate { Ekspor(); }));
+            kanan.Controls.Add(Gaya.Tombol("Refresh", 100, delegate { Muat(); }));
             kanan.Controls.Add(Gaya.Tombol("Aktifkan", 80, delegate { Aktifkan(); }));
             kanan.Controls.Add(Gaya.Tombol("Nonaktifkan", 100, delegate { Nonaktifkan(); }));
             kanan.Controls.Add(Gaya.Tombol("Selesaikan konflik...", 160, delegate { Selesaikan(); }));
@@ -434,9 +434,9 @@ namespace HrisDeviceTool
             if (!Peran.Boleh("OnEksporMaster")) return;
             List<BarisMaster> tampil = new List<BarisMaster>();
             foreach (DataGridViewRow r in grid.Rows) tampil.Add((BarisMaster)r.Tag);
-            if (tampil.Count == 0) { MessageBox.Show("Tidak ada baris untuk diekspor.", "Ekspor CSV"); return; }
+            if (tampil.Count == 0) { MessageBox.Show("Tidak ada baris untuk diekspor.", "Export CSV"); return; }
             if (MessageBox.Show("Berkas CSV berisi data pribadi karyawan (tanpa nomor kartu dan tanpa sidik jari). Simpan di tempat yang aman.\r\n\r\nLanjutkan?",
-                "Ekspor CSV", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+                "Export CSV", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
                 dlg.Title = "Ekspor master user";
@@ -448,11 +448,11 @@ namespace HrisDeviceTool
                     File.WriteAllText(dlg.FileName, DaftarMaster.Csv(tampil), new UTF8Encoding(true));
                     AuditLog.Kat = "sistem";
                     AuditLog.Tulis("Ekspor master user", tampil.Count + " baris");
-                    MessageBox.Show("Selesai:\r\n" + dlg.FileName, "Ekspor CSV");
+                    MessageBox.Show("Selesai:\r\n" + dlg.FileName, "Export CSV");
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Gagal menyimpan: " + ex.Message, "Ekspor CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Gagal menyimpan: " + ex.Message, "Export CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }

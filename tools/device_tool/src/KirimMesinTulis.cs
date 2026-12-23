@@ -103,7 +103,7 @@ namespace HrisDeviceTool.Data
         }
 
         // Verifikasi akhir dengan sambungan BARU. Bacaan langsung setelah menulis dalam sambungan yang sama
-        // terbukti menyimpang (panjang +8) walau isi di mesin identik (terbukti lewat Ambil sidik jari).
+        // terbukti menyimpang (panjang +8) walau isi di mesin identik (terbukti lewat Pull jari).
         // Hanya membaca. Hanya memeriksa user yang dibuat dan jarinya ditulis tanpa galat.
         // Bacaan langsung GetUserTmpExStr terbukti lebih panjang 8 karakter (6 byte nol) daripada bacaan massal.
         // Hanya ekor persis "AAAAAAAA" yang diterima; selisih lain tetap dianggap tidak cocok.

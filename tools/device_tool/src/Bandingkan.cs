@@ -141,7 +141,7 @@ namespace HrisDeviceTool
             btnBatal.Click += delegate { batal = true; };
             Controls.Add(btnBatal);
             btnEkspor = new Button();
-            btnEkspor.Text = "Ekspor CSV";
+            btnEkspor.Text = "Export CSV";
             btnEkspor.Location = new Point(780, 8);
             btnEkspor.Size = new Size(100, 28);
             btnEkspor.Click += delegate { OnEkspor(); };

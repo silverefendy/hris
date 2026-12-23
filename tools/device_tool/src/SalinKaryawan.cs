@@ -7,7 +7,7 @@ using HrisDeviceTool.Data;
 
 namespace HrisDeviceTool
 {
-    // Tombol "Ambil dari HRIS" di tab Karyawan: mengambil karyawan Aktif dan department (hanya baca di server).
+    // Tombol "Pull HRIS" di tab Karyawan: mengambil karyawan Aktif dan department (hanya baca di server).
     public static class SalinKaryawan
     {
         const string JalurKaryawan = "/api/method/hris.hris_attendance.integrations.karyawan_api.get_karyawan";

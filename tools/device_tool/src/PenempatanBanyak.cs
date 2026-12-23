@@ -208,7 +208,7 @@ namespace HrisDeviceTool
             }
             catch (Exception) { daftarOrang = new List<string[]>(); }
 
-            Text = "Tambah ke Daftar";
+            Text = "Add";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -358,11 +358,11 @@ namespace HrisDeviceTool
             chkSub.Enabled = dept;
             if (dept)
             {
-                lblBantu.Text = "Blok satu atau banyak department (Ctrl+klik atau Shift+klik), lalu klik Tambahkan. Setiap department yang dipilih digabung dengan setiap mesin yang dicentang. Duplikat dilewati.";
+                lblBantu.Text = "Blok satu atau banyak department (Ctrl+klik atau Shift+klik), lalu klik Addkan. Setiap department yang dipilih digabung dengan setiap mesin yang dicentang. Duplikat dilewati.";
             }
             else if (t == 1)
             {
-                lblBantu.Text = "Cari berdasarkan ID, nama, atau department. Blok banyak baris (Ctrl+klik, Shift+klik, atau Ctrl+A), lalu klik Tambahkan. Atau ketik manual: pisahkan dengan titik koma (;). Tulis * untuk semua orang.";
+                lblBantu.Text = "Cari berdasarkan ID, nama, atau department. Blok banyak baris (Ctrl+klik, Shift+klik, atau Ctrl+A), lalu klik Addkan. Atau ketik manual: pisahkan dengan titik koma (;). Tulis * untuk semua orang.";
             }
             else
             {
@@ -467,12 +467,12 @@ namespace HrisDeviceTool
 
             if (nilai.Count == 0)
             {
-                MessageBox.Show(this, "Department atau orang belum dipilih.", "Distribusi karyawan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Department atau orang belum dipilih.", "Distribusi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             if (mesin.Count == 0)
             {
-                MessageBox.Show(this, "Pilih minimal satu mesin, atau * (semua mesin).", "Distribusi karyawan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Pilih minimal satu mesin, atau * (semua mesin).", "Distribusi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -480,7 +480,7 @@ namespace HrisDeviceTool
             if (kombinasi > 50)
             {
                 if (MessageBox.Show(this, "Ini akan membuat sampai " + kombinasi + " aturan (" + nilai.Count + " x " + mesin.Count + "). Lanjutkan?",
-                    "Distribusi karyawan", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) { return; }
+                    "Distribusi", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) { return; }
             }
 
             string tindakan = cmbTindakan.SelectedIndex == 1 ? PenempatanDb.TindakanHapus : PenempatanDb.TindakanKirim;

@@ -104,6 +104,27 @@ namespace HrisDeviceTool.Data
             return hasil;
         }
 
+        // ID yang disebut aturan hapus tetapi tidak ada di master: ambil dari snapshot mesin.
+        static void TambahIdMesin(SQLiteConnection c, Dictionary<string, UserRow> perId)
+        {
+            foreach (PenempatanAturan a in Daftar(c))
+            {
+                if (!a.Aktif || a.Tindakan != TindakanHapus || a.Tipe != TipeOrang) { continue; }
+                if (a.Nilai == Semua || perId.ContainsKey(a.Nilai)) { continue; }
+                using (SQLiteCommand cmd = new SQLiteCommand("SELECT nama FROM user_mesin WHERE id_mesin = @i LIMIT 1", c))
+                {
+                    cmd.Parameters.AddWithValue("@i", a.Nilai);
+                    object v = cmd.ExecuteScalar();
+                    if (v == null) { continue; }
+                    UserRow u = new UserRow();
+                    u.Id = a.Nilai;
+                    u.Nama = v == DBNull.Value ? "" : Teks(v);
+                    u.Dept = "";
+                    perId[u.Id] = u;
+                }
+            }
+        }
+
         static Pohon BacaPohon(SQLiteConnection c)
         {
             Pohon p = new Pohon();
@@ -457,6 +478,7 @@ namespace HrisDeviceTool.Data
                 if (!perDept.TryGetValue(kd, out l)) { l = new List<string>(); perDept[kd] = l; }
                 l.Add(u.Id);
             }
+            if (tindakan == TindakanHapus) { TambahIdMesin(c, perId); }
             Pohon pohon = BacaPohon(c);
             Dictionary<string, HashSet<string>> inc = new Dictionary<string, HashSet<string>>();
             HashSet<string> kecuali = new HashSet<string>();

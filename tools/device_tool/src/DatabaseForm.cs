@@ -116,7 +116,7 @@ namespace HrisDeviceTool
             bawah.Dock = DockStyle.Bottom;
             bawah.Height = 40;
             Button btnEkspor = new Button();
-            btnEkspor.Text = "Ekspor CSV (semua yang cocok)";
+            btnEkspor.Text = "Export CSV (semua yang cocok)";
             btnEkspor.Size = new Size(210, 28);
             btnEkspor.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnEkspor.Location = new Point(ClientSize.Width - 330, 6);
@@ -357,12 +357,12 @@ namespace HrisDeviceTool
         {
             if (total == 0)
             {
-                MessageBox.Show("Tidak ada baris untuk diekspor.", "Ekspor CSV");
+                MessageBox.Show("Tidak ada baris untuk diekspor.", "Export CSV");
                 return;
             }
             if (MessageBox.Show("Ekspor SEMUA " + total.ToString("N0") + " baris yang cocok (bukan hanya halaman ini) dari tabel " + objekAktif + ".\r\n\r\n"
                 + "Berkas CSV berisi data pribadi karyawan. Simpan di tempat yang aman.\r\n\r\nLanjutkan?",
-                "Ekspor CSV", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) { return; }
+                "Export CSV", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) { return; }
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
                 dlg.Title = "Ekspor ke CSV";
@@ -395,12 +395,12 @@ namespace HrisDeviceTool
                     }
                     AuditLog.Tulis("Ekspor database", objekAktif + ": " + n + " baris");
                     Cursor = Cursors.Default;
-                    MessageBox.Show("Selesai (" + n.ToString("N0") + " baris):\r\n" + dlg.FileName, "Ekspor CSV");
+                    MessageBox.Show("Selesai (" + n.ToString("N0") + " baris):\r\n" + dlg.FileName, "Export CSV");
                 }
                 catch (Exception ex)
                 {
                     Cursor = Cursors.Default;
-                    MessageBox.Show("Gagal mengekspor: " + ex.Message, "Ekspor CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show("Gagal mengekspor: " + ex.Message, "Export CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }
