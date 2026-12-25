@@ -467,6 +467,12 @@ namespace HrisDeviceTool.Data
                 }
             }
             List<UserRow> users = BacaUser(c, tindakan == TindakanHapus);
+            if (tindakan == TindakanKirim)
+            {
+                // Karyawan yang diarsipkan tidak ikut dikirim ke mesin.
+                HashSet<string> arsip = ArsipDb.Daftar(c);
+                users.RemoveAll(delegate (UserRow u) { return arsip.Contains(u.Id); });
+            }
             Dictionary<string, UserRow> perId = new Dictionary<string, UserRow>();
             Dictionary<string, List<string>> perDept = new Dictionary<string, List<string>>();
             foreach (UserRow u in users)

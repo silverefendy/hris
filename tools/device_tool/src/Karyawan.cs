@@ -21,6 +21,7 @@ namespace HrisDeviceTool.Data
     // Satu baris daftar gabungan: satu ID, bisa ada di banyak mesin.
     public class Karyawan
     {
+        public bool Diarsipkan;
         public string Id = "";
         public string Nama = "";
         public string Departemen = "";
@@ -57,7 +58,7 @@ namespace HrisDeviceTool.Data
         }
     }
 
-    public enum SaringKaryawan { Semua = 0, NamaBeda = 1, TanpaJari = 2, SatuMesin = 3 }
+    public enum SaringKaryawan { Semua = 0, NamaBeda = 1, TanpaJari = 2, SatuMesin = 3, Arsip = 4 }
 
     // Daftar karyawan gabungan dari database lokal. Hanya membaca.
     public static class DaftarKaryawan
@@ -110,6 +111,8 @@ namespace HrisDeviceTool.Data
 
             List<Karyawan> hasil = new List<Karyawan>(peta.Values);
             foreach (Karyawan k in hasil) { Hitung(k); }
+            HashSet<string> arsip = ArsipDb.Daftar(c);
+            foreach (Karyawan k in hasil) { k.Diarsipkan = arsip.Contains(k.Id); }
             hasil.Sort(delegate (Karyawan a, Karyawan b) { return BandingId(a.Id, b.Id); });
             return hasil;
         }
@@ -188,6 +191,7 @@ namespace HrisDeviceTool.Data
 
         public static bool Cocok(Karyawan k, SaringKaryawan saring, string cari)
         {
+            if (k.Diarsipkan != (saring == SaringKaryawan.Arsip)) { return false; }
             if (saring == SaringKaryawan.NamaBeda && !k.NamaBeda) { return false; }
             if (saring == SaringKaryawan.TanpaJari && !k.TanpaJari) { return false; }
             if (saring == SaringKaryawan.SatuMesin && !k.HanyaSatuMesin) { return false; }

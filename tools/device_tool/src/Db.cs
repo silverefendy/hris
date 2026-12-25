@@ -600,4 +600,28 @@ CREATE INDEX IF NOT EXISTS ix_department_ubah_status ON department_ubah (status)
             using (SQLiteCommand cmd = new SQLiteCommand(sql, c)) { return cmd.ExecuteScalar(); }
         }
     }
+
+    // Daftar ID yang diarsipkan (tabel tambahan, versi skema tidak berubah).
+    public static class ArsipDb
+    {
+        public static void Siapkan(SQLiteConnection c)
+        {
+            using (SQLiteCommand cmd = new SQLiteCommand("CREATE TABLE IF NOT EXISTS arsip_karyawan (id_mesin TEXT PRIMARY KEY, waktu TEXT, oleh TEXT)", c))
+            {
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public static HashSet<string> Daftar(SQLiteConnection c)
+        {
+            Siapkan(c);
+            HashSet<string> h = new HashSet<string>(StringComparer.Ordinal);
+            using (SQLiteCommand cmd = new SQLiteCommand("SELECT id_mesin FROM arsip_karyawan", c))
+            using (SQLiteDataReader r = cmd.ExecuteReader())
+            {
+                while (r.Read()) { h.Add(Convert.ToString(r.GetValue(0))); }
+            }
+            return h;
+        }
+    }
 }

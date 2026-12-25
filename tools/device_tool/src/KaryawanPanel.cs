@@ -79,12 +79,12 @@ namespace HrisDeviceTool
     // Layar Karyawan: satu baris per ID, rincian per mesin di bawah. Hanya membaca database lokal.
     public class KaryawanPanel : Panel
     {
-        static readonly string[] NamaSaring = { "Semua", "Nama berbeda", "Tanpa sidik jari", "Hanya 1 mesin" };
+        static readonly string[] NamaSaring = { "Semua", "Nama berbeda", "Tanpa sidik jari", "Hanya 1 mesin", "Arsip" };
 
         List<Karyawan> semua = new List<Karyawan>(); ComboBox cmbDept; bool mengisiDept; const string SemuaDept = "(Semua department)"; const string TanpaDept = "(tanpa department)";
         SaringKaryawan saring = SaringKaryawan.Semua;
         TextBox txtCari;
-        RadioButton[] pilihan = new RadioButton[4];
+        RadioButton[] pilihan = new RadioButton[5];
         DataGridView grid, rinci;
         Label lblInfo, lblRinci;
         bool mengisi;
@@ -118,6 +118,9 @@ namespace HrisDeviceTool
             baris1.Controls.Add(Lainnya.Tombol(
                 "Master user...", (EventHandler)delegate { if (!Peran.Boleh("OnLihatMaster")) return; AuditLog.Kat = "sistem"; using (MasterForm mf = new MasterForm()) { mf.ShowDialog(this); } },
                 "Export CSV", (EventHandler)delegate { if (!Peran.Boleh("OnEksporKaryawan")) return; AuditLog.Kat = "sistem"; Ekspor(); },
+                "Arsipkan terpilih", (EventHandler)delegate { Arsipkan(true); },
+                "Kembalikan dari arsip", (EventHandler)delegate { Arsipkan(false); },
+                "Hapus permanen...", (EventHandler)delegate { HapusPermanen(); },
                 "Refresh", (EventHandler)delegate { Muat(); }));
 
             // Baris 2: saringan
@@ -136,7 +139,7 @@ namespace HrisDeviceTool
                 rb.Appearance = Appearance.Button;
                 rb.FlatStyle = FlatStyle.Flat;
                 rb.TextAlign = ContentAlignment.MiddleCenter;
-                rb.Size = new Size(160, 28);
+                rb.Size = new Size(132, 28);
                 rb.Text = NamaSaring[i];
                 rb.Checked = (i == 0);
                 int nomor = i;
@@ -166,6 +169,20 @@ namespace HrisDeviceTool
                 new int[] { 60, 150, 100, 55, 170, 55, 70, 130 });
             grid.Dock = DockStyle.Fill;
             grid.MultiSelect = true;
+            // Klik kanan: menu untuk baris terpilih.
+            ContextMenuStrip klik = new ContextMenuStrip();
+            klik.ShowImageMargin = false;
+            klik.Items.Add("Arsipkan", null, delegate { Arsipkan(true); });
+            klik.Items.Add("Kembalikan dari arsip", null, delegate { Arsipkan(false); });
+            klik.Items.Add("Hapus permanen...", null, delegate { HapusPermanen(); });
+            grid.ContextMenuStrip = klik;
+            grid.CellMouseDown += delegate (object o, DataGridViewCellMouseEventArgs e)
+            {
+                if (e.Button != MouseButtons.Right || e.RowIndex < 0 || grid.Rows[e.RowIndex].Selected) { return; }
+                grid.ClearSelection();
+                grid.CurrentCell = grid.Rows[e.RowIndex].Cells[0];
+                grid.Rows[e.RowIndex].Selected = true;
+            };
             grid.SelectionChanged += delegate { TampilRinci(); };
             grid.SortCompare += delegate (object o, DataGridViewSortCompareEventArgs e)
             {
@@ -212,6 +229,43 @@ namespace HrisDeviceTool
             rb.FlatAppearance.CheckedBackColor = gelap;
         }
 
+        List<Karyawan> Terpilih()
+        {
+            List<Karyawan> l = new List<Karyawan>();
+            foreach (DataGridViewRow r in grid.SelectedRows) { if (r.Tag != null) { l.Add((Karyawan)r.Tag); } }
+            return l;
+        }
+
+        void Arsipkan(bool arsip)
+        {
+            if (!Peran.Boleh("OnArsipKaryawan")) { return; }
+            List<Karyawan> l = Terpilih().FindAll(delegate (Karyawan k) { return k.Diarsipkan != arsip; });
+            if (l.Count == 0) { MessageBox.Show(this, arsip ? "Pilih karyawan yang belum diarsipkan." : "Buka saringan Arsip, lalu pilih karyawannya.", "Arsip karyawan"); return; }
+            if (MessageBox.Show(this, (arsip ? "Arsipkan " : "Kembalikan ") + l.Count + " karyawan?", "Arsip karyawan",
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { return; }
+            try { ArsipKaryawan.Atur(l, arsip); }
+            catch (Exception ex) { MessageBox.Show(this, "Gagal: " + ex.Message, "Arsip karyawan"); }
+            Muat();
+        }
+
+        void HapusPermanen()
+        {
+            if (!Peran.Boleh("OnHapusKaryawan")) { return; }
+            List<Karyawan> l = Terpilih();
+            if (l.Count == 0) { return; }
+            string contoh = "";
+            for (int i = 0; i < l.Count && i < 8; i++) { contoh += "\r\n  " + l[i].Id + "  " + l[i].Nama; }
+            if (l.Count > 8) { contoh += "\r\n  ... dan " + (l.Count - 8) + " lainnya"; }
+            string pesan = "Hapus permanen " + l.Count + " karyawan dari aplikasi?" + contoh
+                + "\r\n\r\nSidik jari tersimpan dan data master ikut terhapus. Log absensi tetap ada."
+                + "\r\nMesin TIDAK diubah. Bila user masih ada di mesin, ia masuk lagi saat Pull user."
+                + "\r\nDatabase dicadangkan dulu.";
+            if (MessageBox.Show(this, pesan, "Hapus permanen", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) { return; }
+            try { ArsipKaryawan.HapusPermanen(l); }
+            catch (Exception ex) { MessageBox.Show(this, "Gagal, tidak ada data yang dihapus: " + ex.Message, "Hapus permanen"); }
+            Muat();
+        }
+
         public void Muat()
         {
             try
@@ -222,12 +276,12 @@ namespace HrisDeviceTool
                 {
                     using (SQLiteConnection c = HdtDatabase.Buka(berkas)) { semua = DaftarKaryawan.Muat(c); }
                 }
-                int[] n = new int[4];
+                int[] n = new int[NamaSaring.Length];
                 foreach (Karyawan k in semua)
                 {
-                    for (int i = 0; i < 4; i++) { if (DaftarKaryawan.Cocok(k, (SaringKaryawan)i, "")) n[i]++; }
+                    for (int i = 0; i < n.Length; i++) { if (DaftarKaryawan.Cocok(k, (SaringKaryawan)i, "")) n[i]++; }
                 }
-                for (int i = 0; i < 4; i++) { pilihan[i].Text = NamaSaring[i] + " (" + n[i] + ")"; } IsiDaftarDept();
+                for (int i = 0; i < n.Length; i++) { pilihan[i].Text = NamaSaring[i] + " (" + n[i] + ")"; } IsiDaftarDept();
                 Isi();
             }
             catch (Exception ex)
