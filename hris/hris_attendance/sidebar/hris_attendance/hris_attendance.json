@@ -1,0 +1,313 @@
+{
+ "app": "hris",
+ "creation": "2026-12-25 18:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Sidebar",
+ "header_icon": "user",
+ "idx": 0,
+ "items": [
+  {
+   "type": "Link",
+   "label": "Dashboard",
+   "child": 0,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "Workspace",
+   "link_to": "HRIS"
+  },
+  {
+   "type": "Link",
+   "label": "Konsol Mesin",
+   "child": 0,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "Page",
+   "link_to": "konsol-mesin"
+  },
+  {
+   "type": "Section Break",
+   "label": "Absensi",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Working Hour",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Working Hour"
+  },
+  {
+   "type": "Link",
+   "label": "Raw Log",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Raw Log"
+  },
+  {
+   "type": "Link",
+   "label": "Shift Assignment",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Shift Assignment"
+  },
+  {
+   "type": "Section Break",
+   "label": "Jadwal",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Shift",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Shift"
+  },
+  {
+   "type": "Link",
+   "label": "Shift Rotation",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Shift Rotation"
+  },
+  {
+   "type": "Link",
+   "label": "Grup Karyawan",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Employee Group"
+  },
+  {
+   "type": "Link",
+   "label": "Hari Libur",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Holiday"
+  },
+  {
+   "type": "Section Break",
+   "label": "Cuti",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Pengajuan Cuti",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Leave Request"
+  },
+  {
+   "type": "Link",
+   "label": "Saldo Cuti",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Leave Balance"
+  },
+  {
+   "type": "Link",
+   "label": "Cuti Bersama",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Collective Leave"
+  },
+  {
+   "type": "Link",
+   "label": "Jenis Cuti",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Leave Type"
+  },
+  {
+   "type": "Section Break",
+   "label": "Mesin",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Device",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Device"
+  },
+  {
+   "type": "Link",
+   "label": "Device User",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Device User"
+  },
+  {
+   "type": "Link",
+   "label": "Riwayat Pull",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Pull Run"
+  },
+  {
+   "type": "Section Break",
+   "label": "Laporan",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Ringkasan Absensi",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "Report",
+   "link_to": "HRIS Working Hour Ringkasan"
+  },
+  {
+   "type": "Link",
+   "label": "Rincian Telat dan Lembur",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "Report",
+   "link_to": "HRIS Rincian Telat dan Lembur"
+  },
+  {
+   "type": "Link",
+   "label": "Laporan Saldo Cuti",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "Report",
+   "link_to": "HRIS Saldo Cuti"
+  },
+  {
+   "type": "Link",
+   "label": "Perbandingan User Mesin",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "Report",
+   "link_to": "Perbandingan User Mesin dan Employee"
+  },
+  {
+   "type": "Section Break",
+   "label": "Pengaturan",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Attendance Settings",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Attendance Settings"
+  },
+  {
+   "type": "Link",
+   "label": "Log Hapus Working Hour",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Hapus WH Log"
+  }
+ ],
+ "modified": "2026-12-25 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HRIS Attendance",
+ "name": "HRIS Attendance",
+ "owner": "Administrator",
+ "standard": 1,
+ "title": "HRIS Attendance"
+}

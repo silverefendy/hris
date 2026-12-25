@@ -31,11 +31,15 @@ def get_columns():
 	return [
 		{"fieldname": "employee", "label": _("Karyawan"), "fieldtype": "Link", "options": "Employee", "width": 120},
 		{"fieldname": "employee_name", "label": _("Nama"), "fieldtype": "Data", "width": 180},
-		{"fieldname": "department", "label": _("Department"), "fieldtype": "Link", "options": "Department", "width": 150},
+		{"fieldname": "department", "label": _("Department"), "fieldtype": "Link", "options": "HRIS Department", "width": 150},
 		{"fieldname": "scheduled_days", "label": _("Hari Terjadwal"), "fieldtype": "Int", "width": 100},
 		{"fieldname": "present_days", "label": _("Hadir"), "fieldtype": "Int", "width": 70},
 		{"fieldname": "incomplete_days", "label": _("Tidak Lengkap"), "fieldtype": "Int", "width": 100},
 		{"fieldname": "absent_days", "label": _("Tidak Hadir"), "fieldtype": "Int", "width": 90},
+		{"fieldname": "sick_days", "label": _("Sakit"), "fieldtype": "Int", "width": 70},
+		{"fieldname": "permit_days", "label": _("Izin"), "fieldtype": "Int", "width": 60},
+		{"fieldname": "leave_days", "label": _("Cuti"), "fieldtype": "Int", "width": 60},
+		{"fieldname": "awol_days", "label": _("Mangkir"), "fieldtype": "Int", "width": 80},
 		{"fieldname": "off_days", "label": _("Libur"), "fieldtype": "Int", "width": 70},
 		{"fieldname": "late_minutes", "label": _("Telat (menit)"), "fieldtype": "Int", "width": 100},
 		{"fieldname": "early_leave_minutes", "label": _("Pulang Cepat (menit)"), "fieldtype": "Int", "width": 130},
@@ -66,6 +70,10 @@ def get_data(filters):
 			sum(status = 'Hadir') as present_days,
 			sum(status = 'Tidak Lengkap') as incomplete_days,
 			sum(status = 'Tidak Hadir') as absent_days,
+			sum(status = 'Tidak Hadir' and absence_class = 'Sakit') as sick_days,
+			sum(status = 'Tidak Hadir' and absence_class = 'Izin') as permit_days,
+			sum(status = 'Tidak Hadir' and absence_class = 'Cuti') as leave_days,
+			sum(status = 'Tidak Hadir' and absence_class = 'Mangkir') as awol_days,
 			sum(status = 'Libur') as off_days,
 			sum(late_minutes) as late_minutes,
 			sum(early_leave_minutes) as early_leave_minutes,
@@ -85,7 +93,7 @@ def get_data(filters):
 	)
 
 	int_keys = (
-		"scheduled_days", "present_days", "incomplete_days", "absent_days", "off_days",
+		"scheduled_days", "present_days", "incomplete_days", "absent_days", "sick_days", "permit_days", "leave_days", "awol_days", "off_days",
 		"late_minutes", "early_leave_minutes", "overtime_minutes", "pending_review",
 	)
 	float_keys = ("deduction_hours", "effective_hours", "adjustment_hours", "final_effective_hours")

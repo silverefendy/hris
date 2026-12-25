@@ -1,0 +1,218 @@
+{
+ "app": "hris",
+ "creation": "2026-12-25 18:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Sidebar",
+ "header_icon": "user",
+ "idx": 0,
+ "items": [
+  {
+   "type": "Link",
+   "label": "Payroll Summary",
+   "child": 0,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "Page",
+   "link_to": "payroll-summary"
+  },
+  {
+   "type": "Section Break",
+   "label": "Proses Gaji",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Periode Gaji",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Payroll Period"
+  },
+  {
+   "type": "Link",
+   "label": "Slip Gaji",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Payroll Slip"
+  },
+  {
+   "type": "Section Break",
+   "label": "Gaji Karyawan",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Gaji Pokok",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Employee Pay"
+  },
+  {
+   "type": "Link",
+   "label": "Komponen Karyawan",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Employee Component"
+  },
+  {
+   "type": "Link",
+   "label": "Penetapan Komponen",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Component Assignment"
+  },
+  {
+   "type": "Section Break",
+   "label": "Laporan",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Biaya Tenaga Kerja",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "Report",
+   "link_to": "HRIS Biaya Tenaga Kerja"
+  },
+  {
+   "type": "Link",
+   "label": "Daftar Transfer Gaji",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "Report",
+   "link_to": "HRIS Daftar Transfer Gaji"
+  },
+  {
+   "type": "Section Break",
+   "label": "Pengaturan",
+   "child": 0,
+   "indent": 1,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0
+  },
+  {
+   "type": "Link",
+   "label": "Jadwal Gaji",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Payroll Schedule"
+  },
+  {
+   "type": "Link",
+   "label": "Komponen Gaji",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Pay Component"
+  },
+  {
+   "type": "Link",
+   "label": "Tarif BPJS",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS BPJS Rate"
+  },
+  {
+   "type": "Link",
+   "label": "Insentif Harian",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS Daily Incentive Rule"
+  },
+  {
+   "type": "Link",
+   "label": "PPh21 Settings",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS PPh21 Settings"
+  },
+  {
+   "type": "Link",
+   "label": "PPh21 TER",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS PPh21 TER Rate"
+  },
+  {
+   "type": "Link",
+   "label": "PPh21 Pasal 17",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "DocType",
+   "link_to": "HRIS PPh21 Pasal17 Rate"
+  }
+ ],
+ "modified": "2026-12-25 18:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HRIS Payroll",
+ "name": "HRIS Payroll",
+ "owner": "Administrator",
+ "standard": 1,
+ "title": "HRIS Payroll"
+}

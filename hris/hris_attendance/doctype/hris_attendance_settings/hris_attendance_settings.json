@@ -5,6 +5,8 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "section_leave",
+  "annual_leave_quota",
   "section_agent",
   "agent_enabled",
   "agent_token_prefix",
@@ -16,6 +18,19 @@
   "allowed_ips"
  ],
  "fields": [
+  {
+   "fieldname": "section_leave",
+   "fieldtype": "Section Break",
+   "label": "Cuti"
+  },
+  {
+   "default": "12",
+   "fieldname": "annual_leave_quota",
+   "fieldtype": "Int",
+   "non_negative": 1,
+   "label": "Jatah Cuti Tahunan (hari)",
+   "description": "Dipakai bila karyawan belum punya baris HRIS Leave Balance untuk tahun itu. 0 = pakai 12."
+  },
   {
    "fieldname": "section_agent",
    "fieldtype": "Section Break",
@@ -75,7 +90,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-10-30 02:52:26.287873",
+ "modified": "2026-12-25 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "HRIS Attendance",
  "name": "HRIS Attendance Settings",

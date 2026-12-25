@@ -6,3 +6,12 @@ frappe.ui.form.on("HRIS Leave Balance", {
         }
     },
 });
+
+frappe.ui.form.on("HRIS Leave Balance", {
+    onload(frm) {
+        if (!frm.is_new()) return;
+        frappe.call("hris.hris_attendance.services.saldo_cuti.jatah_default").then((r) => {
+            if (r.message) frm.set_value("allocated", r.message);
+        });
+    },
+});

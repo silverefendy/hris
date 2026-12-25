@@ -18,12 +18,22 @@ JATAH_DEFAULT = 12
 TANDA = "Leave Request "
 
 
+@frappe.whitelist()
+def jatah_default():
+    """Jatah dari HRIS Attendance Settings; 12 bila belum diisi."""
+    if frappe.get_meta("HRIS Attendance Settings").has_field("annual_leave_quota"):
+        v = frappe.db.get_single_value("HRIS Attendance Settings", "annual_leave_quota")
+        if v and int(v) > 0:
+            return int(v)
+    return JATAH_DEFAULT
+
+
 def jatah(employee, tahun):
     if frappe.db.table_exists("HRIS Leave Balance"):
         v = frappe.db.get_value("HRIS Leave Balance", {"employee": employee, "year": int(tahun)}, "allocated")
         if v is not None:
             return int(v)
-    return JATAH_DEFAULT
+    return jatah_default()
 
 
 def _emp(employee):
