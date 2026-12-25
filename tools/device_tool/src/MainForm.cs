@@ -107,7 +107,7 @@ namespace HrisDeviceTool
 
     public class MainForm : Form
     {
-        const string Versi = "0.9.23 (arsip dan hapus karyawan)";
+        const string Versi = "0.9.24 (penyimpanan dan backup jari)";
         static readonly string[] NamaJari = new string[] {
             "Kelingking kiri", "Jari manis kiri", "Jari tengah kiri", "Telunjuk kiri", "Jempol kiri",
             "Jempol kanan", "Telunjuk kanan", "Jari tengah kanan", "Jari manis kanan", "Kelingking kanan" };
@@ -506,6 +506,24 @@ namespace HrisDeviceTool
             db.Controls.Add(Lbl("Aplikasi absensi lama (dipakai sesekali):", 20, 160));
             db.Controls.Add(Btn("Impor aplikasi lama", 20, 182, 160, delegate { if (!Peran.Boleh("OnImporLama")) return; AuditLog.Kat = "sistem"; OnImporLama(); }));
 
+            Panel simpan = Bagian(menu, isi, bagian, "Penyimpanan");
+            Retensi ret = Retensi.Muat(st.DataDir);
+            NumericUpDown nKirim = Angka(simpan, "Salinan CSV yang sudah di-Push, pindah ke tempat sampah setelah (hari, 0 = tidak pernah)", 46, 0, ret.HariKirim);
+            NumericUpDown nSampah = Angka(simpan, "Isi tempat sampah terhapus permanen setelah (hari)", 106, 1, ret.HariSampah);
+            NumericUpDown nCadang = Angka(simpan, "Cadangan database otomatis disimpan (hari, 0 = selamanya). Yang terbaru selalu disimpan.", 166, 0, ret.HariCadangan);
+            Label lblRet = Lbl(ret.Aktif ? "Pembersihan otomatis aktif, dijalankan saat aplikasi dibuka." : "Belum aktif. Klik Save untuk mengaktifkan.", 20, 272);
+            simpan.Controls.Add(Btn("Save", 20, 232, 100, delegate
+            {
+                if (!Peran.Boleh("OnAturRetensi")) return;
+                ret.HariKirim = (int)nKirim.Value; ret.HariSampah = (int)nSampah.Value; ret.HariCadangan = (int)nCadang.Value;
+                try { ret.Simpan(st.DataDir); }
+                catch (Exception ex) { Msg("Gagal menyimpan: " + ex.Message); return; }
+                AuditLog.Kat = "sistem";
+                AuditLog.Tulis("Atur penyimpanan", "kirim " + ret.HariKirim + ", sampah " + ret.HariSampah + ", cadangan " + ret.HariCadangan);
+                lblRet.Text = "Tersimpan. Dijalankan saat aplikasi dibuka berikutnya.";
+            }));
+            simpan.Controls.Add(lblRet);
+
             Panel akun = Bagian(menu, isi, bagian, "Akun & kata sandi");
             akun.Controls.Add(Lbl("Masuk sebagai: " + Peran.NamaAktif, 20, 46));
             akun.Controls.Add(Lbl("Urutan peran: user < supervisor < manager < direksi < administrator.", 20, 70));
@@ -536,6 +554,19 @@ namespace HrisDeviceTool
             daftar.Add(pn);
             isi.Controls.Add(pn);
             return pn;
+        }
+
+        NumericUpDown Angka(Panel p, string judul, int y, int min, int nilai)
+        {
+            p.Controls.Add(Lbl(judul, 20, y));
+            NumericUpDown n = new NumericUpDown();
+            n.Minimum = min;
+            n.Maximum = 3650;
+            n.Value = Math.Max(min, nilai);
+            n.Location = new Point(20, y + 22);
+            n.Width = 90;
+            p.Controls.Add(n);
+            return n;
         }
 
         static TextBox KotakJalur(string teks, int x, int y)

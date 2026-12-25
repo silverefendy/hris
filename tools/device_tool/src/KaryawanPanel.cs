@@ -114,6 +114,7 @@ namespace HrisDeviceTool
             Gaya.Utama(bUser);
             baris1.Controls.Add(bUser);
             baris1.Controls.Add(Gaya.Tombol("Pull jari...", 100, ambilJari));
+            baris1.Controls.Add(Gaya.Tombol("Backup jari", 110, delegate { BackupJari(); }));
             baris1.Controls.Add(Gaya.Tombol("Pull HRIS...", 110, salinHris));
             baris1.Controls.Add(Lainnya.Tombol(
                 "Master user...", (EventHandler)delegate { if (!Peran.Boleh("OnLihatMaster")) return; AuditLog.Kat = "sistem"; using (MasterForm mf = new MasterForm()) { mf.ShowDialog(this); } },
@@ -227,6 +228,41 @@ namespace HrisDeviceTool
             rb.BackColor = rb.Checked ? gelap : Color.White;
             rb.ForeColor = rb.Checked ? Color.White : Color.Black;
             rb.FlatAppearance.CheckedBackColor = gelap;
+        }
+
+        // Salin jari tersimpan (hasil Pull jari) menjadi cadangan di master.
+        void BackupJari()
+        {
+            if (!Peran.Boleh("OnBackupJari")) { return; }
+            const string judul = "Backup jari";
+            try
+            {
+                string berkas = HdtDatabase.BerkasDefault();
+                using (SQLiteConnection c = HdtDatabase.Buka(berkas))
+                {
+                    byte[] kunci = Brankas.Buka(c);
+                    if (kunci == null) { return; }
+                    Cursor = Cursors.WaitCursor;
+                    LaporanTemplateMaster lap = TemplateMaster.Hitung(c, kunci);
+                    HasilTemplateMaster coba = TemplateMaster.Terapkan(c, lap, kunci, false);
+                    Cursor = Cursors.Default;
+                    string info = "Jari baru: " + coba.Ditambah + "\r\nSudah ada dan sama: " + coba.TanpaPerubahan
+                        + "\r\nSudah ada tapi beda (tidak ditimpa): " + coba.Dilewati
+                        + "\r\nBeda antar mesin (dilewati): " + lap.DaftarBeda.Count
+                        + "\r\nTidak bisa dibuka: " + lap.TidakBisaDibuka;
+                    if (coba.Ditambah == 0) { MessageBox.Show(this, "Tidak ada jari baru untuk dibackup.\r\n\r\n" + info, judul); return; }
+                    if (MessageBox.Show(this, info + "\r\n\r\nSimpan ke master? Database dicadangkan dulu.", judul, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { return; }
+                    Cursor = Cursors.WaitCursor;
+                    HdtDatabase.Cadangkan(c, System.IO.Path.Combine(System.IO.Path.GetDirectoryName(berkas), "hdt_sebelum_template_master_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".sqlite"));
+                    HasilTemplateMaster h = TemplateMaster.Terapkan(c, lap, kunci, true);
+                    Cursor = Cursors.Default;
+                    AuditLog.Kat = "sidik-jari";
+                    AuditLog.Tulis(judul, "jari ditambah " + h.Ditambah);
+                    MessageBox.Show(this, "Selesai. Jari ditambah ke master: " + h.Ditambah + ".", judul);
+                }
+            }
+            catch (Exception ex) { MessageBox.Show(this, "Backup jari gagal: " + ex.Message, judul, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            finally { Cursor = Cursors.Default; }
         }
 
         List<Karyawan> Terpilih()

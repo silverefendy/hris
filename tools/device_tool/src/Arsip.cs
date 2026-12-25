@@ -10,7 +10,6 @@ namespace HrisDeviceTool
     public static class ArsipKaryawan
     {
         static readonly string[] Tabel = { "user_mesin", "template_jari", "user_master", "template_master", "jadwal_karyawan", "arsip_karyawan" };
-        const int SimpanCadangan = 3;
 
         public static void Atur(List<Karyawan> daftar, bool arsip)
         {
@@ -62,21 +61,9 @@ namespace HrisDeviceTool
                     }
                     t.Commit();
                 }
-                BuangCadanganLama(folder);
             }
             AuditLog.Kat = "sistem";
             AuditLog.Tulis("Hapus karyawan", Ringkas(daftar));
-        }
-
-        // Hanya cadangan buatan fitur ini yang dibatasi, supaya folder data tidak membengkak.
-        static void BuangCadanganLama(string folder)
-        {
-            string[] ada = Directory.GetFiles(folder, "hdt_sebelum_hapus_*.sqlite");
-            Array.Sort(ada, StringComparer.OrdinalIgnoreCase);
-            for (int i = 0; i < ada.Length - SimpanCadangan; i++)
-            {
-                try { File.Delete(ada[i]); } catch (IOException) { } catch (UnauthorizedAccessException) { }
-            }
         }
 
         static string Ringkas(List<Karyawan> daftar)

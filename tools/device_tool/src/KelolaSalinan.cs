@@ -25,7 +25,7 @@ namespace HrisDeviceTool
     // Hanya menyentuh berkas di komputer ini, tidak pernah menyentuh mesin.
     public static class Salinan
     {
-        public const int HariSimpan = 14;
+        public static int HariSimpan = 14;
         const string FormatStempel = "yyyyMMdd_HHmmss";
 
         public static string Aktif(Store st) { return Path.Combine(st.DataDir, "tarikan"); }
@@ -176,7 +176,7 @@ namespace HrisDeviceTool
                         AuditLog.Tulis("Salinan pulihkan", "dilewati, nama sudah ada: " + it.Base);
                         continue;
                     }
-                    PindahPasangan(it, tujuan);
+                    PindahPasangan(it, tujuan); File.AppendAllText(Path.Combine(tujuan, it.Base + ".hdtman"), "\ntahan=1\n");
                     n++;
                     AuditLog.Tulis("Salinan pulihkan", "mesin " + it.Mesin + ", berkas " + it.Base);
                 }
@@ -218,6 +218,16 @@ namespace HrisDeviceTool
             AuditLog.Tulis("Salinan tandai terkirim", "mesin " + it.Mesin + ", berkas " + it.Base);
         }
 
+        // Terkirim tanpa galat (e=0), sudah lewat batas hari, dan tidak pernah dipulihkan user.
+        static bool SudahLama(SalinanItem it, int hari)
+        {
+            DateTime w;
+            if (it.Terkirim.Length < 16 || !it.Terkirim.EndsWith("e=0")) { return false; }
+            if (!DateTime.TryParseExact(it.Terkirim.Substring(0, 16), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out w)) { return false; }
+            if (w.AddDays(hari) > DateTime.Now) { return false; }
+            return !File.ReadAllText(it.Man).Contains("tahan=1");
+        }
+
         static void HapusSubfolderKosong(Store st)
         {
             try
@@ -239,6 +249,14 @@ namespace HrisDeviceTool
             int n = 0;
             try
             {
+                Retensi r = Retensi.Muat(st.DataDir);
+                HariSimpan = r.HariSampah;
+                r.BersihkanCadangan(Path.GetDirectoryName(global::HrisDeviceTool.Data.HdtDatabase.BerkasDefault()));
+                if (r.Aktif && r.HariKirim > 0)
+                {
+                    List<SalinanItem> lama = DaftarAktif(st).FindAll(delegate (SalinanItem it) { return SudahLama(it, r.HariKirim); });
+                    if (lama.Count > 0) { KeSampah(st, lama); }
+                }
                 string s = Sampah(st);
                 if (!Directory.Exists(s)) return 0;
                 foreach (string sub in Directory.GetDirectories(s))
