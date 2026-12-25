@@ -43,21 +43,20 @@ namespace HrisDeviceTool
             txtCari.Location = new Point(34, 6);
             txtCari.Width = 240;
             txtCari.TextChanged += delegate { Isi(); };
-            FlowLayoutPanel kanan = new FlowLayoutPanel();
-            kanan.Dock = DockStyle.Right;
-            kanan.FlowDirection = FlowDirection.RightToLeft;
-            kanan.WrapContents = false;
-            kanan.Width = 720;
-            kanan.Controls.Add(Gaya.Tombol("Export CSV", 100, delegate { Ekspor(); }));
-            kanan.Controls.Add(Gaya.Tombol("Refresh", 100, delegate { Muat(); }));
-            kanan.Controls.Add(Gaya.Tombol("Aktifkan", 80, delegate { Aktifkan(); }));
-            kanan.Controls.Add(Gaya.Tombol("Nonaktifkan", 100, delegate { Nonaktifkan(); }));
-            kanan.Controls.Add(Gaya.Tombol("Selesaikan konflik...", 160, delegate { Selesaikan(); }));
-            kanan.Controls.Add(Gaya.Tombol("Konfirmasi terpilih...", 170, delegate { KonfirmasiTerpilih(); }));
-            kanan.Controls.Add(Gaya.Tombol("Ubah nama...", 110, delegate { UbahNama(); }));
+            FlowLayoutPanel aksi = new FlowLayoutPanel();
+            aksi.Dock = DockStyle.Top;
+            aksi.AutoSize = true;
+            aksi.Controls.Add(Gaya.Tombol("Karyawan baru...", 140, delegate { KaryawanBaru(); }));
+            aksi.Controls.Add(Gaya.Tombol("Ubah nama...", 110, delegate { UbahNama(); }));
+            aksi.Controls.Add(Gaya.Tombol("Konfirmasi terpilih...", 170, delegate { KonfirmasiTerpilih(); }));
+            aksi.Controls.Add(Gaya.Tombol("Selesaikan konflik...", 160, delegate { Selesaikan(); }));
+            aksi.Controls.Add(Gaya.Tombol("Pilih jari berbeda...", 160, delegate { if (Peran.Boleh("OnPilihJari")) { using (PilihJariForm f = new PilihJariForm()) { f.ShowDialog(this); } } }));
+            aksi.Controls.Add(Gaya.Tombol("Nonaktifkan", 100, delegate { Nonaktifkan(); }));
+            aksi.Controls.Add(Gaya.Tombol("Aktifkan", 80, delegate { Aktifkan(); }));
+            aksi.Controls.Add(Gaya.Tombol("Refresh", 100, delegate { Muat(); }));
+            aksi.Controls.Add(Gaya.Tombol("Export CSV", 100, delegate { Ekspor(); }));
             baris1.Controls.Add(lc);
             baris1.Controls.Add(txtCari);
-            baris1.Controls.Add(kanan);
 
             FlowLayoutPanel baris2 = new FlowLayoutPanel();
             baris2.Dock = DockStyle.Top;
@@ -90,16 +89,12 @@ namespace HrisDeviceTool
                 baris2.Controls.Add(rb);
             }
 
-            Button bBaru = Gaya.Tombol("Karyawan baru...", 140, delegate { KaryawanBaru(); });
-            bBaru.Margin = new Padding(24, 3, 3, 3);
-            baris2.Controls.Add(bBaru);
-
             lblInfo = new Label();
             lblInfo.Dock = DockStyle.Top;
             lblInfo.Height = 24;
             lblInfo.TextAlign = ContentAlignment.MiddleLeft;
 
-            grid = Gaya.Tabel(new string[] { "ID", "Nama", "Privilege", "Kartu", "Dokumen HRIS", "No Induk", "Departemen", "Status", "Jml mesin", "Diubah", "Catatan" },
+            grid = Gaya.Tabel(new string[] { "ID", "Nama", "Privilege", "Kartu", "Dokumen HRIS", "No Induk", "Departemen", "Status", "Mesin", "Diubah", "Catatan" },
                 new int[] { 60, 150, 80, 50, 110, 90, 140, 70, 55, 120, 260 });
             grid.Dock = DockStyle.Fill;
             grid.SortCompare += delegate (object o, DataGridViewSortCompareEventArgs e)
@@ -115,6 +110,7 @@ namespace HrisDeviceTool
             Controls.Add(grid);
             Controls.Add(lblInfo);
             Controls.Add(baris2);
+            Controls.Add(aksi);
             Controls.Add(baris1);
 
             Shown += delegate { Muat(); };

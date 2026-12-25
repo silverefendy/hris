@@ -1,8 +1,8 @@
 # Status Proyek
 
-Diperbarui: 13 Desember 2026
+Diperbarui: 25 Desember 2026
 
-Ringkasan kondisi terkini. Rincian sesi: [session-log-2026-12-13.md](session-log-2026-12-13.md) (Device Tool: tab Kirim ke Mesin, dialog Tambah Pembagian), [session-log-2026-12-12.md](session-log-2026-12-12.md) (Device Tool: tab Penempatan, K3, perbaikan uji), [session-log-2026-12-11.md](session-log-2026-12-11.md) (Device Tool: verifikasi K1, K2 hapus, bukti fisik), [session-log-2026-12-10.md](session-log-2026-12-10.md) (Device Tool: K1, verifikasi jari), [session-log-2026-12-08.md](session-log-2026-12-08.md) (Device Tool), [session-log-2026-12-05.md](session-log-2026-12-05.md) (server). Versi panjang sebelumnya ada di riwayat git berkas ini.
+Ringkasan kondisi terkini. Rincian sesi: [session-log-2026-12-25.md](session-log-2026-12-25.md), [serah-terima-2026-12-25.md](serah-terima-2026-12-25.md), [session-log-2026-12-13.md](session-log-2026-12-13.md) (Device Tool: tab Kirim ke Mesin, dialog Tambah Pembagian), [session-log-2026-12-12.md](session-log-2026-12-12.md) (Device Tool: tab Penempatan, K3, perbaikan uji), [session-log-2026-12-11.md](session-log-2026-12-11.md) (Device Tool: verifikasi K1, K2 hapus, bukti fisik), [session-log-2026-12-10.md](session-log-2026-12-10.md) (Device Tool: K1, verifikasi jari), [session-log-2026-12-08.md](session-log-2026-12-08.md) (Device Tool), [session-log-2026-12-05.md](session-log-2026-12-05.md) (server). Versi panjang sebelumnya ada di riwayat git berkas ini.
 
 Rujukan: [go-live.md](go-live.md) (migrasi K-102), [../operations/go-live-infrastruktur-erp.md](../operations/go-live-infrastruktur-erp.md), [../decisions/keputusan-2026-12-04-jawaban-hrd.md](../decisions/keputusan-2026-12-04-jawaban-hrd.md), [../decisions/README.md](../decisions/README.md), [serah-terima-17nov2026.md](serah-terima-17nov2026.md).
 
@@ -61,10 +61,10 @@ Tabel G1 sampai G4 sudah ada di produksi (koreksi dari catatan sebelumnya yang m
 | Gaji per karyawan | HRIS Employee Pay 0; templat dari HRD | HRD |
 | Scheduler | Hentikan 8 job HRMS berisiko (uji kering selesai, SIMPAN belum), lalu putuskan aktivasi | Efendy |
 | PPh 21 | Ditunda (keputusan 4 Des) | Efendy, HRD |
-| Fitur dari jawaban HRD | Format slip, berkas transfer bank, laporan HRD standar, jatah cuti sebagai pengaturan | Sesi berikutnya |
+| Fitur dari jawaban HRD | Jatah cuti sebagai pengaturan, daftar transfer gaji, laporan Saldo Cuti, Rincian Telat dan Lembur, sidebar berkelompok: di kode (`84ad91a`). Menunggu perbaikan folder report Rincian, lalu migrate produksi. Format slip menunggu tinjauan cetak | IT |
 | Uji asap dan per peran produksi | Belum dilaporkan | IT |
 | Keamanan | 2FA peran sensitif; kata sandi bawaan Device Tool; reboot VPS (63 pembaruan) di luar jam kerja | IT |
-| Device Tool | Penempatan, Rencana kirim, K1 (kirim user dan jari ke satu mesin), dan K2 (hapus user dari satu mesin, hanya ID uji `999xx`) berjalan. Verifikasi jari K1 terbukti Sukses di satu mesin (11 Des) dan jari kiriman aplikasi terbukti dikenali fisik untuk satu kasus (ID uji, satu jari, satu mesin). Penyaring department di Karyawan sudah ada. Sejak 12 Des: Penempatan tampil sebagai tab (tombol di Karyawan berpindah ke tab), K3 (perbarui nama user di mesin sesuai master) terbukti di mesin (11992 diselaraskan di 6 mesin, jari utuh) dan batas nama 24 huruf terbukti di satu model mesin; rincian [../development/k3-ubah-nama-mesin.md](../development/k3-ubah-nama-mesin.md). Tombol Konfirmasi terpilih di Master user (maks 50 ID, hanya draf atau manual, privilege User) terbukti di layar dan 12 uji tiruan; istilah di [../development/istilah-device-tool.md](../development/istilah-device-tool.md). Sejak 13 Des (versi 0.9.16, di PC pengembang, belum di-commit): tab Penempatan berganti nama Kirim ke Mesin, tombol Penempatan di Karyawan dihapus, dialog Tambah Pembagian dengan pencarian, pilih banyak, dan pemisah `;`; kolom Nama dan Department di dialog masih kosong untuk ID tanpa data aplikasi lama (perbaikan disiapkan, belum teruji). Tab Department (tarik dari dan unggah ke HRIS) sudah dirancang, belum dibuat; rincian [session-log-2026-12-13.md](session-log-2026-12-13.md). Belum: K3 massal, kirim karyawan asli (rancangan pilot ada), hapus ID asli, layar pilih jari konflik, uji lintas model mesin, penyesuaian uji `T10`. Wajah dilewatkan. Rincian: [../development/device-tool-k1-dan-catatan-sdk.md](../development/device-tool-k1-dan-catatan-sdk.md) | IT |
+| Device Tool | Sampai 0.9.24: tab Department, menu samping, istilah Pull/Push, arsip karyawan, penyimpanan, Backup jari. 0.9.25 (pilih jari berbeda, toolbar Master user) skripnya siap. Belum: uji 0.9.23 dan 0.9.24, Kelola salinan, kirim karyawan asli, uji lintas model mesin. Wajah ditunda | IT |
 | Keputusan terbuka | Payroll Manager, satu atau dua bench, lisensi dan merek, nasib `test.local` | Efendy, HRD |
 | Dokumentasi | `data-model.md`, `api.md`, nomor K keputusan 4 Des, `SECURITY.md` (kontak menunggu konfirmasi) | IT |
 
@@ -75,9 +75,11 @@ Tabel G1 sampai G4 sudah ada di produksi (koreksi dari catatan sebelumnya yang m
 3. Jalankan penghentian 8 job HRMS, lalu putuskan aktivasi scheduler.
 4. Templat Employee Pay untuk HRD.
 5. Uji asap dan per peran di produksi.
-6. Device Tool: bersihkan ID uji di mesin yang masih memuatnya (menu hapus), putuskan mesin dan orang pilot, uji kering, lalu kirim karyawan asli bertahap sesuai [../development/pilot-kirim-karyawan-asli.md](../development/pilot-kirim-karyawan-asli.md).
-7. Device Tool: uji dialog Tambah Pembagian, commit 0.9.16, lalu tab Department (tahap 3 dan 4, lihat [session-log-2026-12-13.md](session-log-2026-12-13.md)).
+6. Terapkan `perbaiki_laporan.sh`, uji keempat laporan di site uji, lalu migrate produksi.
+7. Device Tool: terapkan 0.9.25, uji 0.9.23 sampai 0.9.25, lalu pilot kirim karyawan asli sesuai [../development/pilot-kirim-karyawan-asli.md](../development/pilot-kirim-karyawan-asli.md).
 
 ## 6. Catatan verifikasi
 
 Disusun dari keluaran skrip dan tangkapan layar yang dilaporkan sampai 13 Des 2026; belum diverifikasi ulang terhadap kode di luar `apps/frappe/realtime/utils.js` dan `tools/device_tool` (Penempatan, K1, K2, verifikasi jari, dialog Tambah Pembagian). Bagian Device Tool berdasarkan uji di PC pengembang dan mesin absensi. Perubahan kode Device Tool sampai K2 tahap 3 dan tombol hapus sudah ter-commit dan ter-push; perubahan 13 Des (0.9.15 dan 0.9.16) belum.
+
+Pembaruan 25 Desember hanya mengubah baris fitur, Device Tool, dan langkah berikutnya. Data produksi di bagian 2 masih angka 4 sampai 5 Desember.
