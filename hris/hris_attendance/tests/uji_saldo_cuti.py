@@ -23,16 +23,16 @@ def cari_dua_hari():
         select w.name, w.work_date, w.employee, e.name as hris from `tabHRIS Working Hour` w
         join `tabHRIS Employee` e on e.erpnext_employee = w.employee
         where w.status = 'Tidak Hadir' and ifnull(w.absence_class, '') = '' and ifnull(w.punch_count, 0) = 0
-          and year(w.work_date) = year(curdate())
-        order by w.employee, w.work_date limit 3000""", as_dict=True)
+        order by year(w.work_date) desc, w.employee, w.work_date limit 3000""", as_dict=True)
     per = {}
     for r in rows:
         if is_locked(r.employee, r.work_date):
             continue
-        per.setdefault(r.hris, []).append(r)
-        if len(per[r.hris]) == 2 and not sc.hari_cuti(r.hris, r.work_date.year) \
+        dua = per.setdefault((r.hris, r.work_date.year), [])
+        dua.append(r)
+        if len(dua) == 2 and not sc.hari_cuti(r.hris, r.work_date.year) \
                 and not sc.cuti_bersama(r.hris, r.work_date.year):
-            return per[r.hris]
+            return dua
     return None
 
 
@@ -88,7 +88,7 @@ jalankan = run
 
 def _uji():
     dua = cari_dua_hari()
-    cek("C1", "ada karyawan dengan 2 hari Tidak Hadir tahun ini tanpa cuti", dua is not None,
+    cek("C1", "ada karyawan dengan 2 hari Tidak Hadir dalam satu tahun tanpa cuti", dua is not None,
         dua and [str(x.work_date) for x in dua])
     if not dua:
         return
@@ -130,7 +130,7 @@ def _uji():
     rk = rentang_kosong(a.employee, add_days(today(), 3), 3)
     if rk:
         d3 = lr(a.hris, rk[0], rk[1])
-        s = sc.saldo(a.hris, th)
+        s = sc.saldo(a.hris, rk[0].year)
         harap = sc.perkiraan_hari(d3)
         cek("C9", "cuti masa depan: Ditahan sesuai hari kerja jadwal",
             s.ditahan == harap and any(r["status"] == "Ditahan" for r in s.rincian), (s.ditahan, harap))
@@ -156,7 +156,7 @@ def _uji():
     rk2 = rentang_kosong(a.employee, add_days(today(), 10), 1)
     if rk2:
         dr = lr(a.hris, rk2[0], rk2[1], submit=False)
-        sisa = sc.saldo(a.hris, th).sisa
+        sisa = sc.saldo(a.hris, rk2[0].year).sisa
         cek("C12", "Leave Request menampilkan sisa sebelum/sesudah",
             dr.annual_balance_before == sisa and dr.annual_balance_after == sisa - sc.perkiraan_hari(dr),
             (dr.annual_balance_before, dr.annual_balance_after))

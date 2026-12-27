@@ -50,8 +50,6 @@ Sidebar berkelompok, jatah cuti, dan laporan 25 Des sudah di produksi dan lolos 
 
 | Hal | Kondisi | Berwenang |
 |---|---|---|
-| Device Tool 0.9.26 | Build pertama gagal karena aplikasi masih terbuka; hasil build ulang belum dilaporkan | IT |
-| Jari berbeda antar mesin | 4 belum dipilih manual | IT |
 | Uji 0.9.23 (arsip) dan 0.9.24 (penyimpanan) | Belum dilaporkan | IT |
 | Pilot kirim karyawan asli | Kirim sukses; tap fisik belum diuji (11 Des) | IT |
 | Ubah nama di mesin asli (K3) | Belum dilaporkan | IT |
@@ -59,7 +57,8 @@ Sidebar berkelompok, jatah cuti, dan laporan 25 Des sudah di produksi dan lolos 
 | Format slip gaji | Menunggu tinjauan cetak | HRD, IT |
 | Uji asap dan per peran produksi | Belum dilaporkan | IT |
 | Uji restore cadangan, reboot VPS | Belum | IT |
-| Lepas ketergantungan HRMS | Langkah 1 menunggu uji di site uji; uninstall ditunda | IT |
+| Regresi site uji | 27 Des 18:44: 99 SAMA, 3 BEDA, 0 ERROR, 2 BARU; perbaikan menunggu uji ulang | IT |
+| Uninstall HRMS dari site | Ditunda; langkah 1 (`required_apps`) sudah di-pull dan migrate site uji tanpa error | IT |
 | Keamanan | Tinjau akun, kata sandi, dan akses | IT |
 | PPh 21, wajah | Ditunda | Efendy, HRD |
 | Keputusan terbuka | Payroll Manager, satu atau dua bench, lisensi dan merek, nasib `test.local` | Efendy, HRD |
@@ -68,11 +67,10 @@ Cuti bersama tidak dipakai perusahaan (5 Des), sehingga bukan lagi pekerjaan ter
 
 ## 5. Langkah berikutnya
 
-1. Build Device Tool 0.9.26, lalu cek kolom Isi.
-2. Pull di server, uji di site uji (perubahan `required_apps`).
-3. Jalankan CI manual sekali untuk mencoba instalasi tanpa HRMS.
-4. Minta data Employee Pay ke HRD.
-5. Uji asap dan per peran di produksi.
+1. Uji ulang regresi di site uji, lalu simpan patokan bila bersih.
+2. Jalankan CI manual sekali untuk mencoba instalasi tanpa HRMS.
+3. Minta data Employee Pay ke HRD.
+4. Uji asap dan per peran di produksi.
 
 ## 6. Catatan verifikasi
 

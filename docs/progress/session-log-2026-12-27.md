@@ -32,3 +32,9 @@ Perbaikan di atas menunggu diterapkan dan diuji.
 - Disetujui: lepas `hrms` dari `required_apps` (langkah 1) dan CI menjadi manual; lihat [keputusan-2026-12-27.md](../decisions/keputusan-2026-12-27.md).
 - Belum diuji: site uji dan CI manual.
 - Dokumen instalasi, konfigurasi, dan troubleshooting diisi.
+
+## Lanjutan (malam)
+- Device Tool 0.9.26 sudah di-build dengan versi yang benar; jari berbeda antar mesin sudah beres (dilaporkan Efendy).
+- Regresi site uji 18:44: 99 SAMA, 3 BEDA, 0 ERROR, 2 BARU.
+- `uji_department_sync` dan `uji_hris_department`: gagal hanya karena sisa department uji `ZZ UJI GR - CML` di site uji (asal belum diketahui).
+- `uji_saldo_cuti` C12: cacat uji di akhir tahun. Cuti uji jatuh di 2027, saldo pembanding 2026. Uji diperbaiki; kode aplikasi tidak berubah.
