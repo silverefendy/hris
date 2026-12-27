@@ -27,3 +27,8 @@ Perbaikan di atas menunggu diterapkan dan diuji.
 - Kode HRIS tidak memakai DocType, import, atau custom field buatan HRMS; lihat [keputusan-2026-12-27.md](../decisions/keputusan-2026-12-27.md).
 - CI gagal; keputusan diperbaiki atau dibuat manual belum diambil.
 - Dokumen `status.md`, `roadmap.md`, `CHANGELOG.md`, dan README Device Tool diperbarui.
+
+## Lanjutan (sore)
+- Disetujui: lepas `hrms` dari `required_apps` (langkah 1) dan CI menjadi manual; lihat [keputusan-2026-12-27.md](../decisions/keputusan-2026-12-27.md).
+- Belum diuji: site uji dan CI manual.
+- Dokumen instalasi, konfigurasi, dan troubleshooting diisi.

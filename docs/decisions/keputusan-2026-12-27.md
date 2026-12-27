@@ -1,16 +1,23 @@
-# Keputusan 2026-12-27: HRMS
+# Keputusan 2026-12-27: HRMS dan CI
 
-## Rencana
-HRMS direncanakan tidak dipakai lagi karena fungsinya sudah ada di HRIS. Kode belum diubah. Menggantikan K-03 bila diterapkan.
+## 1. HRMS
+HRMS tidak dipakai lagi karena fungsinya sudah ada di HRIS. Disetujui langkah 1 saja.
 
-## Hasil pemeriksaan kode
+| Langkah | Isi | Status |
+|---|---|---|
+| 1. Lepas dari kode | `hrms` dikeluarkan dari `required_apps` di `hris/hooks.py`. Tidak mengubah data, HRMS tetap terpasang | Disetujui; uji di site uji belum dilaporkan |
+| 2. Uninstall dari site | Menghapus DocType HRMS beserta datanya dan custom field buatannya | Ditunda; uji di site uji, cadangkan, dan minta persetujuan dulu |
+
+`hrms` **tetap** ada di `scripts/operations/server/bench.conf` sampai langkah 2 selesai: database produksi masih mencatat HRMS terpasang, sehingga server hasil rebuild tetap memerlukan kodenya.
+
+### Hasil pemeriksaan kode
 | Hal | Hasil |
 |---|---|
 | Import atau Link ke DocType HRMS | Tidak ada |
 | Custom field buatan HRMS yang dipakai kode HRIS | Tidak ada |
-| `attendance_device_id` | Field bawaan `Employee` ERPNext v16 (komentar di `hris/setup/install.py` keliru menyebut HRMS) |
-| Yang masih merujuk HRMS | `required_apps` di `hris/hooks.py`, daftar app di `scripts/operations/server/bench.conf` |
+| `attendance_device_id` | Field bawaan `Employee` ERPNext v16 |
 
-## Dua langkah terpisah
-1. Lepas ketergantungan di kode: tidak mengubah data, HRMS tetap terpasang.
-2. Uninstall HRMS dari site: menghapus DocType HRMS beserta datanya dan custom field buatannya. Uji dulu di site uji, cadangkan, dan minta persetujuan sebelum produksi.
+## 2. CI
+CI di GitHub dijalankan manual saja (`workflow_dispatch`). Uji utama tetap di site uji. Claude menanyakan hasil uji di setiap sesi yang mengubah kode server (lihat `CLAUDE.md`).
+
+Catatan: CI belum menjalankan uji HRIS, karena berkas `uji_*.py` tidak ditemukan oleh `bench run-tests`. Saat ini CI hanya memeriksa instalasi di site kosong.

@@ -18,4 +18,5 @@ Baca file ini lebih dulu setiap sesi.
 - Satu modul/fitur per sesi. Alur: diskusi rancangan, persetujuan, skrip, uji, perbaikan, catat di docs.
 - Bahasa Indonesia; istilah teknis tetap Inggris; timestamp WIB di awal jawaban.
 - Jangan menulis IP atau nama mesin internal ke dokumen.
+- Bila sesi mengubah kode server, tanyakan sebelum menutup sesi: sudah diuji di site uji (termasuk regresi)? Catat jawabannya di session log. CI hanya manual.
 - Akhir sesi: perbarui `docs/progress/status.md` dan `session-log.md`.

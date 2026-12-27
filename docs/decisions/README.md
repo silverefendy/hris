@@ -7,7 +7,7 @@ Diperbarui: 15 November 2026
 |---|---|---|---|
 | K-01 | Satu app `hris` untuk semua; lima modul terpisah (Core, Attendance, Employee Data, Payroll, Reports) | 2026-10-27 | Diterapkan |
 | K-02 | Nama teknis `hris`; hindari `hrms`; nama merek menyusul | 2026-10-27 | Aktif |
-| K-03 | `required_apps`: frappe, erpnext, hrms | 2026-10-27 | Diterapkan (perlu ditinjau ulang, lihat K-18) |
+| K-03 | `required_apps`: frappe, erpnext, hrms | 2026-10-27 | Diganti: `hrms` dikeluarkan ([keputusan 27 Des](keputusan-2026-12-27.md)) |
 | K-04 | Aturan reuse HRMS: ada dan lengkap dipakai; tidak ada kustom; ada tapi kurang bridge + custom (data sinkron) | 2026-10-27 | Diganti sebagian oleh K-18 (absensi, shift, payroll) |
 | K-05 | Komponen gaji custom, dikelola DocType HRIS sendiri | 2026-10-27 | Aktif |
 | K-06 | Log absensi lebih lengkap dari HRMS (istirahat, pulang cepat, dll.); praktik "pinjam karyawan" antar bagian harus didukung | 2026-10-27 | Aktif |
@@ -97,7 +97,7 @@ Diperbarui: 15 November 2026
 - Konfirmasi asumsi: nilai `review_status` dan `overtime_type`, detik punch dibuang, hari tidak wajib tanpa punch = Libur, toleransi telat dan pulang cepat 0 pada semua shift.
 - Cuti dan izin; insentif; komponen gaji spesifik.
 - Akuntansi gaji: jurnal otomatis ke ERPNext atau cukup laporan.
-- Apakah `hrms` tetap `required_apps` jika hanya Employee yang dipakai.
+- Kapan HRMS di-uninstall dari site ([keputusan 27 Des](keputusan-2026-12-27.md)).
 - Pemetaan `verify_mode` (jari/wajah) dan arti "no akun" dan "no induk" di Raw Log.
 - Merek/model mesin untuk uji template wajah; prioritas 3 bulan.
 - Satu atau dua bench untuk production; nasib site uji lama.
@@ -131,6 +131,6 @@ Keputusan setelah K-77 dicatat per berkas agar README tidak membengkak.
 | K-142 (pengaturan PPh 21 dapat diinput dan diimpor; 17 Nov 2026) | [keputusan-2026-11-17-k142.md](keputusan-2026-11-17-k142.md) |
 | Working Hour kosong, potongan absen 6a, batas hari depan (19 Nov 2026) | [keputusan-2026-11-19-absen-6a.md](keputusan-2026-11-19-absen-6a.md) |
 | Hapus massal Working Hour (6b; 19 sampai 20 Nov 2026, `b6becc8` sampai `4ec0593`) | [keputusan-2026-11-19-hapus-working-hour.md](keputusan-2026-11-19-hapus-working-hour.md) |
-| Belum bernomor (rencana tanpa HRMS) | [keputusan-2026-12-27.md](keputusan-2026-12-27.md) |
+| Belum bernomor (tanpa HRMS, CI manual) | [keputusan-2026-12-27.md](keputusan-2026-12-27.md) |
 
 Templat keputusan rinci: [0001-template.md](0001-template.md). Keputusan rinci: [0002](0002-hris-mandiri-dan-bridge-keluar.md), [0003](0003-jalur-data-mesin.md), [0004](0004-pull-pyzk-dan-penamaan-raw-log.md). Checklist DocType baru: [../development/doctype-checklist.md](../development/doctype-checklist.md).
