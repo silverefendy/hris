@@ -38,3 +38,4 @@ Perbaikan di atas menunggu diterapkan dan diuji.
 - Regresi site uji 18:44: 99 SAMA, 3 BEDA, 0 ERROR, 2 BARU.
 - `uji_department_sync` dan `uji_hris_department`: gagal hanya karena sisa department uji `ZZ UJI GR - CML` di site uji (asal belum diketahui).
 - `uji_saldo_cuti` C12: cacat uji di akhir tahun. Cuti uji jatuh di 2027, saldo pembanding 2026. Uji diperbaiki; kode aplikasi tidak berubah.
+- Uji ulang 21:35-21:37 setelah sisa department uji dihapus: 102 SAMA, 0 BEDA, 0 ERROR, 2 BARU, 0 BARU-GAGAL, 1 UKUR. Patokan disimpan (104 modul).

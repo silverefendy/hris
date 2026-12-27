@@ -23,6 +23,7 @@ HRIS adalah custom app Frappe v16 (`hris`) yang berjalan bersama ERPNext. HRIS d
 | Site uji | `hris-uji.local`, dijalankan manual di port 8001; jangan `bench start` |
 | Cadangan | Otomatis harian (02:00 WIB). Uji restore di VM cadangan belum dilakukan |
 | CI | Manual (27 Des); hasil jalan setelah diubah belum ada |
+| Regresi site uji | 27 Des 21:37: 102 SAMA, 0 BEDA, 0 ERROR, 2 BARU, 1 UKUR; patokan disimpan (104 modul) |
 | Cara restart | `sudo supervisorctl restart all` |
 
 Data produksi per 4 sampai 5 Desember 2026 (belum diambil ulang):
@@ -57,7 +58,6 @@ Sidebar berkelompok, jatah cuti, dan laporan 25 Des sudah di produksi dan lolos 
 | Format slip gaji | Menunggu tinjauan cetak | HRD, IT |
 | Uji asap dan per peran produksi | Belum dilaporkan | IT |
 | Uji restore cadangan, reboot VPS | Belum | IT |
-| Regresi site uji | 27 Des 18:44: 99 SAMA, 3 BEDA, 0 ERROR, 2 BARU; perbaikan menunggu uji ulang | IT |
 | Uninstall HRMS dari site | Ditunda; langkah 1 (`required_apps`) sudah di-pull dan migrate site uji tanpa error | IT |
 | Keamanan | Tinjau akun, kata sandi, dan akses | IT |
 | PPh 21, wajah | Ditunda | Efendy, HRD |
@@ -67,7 +67,7 @@ Cuti bersama tidak dipakai perusahaan (5 Des), sehingga bukan lagi pekerjaan ter
 
 ## 5. Langkah berikutnya
 
-1. Uji ulang regresi di site uji, lalu simpan patokan bila bersih.
+1. Cek kesiapan pergantian tahun: hari libur Januari 2027 di produksi.
 2. Jalankan CI manual sekali untuk mencoba instalasi tanpa HRMS.
 3. Minta data Employee Pay ke HRD.
 4. Uji asap dan per peran di produksi.
