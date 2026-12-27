@@ -131,5 +131,6 @@ Keputusan setelah K-77 dicatat per berkas agar README tidak membengkak.
 | K-142 (pengaturan PPh 21 dapat diinput dan diimpor; 17 Nov 2026) | [keputusan-2026-11-17-k142.md](keputusan-2026-11-17-k142.md) |
 | Working Hour kosong, potongan absen 6a, batas hari depan (19 Nov 2026) | [keputusan-2026-11-19-absen-6a.md](keputusan-2026-11-19-absen-6a.md) |
 | Hapus massal Working Hour (6b; 19 sampai 20 Nov 2026, `b6becc8` sampai `4ec0593`) | [keputusan-2026-11-19-hapus-working-hour.md](keputusan-2026-11-19-hapus-working-hour.md) |
+| Belum bernomor (rencana tanpa HRMS) | [keputusan-2026-12-27.md](keputusan-2026-12-27.md) |
 
 Templat keputusan rinci: [0001-template.md](0001-template.md). Keputusan rinci: [0002](0002-hris-mandiri-dan-bridge-keluar.md), [0003](0003-jalur-data-mesin.md), [0004](0004-pull-pyzk-dan-penamaan-raw-log.md). Checklist DocType baru: [../development/doctype-checklist.md](../development/doctype-checklist.md).

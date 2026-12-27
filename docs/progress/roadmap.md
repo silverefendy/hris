@@ -1,15 +1,18 @@
 # Roadmap
 
-Diperbarui: 28 Oktober 2026 (malam). HRIS mandiri (K-18): tidak ada bridge dari HRMS; bridge hanya HRIS ke ERPNext (K-19).
+Diperbarui: 27 Desember 2026. HRIS mandiri (K-18); bridge hanya HRIS ke ERPNext (K-19). Rincian kondisi: [status.md](status.md).
 
 | No | Tahap | Status |
 |---|---|---|
 | 1 | Kerangka app, Core, role | Selesai |
-| 2 | Attendance: `HRIS Device`, `HRIS Raw Log`, audit trail | Selesai (Report audit trail menyusul) |
-| 3 | Attendance: jalur data mesin (ADMS, agen, pull lewat IP) | Diparkir, menunggu cek mesin |
-| 4 | Attendance: shift, grup karyawan, rotasi, hari libur, Shift Assignment (penugasan sementara), service jadwal harian | Selesai, teruji skrip (uji browser Shift Assignment dan data awal contoh menyusul) |
-| 5 | Working hour: jam kerja dari Raw Log dan jadwal, penanda telat/lembur, punch ganda otomatis, `HRIS Attendance` | Berikutnya (mulai dari diskusi rancangan) |
-| 6 | Employee Data: tambahan data karyawan, dokumen karyawan, role `HRIS Employee Admin` | Belum |
-| 7 | Komponen gaji dan formula | Belum |
-| 8 | Payroll Run; keputusan cuti dan izin; bridge ke ERPNext | Belum |
-| 9 | Laporan, lalu biometrik | Belum |
+| 2 | Attendance: HRIS Device, Raw Log, audit trail | Selesai |
+| 3 | Jalur data mesin (pull, agen Windows, Device Tool) | Selesai |
+| 4 | Shift, grup, rotasi, hari libur, Shift Assignment | Selesai |
+| 5 | Working Hour, jam koreksi, klasifikasi absen | Selesai |
+| 6 | Employee Data: HRIS Employee, Department, generator ID | Selesai; dokumen karyawan (K-20) belum |
+| 7 | Komponen gaji, periode, slip, BPJS | Selesai; data gaji belum diisi |
+| 8 | Cuti, izin, lembur hari libur | Selesai |
+| 9 | Laporan | Sebagian selesai |
+| 10 | Device Tool: karyawan, jari, distribusi ke mesin | Berjalan; pilot karyawan asli |
+| 11 | Penggajian dipakai nyata | Menunggu data HRD |
+| 12 | PPh 21, wajah, bridge akuntansi ERPNext | Ditunda |

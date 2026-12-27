@@ -16,3 +16,14 @@ Perbaikan di atas menunggu diterapkan dan diuji.
 ## Referensi baru
 - [data-model-referensi.md](../architecture/data-model-referensi.md)
 - [api-referensi.md](../architecture/api-referensi.md)
+
+## Lanjutan (siang)
+
+### Hasil uji (dilaporkan Efendy)
+- Laporan (B4) lolos dan Payroll sudah benar.
+- Build Device Tool 0.9.26 gagal karena aplikasi masih terbuka; build ulang belum dilaporkan.
+
+### Tinjauan repo
+- Kode HRIS tidak memakai DocType, import, atau custom field buatan HRMS; lihat [keputusan-2026-12-27.md](../decisions/keputusan-2026-12-27.md).
+- CI gagal; keputusan diperbaiki atau dibuat manual belum diambil.
+- Dokumen `status.md`, `roadmap.md`, `CHANGELOG.md`, dan README Device Tool diperbarui.

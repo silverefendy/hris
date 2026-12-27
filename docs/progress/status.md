@@ -1,85 +1,79 @@
 # Status Proyek
 
-Diperbarui: 27 Desember 2026. Sidebar, jatah cuti, dan laporan sudah di produksi: lihat [session-log-2026-12-27.md](session-log-2026-12-27.md)
+Diperbarui: 27 Desember 2026. Ringkasan kondisi terkini. Rincian sesi: [session-log-2026-12-27.md](session-log-2026-12-27.md), [session-log-2026-12-25.md](session-log-2026-12-25.md), [serah-terima-2026-12-25.md](serah-terima-2026-12-25.md). Versi sebelumnya ada di riwayat git berkas ini.
 
-Ringkasan kondisi terkini. Rincian sesi: [session-log-2026-12-25.md](session-log-2026-12-25.md), [serah-terima-2026-12-25.md](serah-terima-2026-12-25.md), [session-log-2026-12-13.md](session-log-2026-12-13.md) (Device Tool: tab Kirim ke Mesin, dialog Tambah Pembagian), [session-log-2026-12-12.md](session-log-2026-12-12.md) (Device Tool: tab Penempatan, K3, perbaikan uji), [session-log-2026-12-11.md](session-log-2026-12-11.md) (Device Tool: verifikasi K1, K2 hapus, bukti fisik), [session-log-2026-12-10.md](session-log-2026-12-10.md) (Device Tool: K1, verifikasi jari), [session-log-2026-12-08.md](session-log-2026-12-08.md) (Device Tool), [session-log-2026-12-05.md](session-log-2026-12-05.md) (server). Versi panjang sebelumnya ada di riwayat git berkas ini.
-
-Rujukan: [go-live.md](go-live.md) (migrasi K-102), [../operations/go-live-infrastruktur-erp.md](../operations/go-live-infrastruktur-erp.md), [../decisions/keputusan-2026-12-04-jawaban-hrd.md](../decisions/keputusan-2026-12-04-jawaban-hrd.md), [../decisions/README.md](../decisions/README.md), [serah-terima-17nov2026.md](serah-terima-17nov2026.md).
+Rujukan: [go-live.md](go-live.md) (migrasi K-102), [../operations/go-live-infrastruktur-erp.md](../operations/go-live-infrastruktur-erp.md), [../decisions/README.md](../decisions/README.md).
 
 ## 1. Gambaran
 
-HRIS adalah custom app Frappe v16 (`hris`) yang berdampingan dengan ERPNext dan HRMS. HRIS dibuat mandiri (K-18): dari HRMS hanya Employee dan Company yang dipakai; jembatan ke akuntansi ERPNext ditunda (K-19). Shift dan absensi memakai HRIS, bukan Shift Type HRMS.
+HRIS adalah custom app Frappe v16 (`hris`) yang berjalan bersama ERPNext. HRIS dibuat mandiri (K-18): dari ERPNext hanya `Employee` dan `Company` yang dipakai (ditambah sinkron Department); jembatan ke akuntansi ERPNext ditunda (K-19). Shift dan absensi memakai HRIS. HRMS direncanakan tidak dipakai lagi, lihat [../decisions/keputusan-2026-12-27.md](../decisions/keputusan-2026-12-27.md).
 
 | Bagian | Isi |
 |---|---|
-| Modul | HRIS Core, HRIS Attendance, HRIS Employee Data, HRIS Payroll, HRIS Reports |
-| Aplikasi pendamping | Device Tool (Windows, C#) di `tools/device_tool`; ringkasan di [../development/device-tool-0.9.x-master-user.md](../development/device-tool-0.9.x-master-user.md), [../development/device-tool-0.9.x-penempatan.md](../development/device-tool-0.9.x-penempatan.md), [../development/device-tool-k1-dan-catatan-sdk.md](../development/device-tool-k1-dan-catatan-sdk.md), dan rancangan [../development/pilot-kirim-karyawan-asli.md](../development/pilot-kirim-karyawan-asli.md) |
+| Modul | HRIS Core, HRIS Attendance, HRIS Employee Data, HRIS Payroll, HRIS Reports (masih kosong) |
+| Aplikasi pendamping | Device Tool (Windows, C#) di [`tools/device_tool`](../../tools/device_tool/README.md), versi kode 0.9.26 |
 
 ## 2. Lingkungan
 
 | Hal | Kondisi |
 |---|---|
-| Production | `erp.ciptamebel.co.id`: VPS nginx (SSL, berlaku s/d 3 Mar 2027, perpanjangan teruji) ke tailnet ke nginx VM ke gunicorn; layanan dijalankan supervisor |
-| Layanan | 7 dari 7 program supervisor `RUNNING`. socketio diperbaiki 5 Des (PATH node nvm di `config/supervisor.conf`; hilang bila `bench setup supervisor` diulang atau versi node berganti) |
-| Realtime | WebSocket 101. Galat autentikasi `Unauthorized: fetch failed` disebabkan `developer_mode` 1 di `common_site_config` (Node memanggil domain:8000); diperbaiki 5 Des. Uji ulang browser belum dilaporkan |
-| developer_mode | common 0; `hris-uji.local` 1 (site_config); erp 0 |
-| Scheduler | `pause_scheduler` 1 (common). Enable Scheduler erp 1, hris-uji 0. HRIS tidak punya job terjadwal. Aktivasi belum diputuskan |
-| Site uji | `hris-uji.local`, dijalankan manual `bench --site hris-uji.local serve --port 8001`, hanya lokal; jangan `bench start` (bentrok port supervisor) |
-| Bench | Satu bench dipakai bersama; satu atau dua bench belum diputuskan |
-| Versi | frappe 16.53.0, erpnext 16.52.1, hrms 16.52.0; app `wms` masih di cabang fitur |
-| Cara restart | `sudo supervisorctl restart all` (bukan `bench start`) |
+| Production | `erp.ciptamebel.co.id`, layanan dijalankan supervisor |
+| Realtime | Berfungsi (6 Des) |
+| Scheduler | Dijeda (`pause_scheduler`); 8 job HRMS berisiko sudah dihentikan (5 Des). HRIS tidak punya job terjadwal |
+| Site uji | `hris-uji.local`, dijalankan manual di port 8001; jangan `bench start` |
+| Cadangan | Otomatis harian (02:00 WIB). Uji restore di VM cadangan belum dilakukan |
+| CI | Gagal. Belum diputuskan: diperbaiki atau dibuat manual |
+| Cara restart | `sudo supervisorctl restart all` |
 
-Data produksi (4 sampai 5 Des 2026):
+Data produksi per 4 sampai 5 Desember 2026 (belum diambil ulang):
 
 | Data | Jumlah |
 |---|---|
-| HRIS Employee / Employee ERPNext | 1.078 / 1.078 (semua sinkron Berhasil) |
+| HRIS Employee / Employee ERPNext | 1.078 / 1.078 |
 | HRIS Working Hour / Raw Log | 1.081 / 38.612 |
-| HRIS Holiday | 19 (libur nasional 25 Des 2026 dan 2027; cuti bersama belum) |
-| HRIS Leave Type | 5 |
+| HRIS Holiday / Leave Type | 19 / 5 |
 | HRIS Employee Pay, Payroll Period, Payroll Slip | 0, 0, 0 (penggajian belum dipakai) |
-| HRIS Payroll Schedule / Pay Component / Department Rule | 2 / 6 / 1 |
-| HRIS PPh21 TER Rate | 0 |
-
-Tabel G1 sampai G4 sudah ada di produksi (koreksi dari catatan sebelumnya yang menyebut "perlu verifikasi").
 
 ## 3. Fitur yang sudah ada
 
 | Area | Isi (rujukan keputusan di `../decisions/`) |
 |---|---|
-| Attendance | HRIS Device, Raw Log, Shift, Employee Group, Rotasi, Shift Assignment, Holiday, Working Hour (hitung, hitung ulang massal, jam koreksi C4, klasifikasi absen K-131, hapus massal 6b), Konsol Mesin, jalur data (pull, agen Windows, Device Tool) |
-| Employee Data | HRIS Employee (sinkron satu arah ke Employee ERPNext, K-102), HRIS Department dan Department Rule (K-136), Device User, kartu profil, generator ID Finger |
-| Payroll | Jadwal gaji, Periode (K-128), Employee Pay (K-127), Slip (K-130), komponen gaji (K-140, K-141), BPJS angka tetap (K-133), PPh 21 TER (K-134, K-142), Payroll Summary, laporan biaya tenaga kerja |
-| Cuti dan lembur libur (G1 sampai G4) | Leave Type, Leave Request, Leave Balance, Collective Leave, lembur hari libur; [g1-g4-2des2026.md](g1-g4-2des2026.md) |
+| Attendance | HRIS Device, Raw Log, Shift, Employee Group, Rotasi, Shift Assignment, Holiday, Working Hour (hitung ulang, jam koreksi, klasifikasi absen, hapus massal), Konsol Mesin, jalur data (pull, agen Windows, Device Tool) |
+| Employee Data | HRIS Employee (sinkron satu arah ke Employee ERPNext), HRIS Department dan Department Rule, Device User, kartu profil, generator ID Finger |
+| Payroll | Jadwal gaji, Periode, Employee Pay, Slip, komponen gaji, BPJS angka tetap, PPh 21 TER (nonaktif), Payroll Summary |
+| Cuti | Leave Type, Leave Request, Leave Balance (jatah bisa diatur), Collective Leave, lembur hari libur |
+| Laporan | Ringkasan Working Hour, Rincian Telat dan Lembur, Saldo Cuti, Biaya Tenaga Kerja, Daftar Transfer Gaji, Perbandingan User Mesin dan Employee |
 
-## 4. Belum selesai atau menggantung
+Sidebar berkelompok, jatah cuti, dan laporan 25 Des sudah di produksi dan lolos uji (27 Des).
+
+## 4. Belum selesai
 
 | Hal | Kondisi | Berwenang |
 |---|---|---|
-| Uji realtime | Ulangi di browser setelah perbaikan developer_mode | IT |
-| Cuti bersama | Model belum diputuskan: Holiday (tidak memotong cuti) atau Collective Leave (memotong 12 hari); 24 Des 2026 mendesak | Efendy, HRD |
-| Gaji per karyawan | HRIS Employee Pay 0; templat dari HRD | HRD |
-| Scheduler | Hentikan 8 job HRMS berisiko (uji kering selesai, SIMPAN belum), lalu putuskan aktivasi | Efendy |
-| PPh 21 | Ditunda (keputusan 4 Des) | Efendy, HRD |
-| Fitur dari jawaban HRD | Jatah cuti sebagai pengaturan, daftar transfer gaji, laporan Saldo Cuti, Rincian Telat dan Lembur, sidebar berkelompok: di kode (`84ad91a`). Menunggu perbaikan folder report Rincian, lalu migrate produksi. Format slip menunggu tinjauan cetak | IT |
+| Device Tool 0.9.26 | Build pertama gagal karena aplikasi masih terbuka; hasil build ulang belum dilaporkan | IT |
+| Jari berbeda antar mesin | 4 belum dipilih manual | IT |
+| Uji 0.9.23 (arsip) dan 0.9.24 (penyimpanan) | Belum dilaporkan | IT |
+| Pilot kirim karyawan asli | Kirim sukses; tap fisik belum diuji (11 Des) | IT |
+| Ubah nama di mesin asli (K3) | Belum dilaporkan | IT |
+| Gaji per karyawan | HRIS Employee Pay 0; menunggu data HRD | HRD |
+| Format slip gaji | Menunggu tinjauan cetak | HRD, IT |
 | Uji asap dan per peran produksi | Belum dilaporkan | IT |
-| Keamanan | 2FA peran sensitif; kata sandi bawaan Device Tool; reboot VPS (63 pembaruan) di luar jam kerja | IT |
-| Device Tool | Sampai 0.9.24: tab Department, menu samping, istilah Pull/Push, arsip karyawan, penyimpanan, Backup jari. 0.9.25 (pilih jari berbeda, toolbar Master user) skripnya siap. Belum: uji 0.9.23 dan 0.9.24, Kelola salinan, kirim karyawan asli, uji lintas model mesin. Wajah ditunda | IT |
+| Uji restore cadangan, reboot VPS | Belum | IT |
+| Lepas ketergantungan HRMS | Rancangan menunggu persetujuan | IT |
+| Keamanan | Tinjau akun, kata sandi, dan akses | IT |
+| PPh 21, wajah | Ditunda | Efendy, HRD |
 | Keputusan terbuka | Payroll Manager, satu atau dua bench, lisensi dan merek, nasib `test.local` | Efendy, HRD |
-| Dokumentasi | `data-model.md`, `api.md`, nomor K keputusan 4 Des, `SECURITY.md` (kontak menunggu konfirmasi) | IT |
+
+Cuti bersama tidak dipakai perusahaan (5 Des), sehingga bukan lagi pekerjaan tertunda.
 
 ## 5. Langkah berikutnya
 
-1. Uji realtime di browser.
-2. Putuskan model cuti bersama, lalu impor 24 Des 2026.
-3. Jalankan penghentian 8 job HRMS, lalu putuskan aktivasi scheduler.
-4. Templat Employee Pay untuk HRD.
+1. Build Device Tool 0.9.26, lalu cek kolom Isi.
+2. Putuskan nasib CI.
+3. Lepas `hrms` dari `required_apps` dan `bench.conf`, uji di site uji.
+4. Minta data Employee Pay ke HRD.
 5. Uji asap dan per peran di produksi.
-6. Terapkan `perbaiki_laporan.sh`, uji keempat laporan di site uji, lalu migrate produksi.
-7. Device Tool: terapkan 0.9.25, uji 0.9.23 sampai 0.9.25, lalu pilot kirim karyawan asli sesuai [../development/pilot-kirim-karyawan-asli.md](../development/pilot-kirim-karyawan-asli.md).
 
 ## 6. Catatan verifikasi
 
-Disusun dari keluaran skrip dan tangkapan layar yang dilaporkan sampai 13 Des 2026; belum diverifikasi ulang terhadap kode di luar `apps/frappe/realtime/utils.js` dan `tools/device_tool` (Penempatan, K1, K2, verifikasi jari, dialog Tambah Pembagian). Bagian Device Tool berdasarkan uji di PC pengembang dan mesin absensi. Perubahan kode Device Tool sampai K2 tahap 3 dan tombol hapus sudah ter-commit dan ter-push; perubahan 13 Des (0.9.15 dan 0.9.16) belum.
-
-Pembaruan 25 Desember hanya mengubah baris fitur, Device Tool, dan langkah berikutnya. Data produksi di bagian 2 masih angka 4 sampai 5 Desember.
+Disusun dari dokumen repo dan hasil uji yang dilaporkan Efendy. Pembaruan ini tidak menguji ulang server, mesin absensi, atau aplikasi Windows.
