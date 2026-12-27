@@ -1,6 +1,6 @@
 # Status Proyek
 
-Diperbarui: 25 Desember 2026
+Diperbarui: 27 Desember 2026. Sidebar, jatah cuti, dan laporan sudah di produksi: lihat [session-log-2026-12-27.md](session-log-2026-12-27.md)
 
 Ringkasan kondisi terkini. Rincian sesi: [session-log-2026-12-25.md](session-log-2026-12-25.md), [serah-terima-2026-12-25.md](serah-terima-2026-12-25.md), [session-log-2026-12-13.md](session-log-2026-12-13.md) (Device Tool: tab Kirim ke Mesin, dialog Tambah Pembagian), [session-log-2026-12-12.md](session-log-2026-12-12.md) (Device Tool: tab Penempatan, K3, perbaikan uji), [session-log-2026-12-11.md](session-log-2026-12-11.md) (Device Tool: verifikasi K1, K2 hapus, bukti fisik), [session-log-2026-12-10.md](session-log-2026-12-10.md) (Device Tool: K1, verifikasi jari), [session-log-2026-12-08.md](session-log-2026-12-08.md) (Device Tool), [session-log-2026-12-05.md](session-log-2026-12-05.md) (server). Versi panjang sebelumnya ada di riwayat git berkas ini.
 

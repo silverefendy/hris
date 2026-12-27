@@ -18,7 +18,7 @@ namespace HrisDeviceTool
         {
             Text = "Pilih jari berbeda";
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(760, 460);
+            ClientSize = new Size(820, 460);
             MinimumSize = new Size(640, 360);
             Padding = new Padding(8);
 
@@ -34,6 +34,7 @@ namespace HrisDeviceTool
             lv.Columns.Add("Nama", 200);
             lv.Columns.Add("Jari ke", 60);
             lv.Columns.Add("Mesin", 150);
+            lv.Columns.Add("Isi", 50);
             lv.Columns.Add("Diambil", 140);
             lv.Columns.Add("Master", 90);
 
@@ -66,18 +67,21 @@ namespace HrisDeviceTool
                     Dictionary<string, bool> belum = new Dictionary<string, bool>();
                     bool selang = false;
                     string grup = "";
+                    List<string> isi = new List<string>();
                     foreach (VarianJari v in daftar)
                     {
                         string k = v.Id + "|" + v.Jari;
-                        if (k != grup) { grup = k; selang = !selang; }
+                        if (k != grup) { grup = k; selang = !selang; isi.Clear(); }
+                        if (!isi.Contains(v.Hash)) { isi.Add(v.Hash); }
+                        string huruf = ((char)('A' + Math.Min(isi.IndexOf(v.Hash), 25))).ToString();
                         if (!v.Selesai) { belum[k] = true; }
-                        ListViewItem it = new ListViewItem(new string[] { v.Id, v.Nama, v.Jari.ToString(), v.Mesin, v.Diambil, v.DipakaiMaster ? "dipakai" : "" });
+                        ListViewItem it = new ListViewItem(new string[] { v.Id, v.Nama, v.Jari.ToString(), v.Mesin, huruf, v.Diambil, v.DipakaiMaster ? "dipakai" : "" });
                         it.Tag = v;
                         if (selang) { it.BackColor = Color.FromArgb(238, 244, 251); }
                         lv.Items.Add(it);
                     }
                     lbl.Text = daftar.Count == 0 ? "Tidak ada jari yang berbeda antar mesin."
-                        : "Belum dipilih: " + belum.Count + " jari. Pilih satu baris (mesin yang jarinya paling dipercaya), lalu Jadikan master.\r\nHanya master di database yang berubah. Mesin tidak disentuh.";
+                        : "Belum dipilih: " + belum.Count + " jari. Pilih satu baris (mesin yang jarinya paling dipercaya), lalu Jadikan master. Huruf Isi yang sama = jarinya sama.\r\nHanya master di database yang berubah. Mesin tidak disentuh.";
                 }
             }
             catch (Exception ex) { Galat("Gagal membaca: " + ex.Message); }

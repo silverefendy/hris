@@ -204,7 +204,7 @@ frappe.pages["payroll-summary"].on_page_load = function (wrapper) {
             $body.html("<p class='text-muted'>" + __("Pilih Periode Gaji.") + "</p>");
             return;
         }
-        if (f.mode.get_value() === "Per Tanggal" && !f.tanggal.get_value()) {
+        if (f.mode.get_value() !== "Per Periode" && !f.tanggal.get_value()) {
             $body.html("<p class='text-muted'>" + __("Pilih Tanggal.") + "</p>");
             return;
         }

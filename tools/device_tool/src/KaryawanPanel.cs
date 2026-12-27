@@ -245,10 +245,12 @@ namespace HrisDeviceTool
                     Cursor = Cursors.WaitCursor;
                     LaporanTemplateMaster lap = TemplateMaster.Hitung(c, kunci);
                     HasilTemplateMaster coba = TemplateMaster.Terapkan(c, lap, kunci, false);
+                    Dictionary<string, bool> dipilih = new Dictionary<string, bool>();
+                    foreach (VarianJari v in PilihJari.Daftar(c, lap)) { if (v.Selesai) { dipilih[v.Id + "|" + v.Jari] = true; } }
                     Cursor = Cursors.Default;
                     string info = "Jari baru: " + coba.Ditambah + "\r\nSudah ada dan sama: " + coba.TanpaPerubahan
                         + "\r\nSudah ada tapi beda (tidak ditimpa): " + coba.Dilewati
-                        + "\r\nBeda antar mesin (dilewati): " + lap.DaftarBeda.Count
+                        + "\r\nBeda antar mesin (dilewati): " + lap.DaftarBeda.Count + ", sudah dipilih manual: " + dipilih.Count
                         + "\r\nTidak bisa dibuka: " + lap.TidakBisaDibuka;
                     if (coba.Ditambah == 0) { MessageBox.Show(this, "Tidak ada jari baru untuk dibackup.\r\n\r\n" + info, judul); return; }
                     if (MessageBox.Show(this, info + "\r\n\r\nSimpan ke master? Database dicadangkan dulu.", judul, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) { return; }

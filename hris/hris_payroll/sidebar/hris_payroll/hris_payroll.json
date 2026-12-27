@@ -7,17 +7,6 @@
  "idx": 0,
  "items": [
   {
-   "type": "Link",
-   "label": "Payroll Summary",
-   "child": 0,
-   "indent": 0,
-   "collapsible": 1,
-   "keep_closed": 0,
-   "show_arrow": 0,
-   "link_type": "Page",
-   "link_to": "payroll-summary"
-  },
-  {
    "type": "Section Break",
    "label": "Proses Gaji",
    "child": 0,
@@ -47,6 +36,17 @@
    "show_arrow": 0,
    "link_type": "DocType",
    "link_to": "HRIS Payroll Slip"
+  },
+  {
+   "type": "Link",
+   "label": "Payroll Summary",
+   "child": 1,
+   "indent": 0,
+   "collapsible": 1,
+   "keep_closed": 0,
+   "show_arrow": 0,
+   "link_type": "Page",
+   "link_to": "payroll-summary"
   },
   {
    "type": "Section Break",
@@ -208,7 +208,7 @@
    "link_to": "HRIS PPh21 Pasal17 Rate"
   }
  ],
- "modified": "2026-12-25 18:00:00.000000",
+ "modified": "2026-12-27 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "HRIS Payroll",
  "name": "HRIS Payroll",
