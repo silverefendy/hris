@@ -13,7 +13,7 @@ HRIS_ROLES = (
 )
 
 # Definisi disalin dari server yang sudah berjalan (bukan ditebak).
-# attendance_device_id adalah field standar HRMS, jadi tidak dibuat di sini.
+# attendance_device_id adalah field bawaan Employee ERPNext, jadi tidak dibuat di sini.
 EMPLOYEE_FIELDS = [
 	{
 		"fieldname": "hris_employee_group",

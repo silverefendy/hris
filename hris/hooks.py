@@ -264,7 +264,7 @@ app_license = "mit"
 
 
 # --- HRIS: dependensi dan setup ---
-required_apps = ["frappe", "erpnext", "hrms"]
+required_apps = ["frappe", "erpnext"]
 
 after_install = "hris.setup.install.after_install"
 after_migrate = [
