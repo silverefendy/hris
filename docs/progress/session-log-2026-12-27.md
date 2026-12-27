@@ -39,3 +39,6 @@ Perbaikan di atas menunggu diterapkan dan diuji.
 - `uji_department_sync` dan `uji_hris_department`: gagal hanya karena sisa department uji `ZZ UJI GR - CML` di site uji (asal belum diketahui).
 - `uji_saldo_cuti` C12: cacat uji di akhir tahun. Cuti uji jatuh di 2027, saldo pembanding 2026. Uji diperbaiki; kode aplikasi tidak berubah.
 - Uji ulang 21:35-21:37 setelah sisa department uji dihapus: 102 SAMA, 0 BEDA, 0 ERROR, 2 BARU, 0 BARU-GAGAL, 1 UKUR. Patokan disimpan (104 modul).
+- Hari libur produksi 25 Des 2026, 1 dan 5 Jan 2027 ada (dicek 21:43).
+- HRD: sisa cuti habis akhir Maret. Ditulis rancangan, permintaan ke HRD, dan daftar uji asap. Belum ada perubahan kode.
+- 28 Des 05:41: Efendy merinci aturan cuti (perolehan tiap tanggal 26, hangus 27 Maret, masa kerja 12 bulan, cuti bersama Lebaran). Rancangan diperbarui.

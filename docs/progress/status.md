@@ -56,21 +56,22 @@ Sidebar berkelompok, jatah cuti, dan laporan 25 Des sudah di produksi dan lolos 
 | Ubah nama di mesin asli (K3) | Belum dilaporkan | IT |
 | Gaji per karyawan | HRIS Employee Pay 0; menunggu data HRD | HRD |
 | Format slip gaji | Menunggu tinjauan cetak | HRD, IT |
-| Uji asap dan per peran produksi | Belum dilaporkan | IT |
+| Uji asap dan per peran produksi | Daftar uji siap ([uji-asap-produksi.md](../operations/uji-asap-produksi.md)); belum dijalankan | IT |
+| Aturan cuti: perolehan bulanan, Lebaran, hangus Maret | [Rancangan](../business/rancangan-sisa-cuti-maret.md) menunggu jawaban HRD dan persetujuan | HRD, Efendy |
 | Uji restore cadangan, reboot VPS | Belum | IT |
 | Uninstall HRMS dari site | Ditunda; langkah 1 (`required_apps`) sudah di-pull dan migrate site uji tanpa error | IT |
 | Keamanan | Tinjau akun, kata sandi, dan akses | IT |
 | PPh 21, wajah | Ditunda | Efendy, HRD |
 | Keputusan terbuka | Payroll Manager, satu atau dua bench, lisensi dan merek, nasib `test.local` | Efendy, HRD |
 
-Cuti bersama tidak dipakai perusahaan (5 Des), sehingga bukan lagi pekerjaan tertunda.
+Cuti bersama hanya dipakai saat Lebaran (koreksi 28 Des atas catatan 5 Des).
 
 ## 5. Langkah berikutnya
 
-1. Cek kesiapan pergantian tahun: hari libur Januari 2027 di produksi.
-2. Jalankan CI manual sekali untuk mencoba instalasi tanpa HRMS.
-3. Minta data Employee Pay ke HRD.
-4. Uji asap dan per peran di produksi.
+1. Kirim [pertanyaan dan permintaan data](../operations/permintaan-ke-hrd-2026-12-27.md) ke HRD.
+2. Uji asap dan per peran di produksi.
+3. Jalankan CI manual sekali untuk mencoba instalasi tanpa HRMS.
+4. Setelah HRD menjawab: setujui rancangan sisa cuti.
 
 ## 6. Catatan verifikasi
 
