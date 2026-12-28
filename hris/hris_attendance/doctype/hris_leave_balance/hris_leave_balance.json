@@ -163,7 +163,8 @@
    "create": 1,
    "delete": 1,
    "export": 1,
-   "report": 1
+   "report": 1,
+   "import": 1
   },
   {
    "role": "HRIS Manager",
@@ -172,7 +173,8 @@
    "create": 1,
    "delete": 1,
    "export": 1,
-   "report": 1
+   "report": 1,
+   "import": 1
   },
   {
    "role": "HRIS Direksi",
@@ -181,7 +183,8 @@
    "create": 1,
    "delete": 1,
    "export": 1,
-   "report": 1
+   "report": 1,
+   "import": 1
   },
   {
    "role": "System Manager",
@@ -190,7 +193,8 @@
    "create": 1,
    "delete": 1,
    "export": 1,
-   "report": 1
+   "report": 1,
+   "import": 1
   },
   {
    "role": "HRIS Payroll Manager",
@@ -213,5 +217,6 @@
  "autoname": "format:HLB-{employee}-{year}",
  "naming_rule": "Expression",
  "title_field": "employee_name",
- "modified": "2026-12-28 12:00:00.000000"
+ "modified": "2026-12-28 15:00:00.000000",
+ "allow_import": 1
 }

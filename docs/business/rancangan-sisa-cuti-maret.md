@@ -1,5 +1,7 @@
 # Rancangan: perolehan bulanan, cuti Lebaran, dan hangus di Maret
 
+> Sudah diganti oleh [aturan-cuti.md](aturan-cuti.md) (28 Desember 2026).
+
 Status: **usulan, belum disetujui, belum ada kode.** Diperbarui 28 Desember 2026.
 
 ## 1. Aturan yang disampaikan Efendy (28 Desember)

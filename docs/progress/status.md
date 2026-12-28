@@ -1,6 +1,6 @@
 # Status Proyek
 
-Diperbarui: 27 Desember 2026. Ringkasan kondisi terkini. Rincian sesi: [session-log-2026-12-27.md](session-log-2026-12-27.md), [session-log-2026-12-25.md](session-log-2026-12-25.md), [serah-terima-2026-12-25.md](serah-terima-2026-12-25.md). Versi sebelumnya ada di riwayat git berkas ini.
+Diperbarui: 28 Desember 2026 (cuti: lihat [session-log-2026-12-28.md](session-log-2026-12-28.md)). Ringkasan kondisi terkini. Rincian sesi: [session-log-2026-12-27.md](session-log-2026-12-27.md), [session-log-2026-12-25.md](session-log-2026-12-25.md), [serah-terima-2026-12-25.md](serah-terima-2026-12-25.md). Versi sebelumnya ada di riwayat git berkas ini.
 
 Rujukan: [go-live.md](go-live.md) (migrasi K-102), [../operations/go-live-infrastruktur-erp.md](../operations/go-live-infrastruktur-erp.md), [../decisions/README.md](../decisions/README.md).
 
@@ -57,7 +57,7 @@ Sidebar berkelompok, jatah cuti, dan laporan 25 Des sudah di produksi dan lolos 
 | Gaji per karyawan | HRIS Employee Pay 0; menunggu data HRD | HRD |
 | Format slip gaji | Menunggu tinjauan cetak | HRD, IT |
 | Uji asap dan per peran produksi | Daftar uji siap ([uji-asap-produksi.md](../operations/uji-asap-produksi.md)); belum dijalankan | IT |
-| Aturan cuti: perolehan bulanan, Lebaran, hangus Maret | [Rancangan](../business/rancangan-sisa-cuti-maret.md) menunggu jawaban HRD dan persetujuan | HRD, Efendy |
+| Aturan cuti: perolehan bulanan, Lebaran, hangus Maret | Tahap 1 selesai di site uji, saklar mati ([aturan](../business/aturan-cuti.md)); tahap 2 dan data HRD tertunda | HRD, Efendy |
 | Uji restore cadangan, reboot VPS | Belum | IT |
 | Uninstall HRMS dari site | Ditunda; langkah 1 (`required_apps`) sudah di-pull dan migrate site uji tanpa error | IT |
 | Keamanan | Tinjau akun, kata sandi, dan akses | IT |
