@@ -87,6 +87,14 @@ def cuti_bersama(employee, tahun):
             hasil.append(frappe._dict(sumber=cl.name, judul=cl.title, dari=getdate(cl.from_date),
                                       sampai=getdate(cl.to_date), hari=int(cl.days),
                                       status="Terpakai" if getdate(cl.to_date) < getdate(today()) else "Ditahan"))
+    if hasil and aturan(tahun):
+        # Tahap 2: per tanggal, dan hari yang karyawannya masuk tidak memotong jatah.
+        from hris.hris_attendance.services.cuti_lebaran import tanggal_dipakai
+
+        for c in hasil:
+            c.tanggal = tanggal_dipakai(frappe.get_doc("HRIS Collective Leave", c.sumber), emp.get("erpnext_employee"))
+            c.hari = len(c.tanggal)
+        hasil = [c for c in hasil if c.hari]
     return hasil
 
 
@@ -108,6 +116,8 @@ def hari_cuti(employee, tahun):
         for w in frappe.get_all("HRIS Working Hour", filters={"employee": erp, "work_date": ["between", [a, b]]},
                                 fields=["work_date", "absence_note", "status"]):
             wh[getdate(w.work_date)] = w
+    # Hari cuti bersama tidak dihitung dua kali dari Leave Request.
+    bersama = {t for c in cuti_bersama(employee, tahun) for t in (c.get("tanggal") or [])}
     hasil = []
     for lr in lrs:
         d, akhir = max(getdate(lr.from_date), a), min(getdate(lr.to_date), b)
@@ -122,7 +132,7 @@ def hari_cuti(employee, tahun):
                     st = "Dilepas"
             else:
                 st = "Ditahan" if (not erp or _hari_kerja_jadwal(erp, d)) else None
-            if st:
+            if st and d not in bersama:
                 hasil.append(frappe._dict(tanggal=d, sumber=lr.name, status=st))
             d = add_days(d, 1)
     return hasil
@@ -164,7 +174,7 @@ def _pemakaian(employee, tahun, kecuali=None):
     """Satu tanggal per hari cuti: Cuti Bersama + Leave Request (Terpakai dan Ditahan)."""
     hasil = []
     for c in cuti_bersama(employee, tahun):
-        hasil += [c.dari] * c.hari
+        hasil += c.get("tanggal") or [c.dari] * c.hari
     hasil += [getdate(h.tanggal) for h in hari_cuti(employee, tahun)
               if h.sumber != kecuali and h.status in ("Terpakai", "Ditahan")]
     return hasil
@@ -277,10 +287,11 @@ def _tanggal_perkiraan(doc):
         for w in frappe.get_all("HRIS Working Hour", filters={"employee": erp, "work_date": ["between", [a, b]]},
                                 fields=["work_date", "status"]):
             wh[getdate(w.work_date)] = w.status
+    bersama = {t for c in cuti_bersama(doc.employee, a.year) for t in (c.get("tanggal") or [])}
     n, d = [], a
     while d <= b:
         st = wh.get(d)
-        if st == "Tidak Hadir" or (st is None and (not erp or _hari_kerja_jadwal(erp, d))):
+        if d not in bersama and (st == "Tidak Hadir" or (st is None and (not erp or _hari_kerja_jadwal(erp, d)))):
             n.append(d)
         d = add_days(d, 1)
     return n

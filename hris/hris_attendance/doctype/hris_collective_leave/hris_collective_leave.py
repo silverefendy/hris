@@ -23,3 +23,12 @@ class HRISCollectiveLeave(Document):
         self.db_set("affected_count", n)
         frappe.msgprint(_("{0} karyawan aktif terkena; saldo cuti tahunan {1} berkurang {2} hari.").format(
             n, self.year, self.days))
+        self._terapkan("terapkan")
+
+    def on_cancel(self):
+        self._terapkan("batalkan")
+
+    def _terapkan(self, aksi):
+        from hris.hris_attendance.services import cuti_lebaran
+
+        cuti_lebaran.jalankan(self.name, aksi)

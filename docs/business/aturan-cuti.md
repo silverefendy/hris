@@ -12,7 +12,7 @@ Diperbarui: 28 Desember 2026.
 | 4 | Belum 12 bulan bekerja: tidak ada cuti | Ada |
 | 5 | Sesudah 12 bulan: mulai dari 1, bukan langsung 12 | Ada |
 | 6 | Cuti bersama (hanya Lebaran) memotong saldo | Ada |
-| 7 | Melebihi saldo: potong gaji | Cuti biasa ada; Lebaran menunggu tahap 2 |
+| 7 | Melebihi saldo: potong gaji | Ada (cuti biasa dan Lebaran) |
 | 8 | Saldo minus: tersedia sebagai saklar, awalnya mati | Ada |
 
 Berlaku untuk karyawan Bulanan dan Harian. Saldo dinilai pada **tanggal cuti**.
@@ -36,5 +36,8 @@ Sesudah tahun mulai, sisa lama dihitung otomatis selama semua cuti tercatat di H
 - Kolom Sisa = saldo hari ini dikurangi cuti disetujui yang belum terjadi (tidak di bawah nol).
 - Dokumen Saldo Cuti tidak dibuat otomatis; laporan Saldo Cuti tetap menghitung semua karyawan.
 
-## Tahap 2 (belum dibuat)
-Potong gaji cuti Lebaran bila saldo tidak cukup.
+## Cuti bersama Lebaran (tahap 2)
+- Tanggal cuti bersama jangan dimasukkan ke Hari Libur; Hari Libur hanya untuk tanggal merah.
+- Hari kerja tanpa tap dalam rentang diisi Cuti; yang melebihi saldo dipotong gaji.
+- Karyawan yang masuk tidak dipotong saldonya.
+- Tombol "Terapkan Ulang ke Absensi" menghitung ulang, misalnya sesudah sisa cuti diimpor.

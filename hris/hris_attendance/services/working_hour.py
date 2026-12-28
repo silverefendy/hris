@@ -212,6 +212,12 @@ def _signature(doc):
 	return (str(doc.check_in), str(doc.check_out), str(doc.status))
 
 
+def _cuti_bersama(employee, day):
+	from hris.hris_attendance.services.cuti_lebaran import cari
+
+	return cari(employee, day)
+
+
 def calculate_working_hour(employee, work_date):
 	day = getdate(work_date)
 	from hris.hris_payroll.services.period_lock import is_locked
@@ -353,7 +359,8 @@ def calculate_working_hour(employee, work_date):
 		return {"name": None, "status": doc.status, "skipped": 1}
 
 	# Harian: hari Tidak Hadir tidak perlu dokumen (tidak digaji). Dokumen yang sudah ada tetap diperbarui.
-	if frappe.conf.get("hris_skip_harian_absen", 0) and not name and doc.status == "Tidak Hadir":
+	if frappe.conf.get("hris_skip_harian_absen", 0) and not name and doc.status == "Tidak Hadir" \
+			and not _cuti_bersama(employee, day):
 		from hris.hris_payroll.services.pay_type import pay_type_on
 
 		if pay_type_on(employee, day) == "Harian":

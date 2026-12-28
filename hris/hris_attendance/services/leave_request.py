@@ -250,6 +250,9 @@ def isi_dari_cuti(wh, method=None):
         (wh.employee, wh.work_date, wh.work_date),
     )
     if not rows:
+        from hris.hris_attendance.services import cuti_lebaran
+
+        cuti_lebaran.isi(wh)
         return
     lr = frappe.get_doc("HRIS Leave Request", rows[0][0])
     potret = json.loads(lr.restore_data or "{}")
