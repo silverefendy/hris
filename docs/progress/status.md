@@ -57,7 +57,7 @@ Sidebar berkelompok, jatah cuti, dan laporan 25 Des sudah di produksi dan lolos 
 | Gaji per karyawan | HRIS Employee Pay 0; menunggu data HRD | HRD |
 | Format slip gaji | Menunggu tinjauan cetak | HRD, IT |
 | Uji asap dan per peran produksi | Daftar uji siap ([uji-asap-produksi.md](../operations/uji-asap-produksi.md)); belum dijalankan | IT |
-| Aturan cuti: perolehan bulanan, Lebaran, hangus Maret | Tahap 1 selesai di site uji, saklar mati ([aturan](../business/aturan-cuti.md)); tahap 2 dan data HRD tertunda | HRD, Efendy |
+| Aturan cuti: perolehan bulanan, Lebaran, hangus Maret | Tahap 1 dan 2 selesai di site uji, saklar mati ([aturan](../business/aturan-cuti.md)); data HRD dan produksi tertunda | HRD, Efendy |
 | Uji restore cadangan, reboot VPS | Belum | IT |
 | Uninstall HRMS dari site | Ditunda; langkah 1 (`required_apps`) sudah di-pull dan migrate site uji tanpa error | IT |
 | Keamanan | Tinjau akun, kata sandi, dan akses | IT |
