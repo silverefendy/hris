@@ -133,7 +133,8 @@
    "fieldname": "employee_number",
    "fieldtype": "Data",
    "label": "Employee Number",
-   "read_only": 1
+   "read_only": 1,
+   "in_standard_filter": 1
   },
   {
    "fieldname": "punch_role",
@@ -228,7 +229,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-10-31 07:00:00.000000",
+ "modified": "2026-12-28 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "HRIS Attendance",
  "name": "HRIS Raw Log",
@@ -275,7 +276,7 @@
    "read": 1
   }
  ],
- "search_fields": "device_user_id,employee_name",
+ "search_fields": "device_user_id,employee_name,employee_number",
  "sort_field": "punch_time",
  "sort_order": "DESC",
  "states": [],

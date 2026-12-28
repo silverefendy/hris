@@ -16,6 +16,15 @@ SOURCE_FIELDS = (
 REVIEW_FINAL = ("Disetujui", "Ditolak")
 
 
+def on_doctype_update():
+	for kolom, nama in (
+		(["employee", "punch_time"], "idx_employee_punch"),
+		(["punch_time"], "idx_punch_time"),
+		(["device", "punch_time"], "idx_device_punch"),
+	):
+		frappe.db.add_index("HRIS Raw Log", kolom, nama)
+
+
 class HRISRawLog(Document):
 	def autoname(self):
 		self.name, self.punch_key = build_raw_log_name(self.device, self.device_user_id, self.punch_time)

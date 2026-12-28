@@ -389,6 +389,8 @@ hris.wh.tombol_hapus = function (listview) {
 
 frappe.listview_settings["HRIS Working Hour"] = {
     add_fields: ["status", "review_status", "needs_review"],
+    // Bawaan: bulan berjalan. Hapus filter untuk melihat semua.
+    filters: [["work_date", "Timespan", "this month"]],
     get_indicator(doc) {
         const colors = {
             "Hadir": "green",

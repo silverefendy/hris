@@ -15,3 +15,6 @@ Regresi di site uji: 105 SAMA, 0 BEDA, 0 ERROR, 2 BARU, 1 UKUR; patokan 107 modu
 - Produksi: [../operations/go-live-cuti.md](../operations/go-live-cuti.md).
 
 Aturan: [../business/aturan-cuti.md](../business/aturan-cuti.md).
+
+## Optimasi data
+Index Raw Log (employee, waktu, mesin) dan tampilan daftar Working Hour/Raw Log. Pengurangan riwayat dan data mentah ditunda karena ukurannya masih kecil.
