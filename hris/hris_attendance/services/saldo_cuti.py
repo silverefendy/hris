@@ -12,7 +12,9 @@ Hari libur menurut jadwal atau Working Hour Libur/Tidak Terjadwal tidak dihitung
 """
 import frappe
 from frappe import _
-from frappe.utils import add_days, getdate, today
+from frappe.utils import add_days, cint, getdate, today
+
+from hris.hris_attendance.services import cuti_bertahap as cb
 
 JATAH_DEFAULT = 12
 TANDA = "Leave Request "
@@ -126,7 +128,95 @@ def hari_cuti(employee, tahun):
     return hasil
 
 
-def saldo(employee, tahun, kecuali=None, jatah_override=None):
+def aturan(tahun):
+    """Pengaturan cuti bertahap untuk `tahun`, atau None (pakai hitungan lama).
+
+    None bila: field belum di-migrate, saklar mati, atau tahun sebelum tahun mulai.
+    """
+    meta = frappe.get_meta("HRIS Attendance Settings")
+    if not meta.has_field("annual_leave_accrual_enabled"):
+        return None
+    if not frappe.get_meta("HRIS Leave Balance").has_field("carry_manual"):
+        return None
+
+    def nilai(field, bawaan=0):
+        return cint(frappe.db.get_single_value("HRIS Attendance Settings", field)) or bawaan
+
+    if not nilai("annual_leave_accrual_enabled"):
+        return None
+    a = frappe._dict(
+        mulai=nilai("annual_leave_start_year", 2027),
+        hari=nilai("annual_leave_accrual_day", 26),
+        batas_hari=nilai("annual_leave_carry_day", 26),
+        batas_bulan=nilai("annual_leave_carry_month", 3),
+        masa=nilai("annual_leave_min_months", 12),
+        minus=nilai("annual_leave_allow_negative"),
+    )
+    return a if int(tahun) >= a.mulai else None
+
+
+def tanggal_gabung(employee):
+    v = frappe.db.get_value("HRIS Employee", employee, "date_of_joining")
+    return getdate(v) if v else None
+
+
+def _pemakaian(employee, tahun, kecuali=None):
+    """Satu tanggal per hari cuti: Cuti Bersama + Leave Request (Terpakai dan Ditahan)."""
+    hasil = []
+    for c in cuti_bersama(employee, tahun):
+        hasil += [c.dari] * c.hari
+    hasil += [getdate(h.tanggal) for h in hari_cuti(employee, tahun)
+              if h.sumber != kecuali and h.status in ("Terpakai", "Ditahan")]
+    return hasil
+
+
+def _konteks(employee, tahun, a, maks=None, manual=None):
+    """Bahan hitungan satu tahun: tanggal perolehan, batas hangus, maksimal, sisa lama."""
+    tahun = int(tahun)
+    return frappe._dict(
+        perolehan=cb.tanggal_perolehan(tahun, tanggal_gabung(employee), a.hari, a.masa),
+        batas=cb.tanggal_aman(tahun, a.batas_bulan, a.batas_hari),
+        maks=int(maks) if maks is not None else jatah(employee, tahun),
+        lama=sisa_lama(employee, tahun, a, manual),
+    )
+
+
+def sisa_lama(employee, tahun, a, manual=None):
+    """Sisa tahun lalu. Manual bila dicentang; otomatis hanya sesudah tahun mulai."""
+    tahun = int(tahun)
+    if manual is None:
+        manual = frappe.db.get_value("HRIS Leave Balance", {"employee": employee, "year": tahun},
+                                     ["carry_manual", "carry_opening"]) or (0, 0)
+    if cint(manual[0]):
+        return cint(manual[1])
+    if tahun <= a.mulai:
+        return 0
+    k = _konteks(employee, tahun - 1, a)
+    _lp, baru, _k = cb.simulasi(_pemakaian(employee, tahun - 1), k.perolehan, k.maks, k.lama, k.batas, a.minus)
+    akhir = cb.tanggal_aman(tahun - 1, 12, 31)
+    return max(0, cb.akrual(k.perolehan, akhir, k.maks) - baru)
+
+
+def _lengkapi_bertahap(s, employee, tahun, a, kecuali, manual, per):
+    """Timpa jatah dan sisa pada hasil saldo() memakai aturan bertahap."""
+    tahun = int(tahun)
+    awal, akhir = cb.tanggal_aman(tahun, 1, 1), cb.tanggal_aman(tahun, 12, 31)
+    per = min(max(getdate(per or today()), awal), akhir)
+    k = _konteks(employee, tahun, a, s.jatah, manual)
+    pakai = _pemakaian(employee, tahun, kecuali)
+    lama_pakai, _b, kurang = cb.simulasi(pakai, k.perolehan, k.maks, k.lama, k.batas, a.minus)
+    lp, bp, _k = cb.simulasi([t for t in pakai if t <= per], k.perolehan, k.maks, k.lama, k.batas, a.minus)
+    akr = cb.akrual(k.perolehan, per, k.maks)
+    nanti = len([t for t in pakai if t > per])
+    sisa = (k.lama - lp if per <= k.batas else 0) + akr - bp - nanti
+    s.update(bertahap=1, akrual=akr, lama=k.lama, lama_terpakai=lama_pakai,
+             hangus=max(0, k.lama - lama_pakai) if per > k.batas else 0, kurang=len(kurang),
+             sisa=sisa if a.minus else max(0, sisa),
+             tanpa_gabung=0 if tanggal_gabung(employee) else 1)
+    return s
+
+
+def saldo(employee, tahun, kecuali=None, jatah_override=None, manual=None, per=None):
     """_dict(jatah, terpakai, ditahan, sisa, rincian=[baris HRIS Leave Balance Item])."""
     j = int(jatah_override) if jatah_override is not None else jatah(employee, tahun)
     rincian, terpakai, ditahan = [], 0, 0
@@ -152,19 +242,32 @@ def saldo(employee, tahun, kecuali=None, jatah_override=None):
             terpakai += len(tgl)
         elif st == "Ditahan":
             ditahan += len(tgl)
-    return frappe._dict(jatah=j, terpakai=terpakai, ditahan=ditahan, sisa=j - terpakai - ditahan, rincian=rincian)
+    s = frappe._dict(jatah=j, terpakai=terpakai, ditahan=ditahan, sisa=j - terpakai - ditahan, rincian=rincian)
+    a = aturan(tahun)
+    return _lengkapi_bertahap(s, employee, tahun, a, kecuali, manual, per) if a else s
 
 
 def habis(employee, tanggal):
     """1 bila jatah sudah habis sebelum tanggal ini (urutan menurut tanggal cuti)."""
     tgl = getdate(tanggal)
     th = tgl.year
+    a = aturan(th)
+    if a:
+        if a.minus:
+            return 0
+        k = _konteks(employee, th, a)
+        sisa = cb.tersedia(_pemakaian(employee, th), k.perolehan, k.maks, k.lama, k.batas, tgl)
+        return 1 if sisa <= 0 else 0
     pakai = sum(c.hari for c in cuti_bersama(employee, th))
     pakai += len([h for h in hari_cuti(employee, th) if h.status in ("Terpakai", "Ditahan") and h.tanggal < tgl])
     return 1 if pakai >= jatah(employee, th) else 0
 
 
 def perkiraan_hari(doc):
+    return len(_tanggal_perkiraan(doc))
+
+
+def _tanggal_perkiraan(doc):
     """Hari kerja yang akan memakai jatah dari satu Leave Request (tahun dari from_date)."""
     erp = frappe.db.get_value("HRIS Employee", doc.employee, "erpnext_employee")
     a = getdate(doc.from_date)
@@ -174,16 +277,43 @@ def perkiraan_hari(doc):
         for w in frappe.get_all("HRIS Working Hour", filters={"employee": erp, "work_date": ["between", [a, b]]},
                                 fields=["work_date", "status"]):
             wh[getdate(w.work_date)] = w.status
-    n, d = 0, a
+    n, d = [], a
     while d <= b:
         st = wh.get(d)
         if st == "Tidak Hadir" or (st is None and (not erp or _hari_kerja_jadwal(erp, d))):
-            n += 1
+            n.append(d)
         d = add_days(d, 1)
     return n
 
 
 def ringkas_lr(doc):
+    tahun = getdate(doc.from_date).year
+    a = aturan(tahun)
+    if a:
+        _ringkas_bertahap(doc, tahun, a)
+        return
     s = saldo(doc.employee, getdate(doc.from_date).year, kecuali=doc.name)
     doc.annual_balance_before = s.sisa
     doc.annual_balance_after = s.sisa - perkiraan_hari(doc)
+
+
+def _ringkas_bertahap(doc, tahun, a):
+    """Sisa dinilai pada tanggal cuti. Nilai "sesudah" negatif = jumlah hari potong gaji."""
+    if not tanggal_gabung(doc.employee) and doc.status != "Ditolak":
+        frappe.throw(_("Tanggal Bergabung karyawan {0} masih kosong. Lengkapi di HRIS Employee "
+                       "sebelum mengajukan cuti tahunan.").format(doc.employee))
+    k = _konteks(doc.employee, tahun, a)
+    pakai = _pemakaian(doc.employee, tahun, kecuali=doc.name)
+    baru = [getdate(t) for t in _tanggal_perkiraan(doc)]
+    sebelum = cb.tersedia(pakai, k.perolehan, k.maks, k.lama, k.batas, getdate(doc.from_date), a.minus)
+    kurang = lambda x: len(cb.simulasi(x, k.perolehan, k.maks, k.lama, k.batas, a.minus)[2])  # noqa: E731
+    tambahan = kurang(pakai + baru) - kurang(pakai)
+    doc.annual_balance_before = sebelum
+    if tambahan > 0:
+        doc.annual_balance_after = -tambahan
+    elif baru:
+        besok = add_days(max(baru), 1)
+        doc.annual_balance_after = cb.tersedia(pakai + baru, k.perolehan, k.maks, k.lama, k.batas,
+                                               getdate(besok), a.minus)
+    else:
+        doc.annual_balance_after = sebelum

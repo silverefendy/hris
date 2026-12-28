@@ -13,6 +13,12 @@
   "note",
   "col1",
   "allocated",
+  "carry_manual",
+  "carry_opening",
+  "accrued",
+  "carry_used",
+  "carry_expired",
+  "unpaid",
   "used",
   "held",
   "remaining",
@@ -60,11 +66,48 @@
   {
    "fieldname": "allocated",
    "fieldtype": "Int",
-   "label": "Jatah (hari)",
+   "label": "Jatah Maksimal Setahun (hari)",
    "default": "12",
    "reqd": 1,
    "in_list_view": 1,
-   "description": "SEMENTARA 12 hari, sisa hangus akhir tahun. Pembagian jatah menunggu konfirmasi HRD."
+   "description": "Batas akrual satu tahun."
+  },
+  {
+   "default": "0",
+   "fieldname": "carry_manual",
+   "fieldtype": "Check",
+   "label": "Sisa Tahun Lalu Diisi Manual",
+   "description": "Centang untuk mengisi angka dari HRD."
+  },
+  {
+   "fieldname": "carry_opening",
+   "fieldtype": "Int",
+   "label": "Sisa Tahun Lalu (hari)",
+   "read_only_depends_on": "eval:!doc.carry_manual"
+  },
+  {
+   "fieldname": "accrued",
+   "fieldtype": "Int",
+   "label": "Akrual (hari)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "carry_used",
+   "fieldtype": "Int",
+   "label": "Sisa Lama Terpakai (hari)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "carry_expired",
+   "fieldtype": "Int",
+   "label": "Sisa Lama Hangus (hari)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unpaid",
+   "fieldtype": "Int",
+   "label": "Melebihi Saldo (hari)",
+   "read_only": 1
   },
   {
    "fieldname": "used",
@@ -169,5 +212,6 @@
  "track_changes": 1,
  "autoname": "format:HLB-{employee}-{year}",
  "naming_rule": "Expression",
- "title_field": "employee_name"
+ "title_field": "employee_name",
+ "modified": "2026-12-28 12:00:00.000000"
 }

@@ -87,6 +87,9 @@ jalankan = run
 
 
 def _uji():
+    if frappe.get_meta("HRIS Attendance Settings").has_field("annual_leave_accrual_enabled"):
+        # Uji ini memeriksa hitungan lama; di-rollback di akhir.
+        frappe.db.set_single_value("HRIS Attendance Settings", "annual_leave_accrual_enabled", 0)
     dua = cari_dua_hari()
     cek("C1", "ada karyawan dengan 2 hari Tidak Hadir dalam satu tahun tanpa cuti", dua is not None,
         dua and [str(x.work_date) for x in dua])
