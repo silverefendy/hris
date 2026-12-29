@@ -510,7 +510,7 @@ namespace HrisDeviceTool
             Retensi ret = Retensi.Muat(st.DataDir);
             NumericUpDown nKirim = Angka(simpan, "Salinan CSV yang sudah di-Push, pindah ke tempat sampah setelah (hari, 0 = tidak pernah)", 46, 0, ret.HariKirim);
             NumericUpDown nSampah = Angka(simpan, "Isi tempat sampah terhapus permanen setelah (hari)", 106, 1, ret.HariSampah);
-            NumericUpDown nCadang = Angka(simpan, "Cadangan database otomatis disimpan (hari, 0 = selamanya). Yang terbaru selalu disimpan.", 166, 0, ret.HariCadangan);
+            NumericUpDown nCadang = Angka(simpan, "Cadangan database otomatis disimpan (hari, 0 = selamanya). Yang terbaru selalu disimpan, maks. 10.", 166, 0, ret.HariCadangan);
             Label lblRet = Lbl(ret.Aktif ? "Pembersihan otomatis aktif, dijalankan saat aplikasi dibuka." : "Belum aktif. Klik Save untuk mengaktifkan.", 20, 272);
             simpan.Controls.Add(Btn("Save", 20, 232, 100, delegate
             {

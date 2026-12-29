@@ -50,7 +50,7 @@ namespace HrisDeviceTool
             int n = 0;
             for (int i = 1; i < ada.Length; i++)
             {
-                if (ada[i].LastWriteTime.AddDays(HariCadangan) > DateTime.Now) { continue; }
+                if (ada[i].LastWriteTime.AddDays(HariCadangan) > DateTime.Now && (i < 10 || ada[i].LastWriteTime.AddDays(1) > DateTime.Now)) { continue; }
                 try { ada[i].Delete(); n++; }
                 catch (IOException) { }
                 catch (UnauthorizedAccessException) { }
