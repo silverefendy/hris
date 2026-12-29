@@ -51,75 +51,93 @@ namespace HrisDeviceTool
         {
             Panel b1 = new Panel();
             b1.Dock = DockStyle.Top;
-            b1.Height = 34;
+            b1.Height = 36;
+            Panel b2 = new Panel();
+            b2.Dock = DockStyle.Top;
+            b2.Height = 92;
+            b2.Visible = false;
+
             b1.Controls.Add(Lbl("Dari", 0, 9));
             dtDari = Tgl(34, 5);
             b1.Controls.Add(dtDari);
             b1.Controls.Add(Lbl("Sampai", 160, 9));
             dtSampai = Tgl(210, 5);
             b1.Controls.Add(dtSampai);
-            b1.Controls.Add(Tbl("Bulan ini", 340, 90, delegate { Rentang(0); }));
-            b1.Controls.Add(Tbl("Bulan lalu", 436, 90, delegate { Rentang(1); }));
-            b1.Controls.Add(Tbl("7 hari terakhir", 532, 120, delegate { Rentang(2); }));
-            b1.Controls.Add(Tbl("Refresh", 658, 100, delegate { Muat(); }));
-            chkLibur = new CheckBox();
-            chkLibur.Text = "Sembunyikan libur";
-            chkLibur.AutoSize = true;
-            chkLibur.Checked = true;
-            chkLibur.Location = new Point(770, 8);
-            b1.Controls.Add(chkLibur);
-            chkAbsen = new CheckBox();
-            chkAbsen.Text = "Sembunyikan tidak hadir";
-            chkAbsen.AutoSize = true;
-            chkAbsen.Checked = true;
-            chkAbsen.Location = new Point(900, 8);
-            b1.Controls.Add(chkAbsen);
-            chkBelumTap = new CheckBox();
-            chkBelumTap.Text = "Sembunyikan belum ada tap";
-            chkBelumTap.AutoSize = true;
-            chkBelumTap.Checked = true;
-            chkBelumTap.Location = new Point(900, 30);
-            b1.Height = Math.Max(b1.Height, 56);
-            b1.Controls.Add(chkBelumTap);
-            b1.Controls.Add(Lbl("Department", 0, 36));
+            ContextMenuStrip mnuPeriode = new ContextMenuStrip();
+            mnuPeriode.Items.Add("Bulan ini", null, delegate { Rentang(0); });
+            mnuPeriode.Items.Add("Bulan lalu", null, delegate { Rentang(1); });
+            mnuPeriode.Items.Add("7 hari terakhir", null, delegate { Rentang(2); });
+            b1.Controls.Add(Tbl("Periode \u25BE", 332, 100, delegate (object o, EventArgs e) { mnuPeriode.Show((Control)o, 0, ((Control)o).Height); }));
+            b1.Controls.Add(Lbl("Cari", 446, 9));
+            txtCari = new TextBox();
+            txtCari.Location = new Point(480, 5);
+            txtCari.Width = 200;
+            b1.Controls.Add(txtCari);
+            Button tblFilter = Tbl("Filter \u25BE", 692, 100, delegate { b2.Visible = !b2.Visible; });
+            b1.Controls.Add(tblFilter);
+            b1.Controls.Add(Tbl("Refresh", 798, 90, delegate { Muat(); }));
+            b1.Controls.Add(Tbl("Export CSV", 894, 100, delegate { if (!Peran.Boleh("OnEksporLog")) return; AuditLog.Kat = "tarik-log"; Ekspor(); }));
+
+            b2.Controls.Add(Lbl("Mesin", 0, 9));
+            cmbMesin = new ComboBox();
+            cmbMesin.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbMesin.Location = new Point(85, 5);
+            cmbMesin.Width = 170;
+            b2.Controls.Add(cmbMesin);
+            chkNol = new CheckBox();
+            chkNol.Text = "Hanya yang tidak pernah tap";
+            chkNol.AutoSize = true;
+            chkNol.Location = new Point(270, 8);
+            b2.Controls.Add(chkNol);
+
+            b2.Controls.Add(Lbl("Department", 0, 39));
             cmbDept = new ComboBox();
             cmbDept.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbDept.Location = new Point(75, 32);
+            cmbDept.Location = new Point(85, 35);
             cmbDept.Width = 260;
             cmbDept.DropDownWidth = 420;
             cmbDept.Items.Add(SemuaDept);
             cmbDept.SelectedIndex = 0;
-            b1.Controls.Add(cmbDept);
-            b1.Controls.Add(Lbl("Grup (pola)", 350, 36));
+            b2.Controls.Add(cmbDept);
+            b2.Controls.Add(Lbl("Grup (pola)", 360, 39));
             cmbGrup = new ComboBox();
             cmbGrup.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbGrup.Location = new Point(430, 32);
+            cmbGrup.Location = new Point(440, 35);
             cmbGrup.Width = 220;
             cmbGrup.DropDownWidth = 320;
             cmbGrup.Items.Add(SemuaGrup);
             cmbGrup.SelectedIndex = 0;
-            b1.Controls.Add(cmbGrup);
+            b2.Controls.Add(cmbGrup);
 
-            Panel b2 = new Panel();
-            b2.Dock = DockStyle.Top;
-            b2.Height = 34;
-            b2.Controls.Add(Lbl("Mesin", 0, 9));
-            cmbMesin = new ComboBox();
-            cmbMesin.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbMesin.Location = new Point(45, 5);
-            cmbMesin.Width = 170;
-            b2.Controls.Add(cmbMesin);
-            b2.Controls.Add(Lbl("Cari", 230, 9));
-            txtCari = new TextBox();
-            txtCari.Location = new Point(265, 5);
-            txtCari.Width = 200;
-            b2.Controls.Add(txtCari);
-            chkNol = new CheckBox();
-            chkNol.Text = "Hanya yang tidak pernah tap";
-            chkNol.AutoSize = true;
-            chkNol.Location = new Point(480, 8);
-            b2.Controls.Add(chkNol);
-            b2.Controls.Add(Tbl("Export CSV", 700, 100, delegate { if (!Peran.Boleh("OnEksporLog")) return; AuditLog.Kat = "tarik-log"; Ekspor(); }));
+            b2.Controls.Add(Lbl("Tab Harian:", 0, 68));
+            chkLibur = new CheckBox();
+            chkLibur.Text = "Sembunyikan libur";
+            chkLibur.AutoSize = true;
+            chkLibur.Checked = true;
+            chkLibur.Location = new Point(85, 66);
+            b2.Controls.Add(chkLibur);
+            chkAbsen = new CheckBox();
+            chkAbsen.Text = "Sembunyikan tidak hadir";
+            chkAbsen.AutoSize = true;
+            chkAbsen.Checked = true;
+            chkAbsen.Location = new Point(240, 66);
+            b2.Controls.Add(chkAbsen);
+            chkBelumTap = new CheckBox();
+            chkBelumTap.Text = "Sembunyikan belum ada tap";
+            chkBelumTap.AutoSize = true;
+            chkBelumTap.Checked = true;
+            chkBelumTap.Location = new Point(420, 66);
+            b2.Controls.Add(chkBelumTap);
+
+            EventHandler hitungFilter = delegate
+            {
+                int n = (cmbMesin.SelectedIndex > 0 ? 1 : 0) + (cmbDept.SelectedIndex > 0 ? 1 : 0) + (cmbGrup.SelectedIndex > 0 ? 1 : 0) + (chkNol.Checked ? 1 : 0);
+                tblFilter.Text = n > 0 ? "Filter (" + n + ") \u25BE" : "Filter \u25BE";
+            };
+            cmbMesin.SelectedIndexChanged += hitungFilter;
+            cmbDept.SelectedIndexChanged += hitungFilter;
+            cmbGrup.SelectedIndexChanged += hitungFilter;
+            chkNol.CheckedChanged += hitungFilter;
 
             lblPeringatan = new Label();
             lblPeringatan.Dock = DockStyle.Top;
@@ -127,6 +145,8 @@ namespace HrisDeviceTool
             lblPeringatan.TextAlign = ContentAlignment.MiddleLeft;
             lblPeringatan.AutoEllipsis = true;
             lblPeringatan.UseMnemonic = false;
+            lblPeringatan.Cursor = Cursors.Hand;
+            lblPeringatan.Click += delegate { sub.SelectedIndex = 2; };
             lblInfo = new Label();
             lblInfo.Dock = DockStyle.Top;
             lblInfo.Height = 22;
@@ -291,7 +311,7 @@ namespace HrisDeviceTool
                         List<string> belum = LaporanLog.MesinBelumLengkap(status, mesin, sampai, DateTime.Now);
                         if (belum.Count > 0)
                         {
-                            lblPeringatan.Text = "Perhatian: log terbaru mesin " + string.Join(", ", belum.ToArray()) + " jauh sebelum akhir periode (belum ditarik?). Jumlah tap dan \"tidak pernah tap\" bisa kurang.";
+                            lblPeringatan.Text = belum.Count + " mesin belum ditarik sampai akhir periode. Klik di sini untuk melihat Status mesin.";
                             lblPeringatan.ForeColor = Color.Firebrick;
                         }
                         else
