@@ -214,8 +214,8 @@ namespace HrisDeviceTool
             chkLibur.CheckedChanged += delegate { if (sub.SelectedIndex == 3) { TampilHarian(); } };
             chkAbsen.CheckedChanged += delegate { if (sub.SelectedIndex == 3) { TampilHarian(); } };
             chkBelumTap.CheckedChanged += delegate { if (sub.SelectedIndex == 3) { TampilHarian(); } };
-            cmbDept.SelectedIndexChanged += delegate { if (!isiFilter && sub.SelectedIndex == 3) { TampilHarian(); } };
-            cmbGrup.SelectedIndexChanged += delegate { if (!isiFilter && sub.SelectedIndex == 3) { TampilHarian(); } };
+            cmbDept.SelectedIndexChanged += delegate { if (!isiFilter) { if (sub.SelectedIndex == 3) { TampilHarian(); } else { Tampil(); } } };
+            cmbGrup.SelectedIndexChanged += delegate { if (!isiFilter) { if (sub.SelectedIndex == 3) { TampilHarian(); } else { Tampil(); } } };
             sub.SelectedIndexChanged += delegate { if (sub.SelectedIndex == 3) { if (harianKotor) { MuatHarian(); } else { TampilHarian(); } } else { Tampil(); } };
         }
 
@@ -298,6 +298,8 @@ namespace HrisDeviceTool
                     string mesin = cmbMesin.SelectedIndex > 0 ? (string)cmbMesin.SelectedItem : null;
                     rincian = LaporanLog.Rincian(c, dari, sampai, mesin);
                     rekap = LaporanLog.Rekap(c, dari, sampai, mesin, orang);
+                    MuatPolaOrang(c);
+                    IsiFilterHarian();
                     stampMuat = StempelDb();
             harianKotor = true;
                     IsiStatus(status);
@@ -379,11 +381,12 @@ namespace HrisDeviceTool
         {
             string q = txtCari.Text.Trim();
             rincianTampil = new List<RincianTap>();
-            foreach (RincianTap t in rincian) { if (CocokOrang(t.Id, q)) rincianTampil.Add(t); }
+            foreach (RincianTap t in rincian) { if (LolosFilterHarian(t.Id) && CocokOrang(t.Id, q)) rincianTampil.Add(t); }
             rekapTampil = new List<RekapOrang>();
             foreach (RekapOrang x in rekap)
             {
                 if (chkNol.Checked && x.Tap != 0) continue;
+                if (!LolosFilterHarian(x.Id)) continue;
                 if (q.Length > 0 && !Ada(x.Id, q) && !Ada(x.Nama, q) && !Ada(x.Departemen, q)) continue;
                 rekapTampil.Add(x);
             }
@@ -506,14 +509,14 @@ namespace HrisDeviceTool
             bool kosongDept = false;
             bool kosongGrup = false;
             HashSet<string> sudah = new HashSet<string>(StringComparer.Ordinal);
-            foreach (BarisHarian bh in harian)
+            foreach (string idOrang in orang.Keys)
             {
-                if (!sudah.Add(bh.Id)) { continue; }
+                if (!sudah.Add(idOrang)) { continue; }
                 Karyawan k;
-                string d = orang.TryGetValue(bh.Id, out k) ? k.Departemen : "";
+                string d = orang.TryGetValue(idOrang, out k) ? k.Departemen : "";
                 if (string.IsNullOrEmpty(d)) { kosongDept = true; } else { dept[d] = true; }
                 string p;
-                if (polaOrang.TryGetValue(bh.Id, out p) && p.Length > 0) { grup[p] = true; } else { kosongGrup = true; }
+                if (polaOrang.TryGetValue(idOrang, out p) && p.Length > 0) { grup[p] = true; } else { kosongGrup = true; }
             }
             isiFilter = true;
             try
@@ -524,12 +527,12 @@ namespace HrisDeviceTool
             finally { isiFilter = false; }
         }
 
-        bool LolosFilterHarian(BarisHarian b)
+        bool LolosFilterHarian(string id)
         {
             if (cmbDept.SelectedIndex > 0)
             {
                 Karyawan k;
-                string d = orang.TryGetValue(b.Id, out k) ? k.Departemen : "";
+                string d = orang.TryGetValue(id, out k) ? k.Departemen : "";
                 if (d == null) { d = ""; }
                 string pilih = (string)cmbDept.SelectedItem;
                 bool cocok = pilih == TanpaDept ? d.Length == 0 : string.Equals(d, pilih, StringComparison.Ordinal);
@@ -538,7 +541,7 @@ namespace HrisDeviceTool
             if (cmbGrup.SelectedIndex > 0)
             {
                 string p;
-                bool ada = polaOrang.TryGetValue(b.Id, out p);
+                bool ada = polaOrang.TryGetValue(id, out p);
                 string pilih = (string)cmbGrup.SelectedItem;
                 bool cocok = pilih == TanpaGrup ? !ada : (ada && string.Equals(p, pilih, StringComparison.Ordinal));
                 if (!cocok) { return false; }
@@ -578,7 +581,7 @@ static string JamHarian(bool ada, DateTime w, DateTime tanggal)
             foreach (BarisHarian b in harian)
             {
                 string st = b.Hasil.Status;
-                if (!LolosFilterHarian(b)) continue;
+                if (!LolosFilterHarian(b.Id)) continue;
                 if (st == "Hadir") hadir++;
                 else if (st == "Tidak Lengkap") lengkap++;
                 else if (st == "Tidak Hadir") absen++;
