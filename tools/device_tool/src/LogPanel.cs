@@ -158,7 +158,7 @@ namespace HrisDeviceTool
             sub.Dock = DockStyle.Fill;
             TabPage t1 = new TabPage("Rincian");
             gRincian = Gaya.Tabel(new string[] { "ID", "Nama", "Departemen", "Waktu", "Mesin", "Verifikasi", "Status", "Workcode" },
-                new int[] { 50, 140, 100, 130, 90, 60, 50, 60 });
+                new int[] { 50, 140, 100, 130, 90, 90, 50, 60 });
             gRincian.Dock = DockStyle.Fill;
             DoubleBuf(gRincian);
             UrutAngka(gRincian, 0, 5, 6, 7);
@@ -184,6 +184,8 @@ namespace HrisDeviceTool
                 new int[] { 80, 50, 140, 100, 120, 80, 80, 90, 90, 55, 80, 120, 90, 280 });
             gHarian.Dock = DockStyle.Fill;
             DoubleBuf(gHarian);
+            gHarian.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            gHarian.ColumnHeadersHeight = 40;
             gHarian.AllowUserToAddRows = false;
             foreach (DataGridViewColumn kolom in gHarian.Columns) { kolom.SortMode = DataGridViewColumnSortMode.Programmatic; }
             gHarian.VirtualMode = true;
@@ -298,6 +300,7 @@ namespace HrisDeviceTool
                     string mesin = cmbMesin.SelectedIndex > 0 ? (string)cmbMesin.SelectedItem : null;
                     rincian = LaporanLog.Rincian(c, dari, sampai, mesin);
                     rekap = LaporanLog.Rekap(c, dari, sampai, mesin, orang);
+                    gRincian.Columns[6].Visible = false;
                     MuatPolaOrang(c);
                     IsiFilterHarian();
                     stampMuat = StempelDb();
@@ -344,6 +347,13 @@ namespace HrisDeviceTool
             foreach (StatusMesin s in status) { cmbMesin.Items.Add(s.Mesin); }
             int idx = ingat == null ? 0 : cmbMesin.Items.IndexOf(ingat);
             cmbMesin.SelectedIndex = idx < 0 ? 0 : idx;
+        }
+
+        static string NamaVerifikasi(string kode)
+        {
+            if (kode == "1") { return "Sidik jari"; }
+            if (kode == "15") { return "Wajah"; }
+            return kode;
         }
 
         static string Teks(long? v)
@@ -402,7 +412,7 @@ namespace HrisDeviceTool
                 string nama = "", dept = "";
                 if (orang.TryGetValue(t.Id, out k)) { nama = k.Nama; dept = k.Departemen; }
                 DataGridViewRow r = new DataGridViewRow();
-                r.CreateCells(gRincian, t.Id, nama, dept, t.Waktu, t.Mesin, t.Verifikasi, t.Status, t.WorkCode);
+                r.CreateCells(gRincian, t.Id, nama, dept, t.Waktu, t.Mesin, NamaVerifikasi(Convert.ToString(t.Verifikasi)), t.Status, t.WorkCode);
                 baris.Add(r);
             }
             gRincian.Rows.AddRange(baris.ToArray());
