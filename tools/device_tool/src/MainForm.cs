@@ -412,26 +412,30 @@ namespace HrisDeviceTool
             kiri.Width = 428;
             kiri.AutoScroll = true;
             kiri.Controls.Add(Lbl("Daftar mesin", 8, 8));
-            lvMesin = MakeList(ColM, new int[] { 30, 110, 92, 44, 44, 85 });
+            lvMesin = MakeList(ColM, new int[] { 40, 140, 110, 0, 0, 118 });
             lvMesin.Location = new Point(8, 28);
             lvMesin.Size = new Size(412, 320);
             lvMesin.ListViewItemSorter = sM;
             lvMesin.ColumnClick += delegate (object o, ColumnClickEventArgs e) { SortClick(lvMesin, sM, ColM, e.Column); };
             kiri.Controls.Add(lvMesin);
-            kiri.Controls.Add(Btn("Add", 8, 356, 132, delegate { if (!Peran.Boleh("OnTambah")) return; AuditLog.Kat = "mesin"; OnTambah(); }));
-            kiri.Controls.Add(Btn("Edit", 148, 356, 132, delegate { if (!Peran.Boleh("OnUbah")) return; AuditLog.Kat = "mesin"; OnUbah(); }));
-            kiri.Controls.Add(Btn("Delete", 288, 356, 132, delegate { if (!Peran.Boleh("OnHapus")) return; AuditLog.Kat = "mesin"; OnHapus(); }));
-            kiri.Controls.Add(Btn("Naik", 8, 390, 132, delegate { if (!Peran.Boleh("OnGeser")) return; AuditLog.Kat = "mesin"; OnGeser(-1); }));
-            kiri.Controls.Add(Btn("Turun", 148, 390, 132, delegate { if (!Peran.Boleh("OnGeser")) return; AuditLog.Kat = "mesin"; OnGeser(1); }));
-            kiri.Controls.Add(Btn("A-Z", 288, 390, 132, delegate { if (!Peran.Boleh("OnUrutAz")) return; AuditLog.Kat = "mesin"; OnUrutAz(); }));
-            kiri.Controls.Add(Lbl("Hapus = hanya dari daftar aplikasi. Naik/Turun/A-Z = urutan tersimpan.", 8, 424));
+            kiri.Controls.Add(Btn("Add", 8, 356, 100, delegate { if (!Peran.Boleh("OnTambah")) return; AuditLog.Kat = "mesin"; OnTambah(); }));
+            kiri.Controls.Add(Btn("Edit", 114, 356, 100, delegate { if (!Peran.Boleh("OnUbah")) return; AuditLog.Kat = "mesin"; OnUbah(); }));
+            kiri.Controls.Add(Btn("Cek semua", 220, 356, 100, delegate { if (!Peran.Boleh("OnCekSemua")) return; AuditLog.Kat = "mesin"; OnCekSemua(); }));
+            Button lainnyaMesin = Lainnya.Tombol(
+                "Delete", (EventHandler)delegate { if (!Peran.Boleh("OnHapus")) return; AuditLog.Kat = "mesin"; OnHapus(); },
+                "Naik", (EventHandler)delegate { if (!Peran.Boleh("OnGeser")) return; AuditLog.Kat = "mesin"; OnGeser(-1); },
+                "Turun", (EventHandler)delegate { if (!Peran.Boleh("OnGeser")) return; AuditLog.Kat = "mesin"; OnGeser(1); },
+                "A-Z", (EventHandler)delegate { if (!Peran.Boleh("OnUrutAz")) return; AuditLog.Kat = "mesin"; OnUrutAz(); });
+            lainnyaMesin.Location = new Point(326, 356);
+            lainnyaMesin.Size = new Size(90, 28);
+            kiri.Controls.Add(lainnyaMesin);
+            kiri.Controls.Add(Lbl("Delete hanya menghapus dari daftar aplikasi, bukan dari mesin.", 8, 394));
 
             TabControl sub = new TabControl();
             sub.Dock = DockStyle.Fill;
             tpSemua = BuildTabSemua();
-            tpSemua.Controls.Add(Btn("Cek semua", 315, 12, 110, delegate { if (!Peran.Boleh("OnCekSemua")) return; AuditLog.Kat = "mesin"; OnCekSemua(); }));
-            tpSemua.Controls.Add(Btn("Bandingkan 2 mesin", 435, 12, 160, delegate { if (!Peran.Boleh("OnBanding")) return; AuditLog.Kat = "bandingkan"; OnBanding(); }));
-            tpSemua.Controls.Add(Btn("Push user", 435, 46, 160, delegate { if (!Peran.Boleh("OnKirimHris")) return; AuditLog.Kat = "semua-mesin"; OnKirimUser(); }));
+            tpSemua.Controls.Add(Btn("Bandingkan 2 mesin", 195, 12, 160, delegate { if (!Peran.Boleh("OnBanding")) return; AuditLog.Kat = "bandingkan"; OnBanding(); }));
+            tpSemua.Controls.Add(Btn("Push user", 365, 12, 130, delegate { if (!Peran.Boleh("OnKirimHris")) return; AuditLog.Kat = "semua-mesin"; OnKirimUser(); }));
             sub.TabPages.Add(tpSemua);
             sub.TabPages.Add(BuildTabInfo());
             sub.TabPages.Add(BuildTabUser());
@@ -657,7 +661,10 @@ namespace HrisDeviceTool
             TabPage p = new TabPage("Ringkasan semua");
             p.Size = new Size(722, 409);
             p.Controls.Add(Btn("Ringkas semua mesin", 15, 12, 170, delegate { if (!Peran.Boleh("OnRingkas")) return; AuditLog.Kat = "semua-mesin"; OnRingkas(); }));
-            p.Controls.Add(Btn("Export CSV", 195, 12, 110, delegate { if (!Peran.Boleh("OnEkspor")) return; AuditLog.Kat = "semua-mesin"; OnEkspor(); }));
+            Button lainnyaRingkas = Lainnya.Tombol("Export CSV", (EventHandler)delegate { if (!Peran.Boleh("OnEkspor")) return; AuditLog.Kat = "semua-mesin"; OnEkspor(); });
+            lainnyaRingkas.Location = new Point(505, 12);
+            lainnyaRingkas.Size = new Size(90, 28);
+            p.Controls.Add(lainnyaRingkas);
             p.Controls.Add(Lbl("Hanya membaca. Baris kuning = selisih jam lebih dari 60 detik.", 15, 54));
             lvSum = MakeList(ColS, new int[] { 110, 75, 80, 60, 90, 55, 60, 120, 150 });
             NomorList.Pasang(lvSum);
@@ -686,9 +693,12 @@ namespace HrisDeviceTool
             txtNama.Location = new Point(265, 17);
             txtNama.Width = 200;
             p.Controls.Add(txtNama);
-            p.Controls.Add(Btn("Cek user", 15, 52, 110, delegate { if (!Peran.Boleh("OnCekUser")) return; AuditLog.Kat = "user"; OnCekUser(); }));
-            p.Controls.Add(Btn("Tambah user uji (999...)", 135, 52, 170, delegate { if (!Peran.Boleh("OnTambahUserUji")) return; AuditLog.Kat = "user"; OnTambahUserUji(); }));
-            p.Controls.Add(Btn("List semua user", 315, 52, 130, delegate { if (!Peran.Boleh("OnDaftarUser")) return; AuditLog.Kat = "user"; OnDaftarUser(); }));
+            p.Controls.Add(Btn("Cek user", 155, 52, 110, delegate { if (!Peran.Boleh("OnCekUser")) return; AuditLog.Kat = "user"; OnCekUser(); }));
+            Button lainnyaUser = Lainnya.Tombol("Tambah user uji (999...)", (EventHandler)delegate { if (!Peran.Boleh("OnTambahUserUji")) return; AuditLog.Kat = "user"; OnTambahUserUji(); });
+            lainnyaUser.Location = new Point(275, 52);
+            lainnyaUser.Size = new Size(90, 28);
+            p.Controls.Add(lainnyaUser);
+            p.Controls.Add(Btn("List semua user", 15, 52, 130, delegate { if (!Peran.Boleh("OnDaftarUser")) return; AuditLog.Kat = "user"; OnDaftarUser(); }));
 
             p.Controls.Add(Lbl("Cari (nama atau ID)", 15, 96));
             txtCari = new TextBox();
