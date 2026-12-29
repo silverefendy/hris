@@ -67,6 +67,7 @@ namespace HrisDeviceTool
         Dictionary<string, List<JariKirim>> jariDikirim;
         int sisaJari = -1;
         bool mengisiDaftar;
+        Dictionary<string, List<int>> pilihanManual = new Dictionary<string, List<int>>();
         NumericUpDown nud = new NumericUpDown();
         Button btnHitung = new Button();
         Button btnKirim = new Button();
@@ -164,6 +165,11 @@ namespace HrisDeviceTool
             lblMuat.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             lv.ItemChecked += delegate { if (!mengisiDaftar) { HitungMuat(); } };
             Controls.Add(lm); Controls.Add(cmbMaks); Controls.Add(lu); Controls.Add(lblMuat);
+            Button btnPilih = new Button();
+            btnPilih.Text = "Pilih jari..."; btnPilih.SetBounds(224, 494, 150, 34);
+            btnPilih.Anchor = AnchorStyles.Bottom | AnchorStyles.Left; btnPilih.Enabled = izin;
+            btnPilih.Click += delegate { PilihJariOrang(); };
+            Controls.Add(btnPilih);
             Controls.Add(judul);
             Controls.Add(catatan);
             Controls.Add(chkJari);
@@ -279,6 +285,13 @@ namespace HrisDeviceTool
             if (bacaTerakhir == null) { return; }
             jariDikirim = JariPilihan.Batasi(bacaTerakhir.PerId, cmbMaks.SelectedIndex);
             amanTerakhir = new Dictionary<string, int>();
+            foreach (KeyValuePair<string, List<int>> pm in pilihanManual)
+            {
+                List<JariKirim> semua;
+                if (!bacaTerakhir.PerId.TryGetValue(pm.Key, out semua)) { continue; }
+                List<JariKirim> pilih = semua.FindAll(delegate (JariKirim j) { return pm.Value.Contains(j.Jari); });
+                if (pilih.Count > 0) { jariDikirim[pm.Key] = pilih; }
+            }
             foreach (KeyValuePair<string, List<JariKirim>> kv in jariDikirim) { amanTerakhir[kv.Key] = kv.Value.Count; }
         }
 
@@ -288,6 +301,7 @@ namespace HrisDeviceTool
             if (!chkJari.Checked) { return "Tidak disertakan"; }
             if (jariDikirim == null || !jariDikirim.TryGetValue(id, out l)) { return tanda; }
             string t = l.Count + " dari " + bacaTerakhir.PerId[id].Count + ": " + JariPilihan.Sebut(l);
+            if (pilihanManual.ContainsKey(id)) { t += " (pilihan sendiri)"; }
             return tanda == KirimMesinPilih.TandaKonflik ? tanda + ", " + t : t;
         }
 
@@ -313,6 +327,26 @@ namespace HrisDeviceTool
             else if (n > sisaJari) { lblMuat.ForeColor = Color.Firebrick; teks += "TIDAK MUAT, sisa di mesin " + sisaJari + "."; }
             else { lblMuat.ForeColor = Color.DarkGreen; teks += "Muat, sisa di mesin " + sisaJari + "."; }
             lblMuat.Text = teks;
+        }
+
+        void PilihJariOrang()
+        {
+            if (bacaTerakhir == null || jariDikirim == null || !chkJari.Checked) { Info("Klik 1. Cek mesin dulu, dengan Sertakan sidik jari dicentang.", false); return; }
+            ListViewItem it = lv.SelectedItems.Count > 0 ? lv.SelectedItems[0] : (lv.Items.Count == 1 ? lv.Items[0] : null);
+            if (it == null) { Info("Klik satu nama di daftar dulu.", false); return; }
+            BarisKirim b = (BarisKirim)it.Tag;
+            List<JariKirim> ada, kini;
+            if (!bacaTerakhir.PerId.TryGetValue(b.Id, out ada)) { Info("Orang ini belum punya jari di database.", false); return; }
+            jariDikirim.TryGetValue(b.Id, out kini);
+            using (JariKirimDialog d = new JariKirimDialog(b.Id + "  " + b.Nama, ada, kini))
+            {
+                DialogResult r = d.ShowDialog(this);
+                if (r == DialogResult.Cancel) { return; }
+                if (r == DialogResult.OK) { pilihanManual[b.Id] = d.Dipilih; } else { pilihanManual.Remove(b.Id); }
+            }
+            TerapkanBatas();
+            it.SubItems[2].Text = TeksJari(b.Id, b.Tanda);
+            HitungMuat();
         }
 
         void Kirim()
@@ -354,7 +388,7 @@ namespace HrisDeviceTool
             sb.AppendLine();
             if (chkJari.Checked && (tanpa > 0 || konf > 0)) { sb.AppendLine("PERHATIAN: user tanpa jari lengkap tidak bisa ditambah jari belakangan, karena user yang sudah ada tidak ditimpa."); sb.AppendLine(); }
             if (chkJari.Checked) { sb.AppendLine("Jari per orang: " + cmbMaks.SelectedItem + ". Total " + JumlahJariDicentang() + " jari."); }
-            if (chkJari.Checked && cmbMaks.SelectedIndex > 0) { sb.AppendLine("PERHATIAN: jari yang tidak ikut tidak bisa ditambahkan belakangan."); }
+            if (chkJari.Checked && (cmbMaks.SelectedIndex > 0 || pilihanManual.Count > 0)) { sb.AppendLine("PERHATIAN: jari yang tidak ikut tidak bisa ditambahkan belakangan."); }
             if (chkJari.Checked && sisaJari < 0) { sb.AppendLine("PERHATIAN: sisa kapasitas mesin tidak terbaca."); }
             sb.AppendLine("Contoh:");
             for (int i = 0; i < v.Terpilih.Count && i < 5; i++) { sb.AppendLine("  " + v.Terpilih[i].Id + "  " + v.Terpilih[i].Nama); }
