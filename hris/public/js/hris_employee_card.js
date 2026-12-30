@@ -399,6 +399,9 @@
             tabs.push({ id: "payroll", label: "Payroll dan BPJS", html: panel_html(frm, seksi_payroll(d)) });
         }
         tabs.push({ id: "status", label: "Status dan Sinkron", html: panel_html(frm, seksi_status(d)) });
+        if (window.hris && hris.dokumen && hris.dokumen.boleh()) {
+            tabs.push({ id: "dokumen", label: "Dokumen", html: '<div class="hk-sec hk-dok"></div>' });
+        }
         tabs.push({
             id: "riwayat",
             label: "Riwayat",
@@ -634,6 +637,9 @@
             if (id === "riwayat") {
                 isi_penuh(frm, $kartu);
             }
+            if (id === "dokumen") {
+                hris.dokumen.isi(frm, $kartu.find(".hk-dok"));
+            }
         });
         $kartu.on("click", ".hk-edit", () => tampil(frm, "form"));
         $kartu.on("click", ".hk-ganti", () => ganti_foto(frm));
@@ -645,6 +651,9 @@
         });
         $kartu.on("click", ".hk-lihat", () => $kartu.find('.hk-tab[data-tab="riwayat"]').trigger("click"));
         isi_ringkas(frm, $kartu);
+        if (tab_aktif.id === "dokumen" && window.hris && hris.dokumen) {
+            hris.dokumen.isi(frm, $kartu.find(".hk-dok"));
+        }
         $kartu.on("click", ".hk-pen", function () {
             edit_seksi(frm, $kartu, $(this).closest(".hk-sec"));
         });
