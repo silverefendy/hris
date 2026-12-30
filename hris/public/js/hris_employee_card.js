@@ -357,6 +357,7 @@
             ? `<img class="hk-foto" src="${esc(d.image)}" alt="">`
             : `<div class="hk-foto hk-inisial">${esc(inisial)}</div>`;
         const ganti = boleh_field(frm, "image") ? '<button type="button" class="hk-ganti">Ganti foto</button>' : "";
+        const cek = window.hris && hris.cek ? hris.cek.html(frm) : { foto: "", centang: "" };
         const lencana =
             (ada(d.status) ? badge(d.status, d.status === "Resign" ? "err" : "ok") : "") +
             (ada(d.data_status) ? badge(d.data_status, d.data_status === "Lengkap" ? "ok" : "warn") : "");
@@ -382,9 +383,9 @@
             ).join("") +
             "</div></div>";
         return (
-            `<div class="hk-head"><div class="hk-fotobox">${foto}${ganti}</div>` +
+            `<div class="hk-head"><div class="hk-fotobox">${foto}${ganti}${cek.foto}</div>` +
             `<div class="hk-id"><h3 class="hk-nama">${esc(nama)}</h3>` +
-            `<div class="hk-badges">${lencana}</div><div class="hk-metas hk-ids">${ids}</div><div class="hk-metas">${meta}</div></div>${form}${tema_ui}</div>`
+            `<div class="hk-badges">${lencana}</div><div class="hk-metas hk-ids">${ids}</div><div class="hk-metas">${meta}</div>${cek.centang}</div>${form}${tema_ui}</div>`
         );
     }
 
@@ -399,6 +400,9 @@
             tabs.push({ id: "payroll", label: "Payroll dan BPJS", html: panel_html(frm, seksi_payroll(d)) });
         }
         tabs.push({ id: "status", label: "Status dan Sinkron", html: panel_html(frm, seksi_status(d)) });
+        if (window.hris && hris.dokumen && hris.dokumen.boleh()) {
+            tabs.push({ id: "dokumen", label: "Dokumen", html: '<div class="hk-sec hk-dok"></div>' });
+        }
         tabs.push({
             id: "riwayat",
             label: "Riwayat",
@@ -634,9 +638,15 @@
             if (id === "riwayat") {
                 isi_penuh(frm, $kartu);
             }
+            if (id === "dokumen") {
+                hris.dokumen.isi(frm, $kartu.find(".hk-dok"));
+            }
         });
         $kartu.on("click", ".hk-edit", () => tampil(frm, "form"));
         $kartu.on("click", ".hk-ganti", () => ganti_foto(frm));
+        if (window.hris && hris.cek) {
+            hris.cek.pasang(frm, $kartu);
+        }
         $kartu.on("click", ".hk-tema-item", function () {
             ganti_tema(frm, $(this).attr("data-tema"));
             $kartu.find(".hk-tema-item").removeClass("aktif");
@@ -645,6 +655,9 @@
         });
         $kartu.on("click", ".hk-lihat", () => $kartu.find('.hk-tab[data-tab="riwayat"]').trigger("click"));
         isi_ringkas(frm, $kartu);
+        if (tab_aktif.id === "dokumen" && window.hris && hris.dokumen) {
+            hris.dokumen.isi(frm, $kartu.find(".hk-dok"));
+        }
         $kartu.on("click", ".hk-pen", function () {
             edit_seksi(frm, $kartu, $(this).closest(".hk-sec"));
         });

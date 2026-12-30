@@ -1,0 +1,112 @@
+{
+ "doctype": "DocType",
+ "name": "HRIS Employee Folder",
+ "module": "HRIS Employee Data",
+ "creation": "2026-12-30 14:00:00.000000",
+ "modified": "2026-12-30 09:30:20.019917",
+ "engine": "InnoDB",
+ "autoname": "FLD-.YY.MM.-.#####",
+ "title_field": "employee_name",
+ "search_fields": "employee_name,folder_path",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "track_changes": 1,
+ "fields": [
+  {
+   "fieldname": "tab_details",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "employee",
+   "fieldtype": "Link",
+   "label": "Karyawan",
+   "options": "HRIS Employee",
+   "reqd": 1,
+   "search_index": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "label": "Nama",
+   "fetch_from": "employee.employee_name",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "folder_path",
+   "fieldtype": "Data",
+   "label": "Lokasi Folder",
+   "length": 500,
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Sudah Dicek\nOtomatis",
+   "default": "Sudah Dicek",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "fingerprint",
+   "fieldtype": "Data",
+   "label": "Sidik Isi Folder",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "tab_audit",
+   "fieldtype": "Tab Break",
+   "label": "Audit Trail HRIS",
+   "depends_on": "eval:!doc.__islocal"
+  },
+  {
+   "fieldname": "audit_trail_html",
+   "fieldtype": "HTML",
+   "label": "Audit Trail"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1
+  },
+  {
+   "role": "HRIS HR Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1
+  },
+  {
+   "role": "HRIS Employee Admin",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1
+  }
+ ],
+ "field_order": [
+  "tab_details",
+  "employee",
+  "employee_name",
+  "folder_path",
+  "status",
+  "fingerprint",
+  "tab_audit",
+  "audit_trail_html"
+ ]
+}
