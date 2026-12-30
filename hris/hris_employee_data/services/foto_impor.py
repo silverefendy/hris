@@ -7,6 +7,7 @@
 """
 
 import csv
+import hashlib
 import io
 import json
 import os
@@ -16,6 +17,7 @@ import frappe
 from PIL import Image, ImageOps
 
 from hris.hris_employee_data.services import dokumen_folder as df
+from hris.hris_employee_data.services.cek_data import reset
 from hris.hris_employee_data.services.dokumen_folder_impor import _cetak, _wajib_konfirmasi
 
 DOCTYPE = "HRIS Employee"
@@ -36,23 +38,40 @@ def kunci(nama):
 	return df.rapikan(nama).replace(" ", "")
 
 
+def semua_foto(folder):
+	"""Semua berkas gambar di folder PHOTO termasuk subfolder."""
+	for induk, anak, berkas in os.walk(folder):
+		anak[:] = [a for a in anak if not a.startswith(".")]
+		for b in berkas:
+			jalur = os.path.join(induk, b)
+			if b.lower().endswith(GAMBAR) and not b.startswith((".", "~$")) and not os.path.islink(jalur):
+				yield jalur
+
+
+def unik(berkas):
+	"""Buang salinan yang isinya sama persis."""
+	if len(berkas) < 2:
+		return berkas
+	hasil = {}
+	for jalur in sorted(berkas):
+		with open(jalur, "rb") as f:
+			hasil.setdefault(hashlib.sha1(f.read()).hexdigest(), jalur)
+	return list(hasil.values())
+
+
 def _rencana():
 	folder = folder_foto()
 	per_nama, hitung = {}, Counter()
-	with os.scandir(folder) as isi:
-		for e in isi:
-			batang, ext = os.path.splitext(e.name)
-			if e.is_file(follow_symlinks=False) and ext.lower() in GAMBAR:
-				per_nama.setdefault(kunci(batang), []).append(e.path)
-			elif e.is_dir(follow_symlinks=False):
-				hitung["info: subfolder (tidak dibaca)"] += 1
+	for jalur in semua_foto(folder):
+		batang = os.path.splitext(os.path.basename(jalur))[0]
+		per_nama.setdefault(kunci(batang), []).append(jalur)
 	karyawan = frappe.get_all(DOCTYPE, fields=["name", "employee_name", "status", "image"])
 	jumlah = Counter(kunci(k.employee_name) for k in karyawan)
 	daftar, rincian = [], []
 	for k in karyawan:
 		if k.status != "Aktif":
 			continue
-		berkas = per_nama.get(kunci(k.employee_name), [])
+		berkas = unik(per_nama.get(kunci(k.employee_name), []))
 		if k.image:
 			alasan = "sudah punya foto"
 		elif not berkas:
@@ -82,10 +101,10 @@ def cek():
 	print("Rincian:", os.path.abspath(tujuan))
 
 
-def kecilkan(jalur):
+def kecilkan(jalur, sisi=SISI_MAKS):
 	with Image.open(jalur) as asli:
 		gambar = ImageOps.exif_transpose(asli).convert("RGB")
-	gambar.thumbnail((SISI_MAKS, SISI_MAKS))
+	gambar.thumbnail((sisi, sisi))
 	hasil = io.BytesIO()
 	gambar.save(hasil, "JPEG", quality=85, optimize=True)
 	return hasil.getvalue()
@@ -103,7 +122,7 @@ def _catat(employee, lama, baru, alasan):
 	).insert(ignore_permissions=True)
 
 
-def pasang(employee, jalur):
+def pasang(employee, jalur, lama="", alasan="Impor foto dari file server"):
 	berkas = frappe.get_doc(
 		{
 			"doctype": "File",
@@ -116,7 +135,8 @@ def pasang(employee, jalur):
 		}
 	).insert(ignore_permissions=True)
 	frappe.db.set_value(DOCTYPE, employee, "image", berkas.file_url)
-	_catat(employee, "", berkas.file_url, "Impor foto dari file server")
+	_catat(employee, lama, berkas.file_url, alasan)
+	reset(employee, "foto_dicek", "Foto diganti")
 	return berkas
 
 
@@ -151,6 +171,7 @@ def batalkan(konfirmasi=None):
 		if frappe.db.get_value(DOCTYPE, f.attached_to_name, "image") != f.file_url:
 			continue
 		frappe.db.set_value(DOCTYPE, f.attached_to_name, "image", None)
+		reset(f.attached_to_name, "foto_dicek", "Impor foto dibatalkan")
 		_catat(f.attached_to_name, f.file_url, "", "Impor foto dibatalkan")
 		frappe.delete_doc("File", f.name, ignore_permissions=True)
 		jumlah += 1

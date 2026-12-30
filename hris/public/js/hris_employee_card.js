@@ -357,6 +357,7 @@
             ? `<img class="hk-foto" src="${esc(d.image)}" alt="">`
             : `<div class="hk-foto hk-inisial">${esc(inisial)}</div>`;
         const ganti = boleh_field(frm, "image") ? '<button type="button" class="hk-ganti">Ganti foto</button>' : "";
+        const cek = window.hris && hris.cek ? hris.cek.html(frm) : { foto: "", centang: "" };
         const lencana =
             (ada(d.status) ? badge(d.status, d.status === "Resign" ? "err" : "ok") : "") +
             (ada(d.data_status) ? badge(d.data_status, d.data_status === "Lengkap" ? "ok" : "warn") : "");
@@ -382,9 +383,9 @@
             ).join("") +
             "</div></div>";
         return (
-            `<div class="hk-head"><div class="hk-fotobox">${foto}${ganti}</div>` +
+            `<div class="hk-head"><div class="hk-fotobox">${foto}${ganti}${cek.foto}</div>` +
             `<div class="hk-id"><h3 class="hk-nama">${esc(nama)}</h3>` +
-            `<div class="hk-badges">${lencana}</div><div class="hk-metas hk-ids">${ids}</div><div class="hk-metas">${meta}</div></div>${form}${tema_ui}</div>`
+            `<div class="hk-badges">${lencana}</div><div class="hk-metas hk-ids">${ids}</div><div class="hk-metas">${meta}</div>${cek.centang}</div>${form}${tema_ui}</div>`
         );
     }
 
@@ -643,6 +644,9 @@
         });
         $kartu.on("click", ".hk-edit", () => tampil(frm, "form"));
         $kartu.on("click", ".hk-ganti", () => ganti_foto(frm));
+        if (window.hris && hris.cek) {
+            hris.cek.pasang(frm, $kartu);
+        }
         $kartu.on("click", ".hk-tema-item", function () {
             ganti_tema(frm, $(this).attr("data-tema"));
             $kartu.find(".hk-tema-item").removeClass("aktif");

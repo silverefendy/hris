@@ -10,6 +10,8 @@ FIELD_SENSITIF = ("ktp_number", "npwp", "bpjs_tk_no", "bpjs_kes_no", "bank_accou
 
 class HRISEmployee(Document):
     def validate(self):
+        if not self.is_new() and self.has_value_changed("image"):
+            self.foto_dicek = 0
         self._cek_pph21()
         self._normalisasi()
         self._cek_ktp()

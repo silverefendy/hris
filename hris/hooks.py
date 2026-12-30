@@ -290,6 +290,7 @@ app_include_js = [
     "/assets/hris/js/hris_sync_status.js",
     "/assets/hris/js/hris_device_actions.js",
     "/assets/hris/js/hris_dokumen.js",
+    "/assets/hris/js/hris_cek_data.js",
     "/assets/hris/js/hris_employee_card.js",
 ]
 
