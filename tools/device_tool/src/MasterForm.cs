@@ -51,6 +51,7 @@ namespace HrisDeviceTool
             aksi.Controls.Add(Gaya.Tombol("Konfirmasi terpilih...", 170, delegate { KonfirmasiTerpilih(); }));
             aksi.Controls.Add(Gaya.Tombol("Selesaikan konflik...", 160, delegate { Selesaikan(); }));
             aksi.Controls.Add(Gaya.Tombol("Pilih jari berbeda...", 160, delegate { if (Peran.Boleh("OnPilihJari")) { using (PilihJariForm f = new PilihJariForm()) { f.ShowDialog(this); } } }));
+            aksi.Controls.Add(Gaya.Tombol("Salin jari...", 110, delegate { if (Peran.Boleh("OnPilihJari")) { using (SalinJariForm f = new SalinJariForm()) { f.ShowDialog(this); } } }));
             aksi.Controls.Add(Gaya.Tombol("Nonaktifkan", 100, delegate { Nonaktifkan(); }));
             aksi.Controls.Add(Gaya.Tombol("Aktifkan", 80, delegate { Aktifkan(); }));
             aksi.Controls.Add(Gaya.Tombol("Refresh", 100, delegate { Muat(); }));
