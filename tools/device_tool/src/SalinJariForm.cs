@@ -17,7 +17,7 @@ namespace HrisDeviceTool
         TextBox txtDari = new TextBox(), txtKe = new TextBox();
         Label lblDari = new Label(), lblKe = new Label();
         CheckBox[] cek = new CheckBox[10];
-        Button btnSalin = new Button();
+        Button btnSalin = new Button(), btnHapus = new Button();
         string namaDari, namaKe;
 
         public SalinJariForm()
@@ -27,13 +27,13 @@ namespace HrisDeviceTool
             MaximizeBox = false; MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
             ClientSize = new Size(520, 390);
-            Tulisan("1. Dari ID (lama)", 14, 16, 130);
-            Tulisan("2. Ke ID (baru)", 14, 50, 130);
+            Tulisan("1. ID asal", 14, 16, 130);
+            Tulisan("2. Salin ke ID", 14, 50, 130);
             txtDari.SetBounds(150, 14, 90, 24); txtKe.SetBounds(150, 48, 90, 24);
             lblDari.SetBounds(250, 16, 260, 22); lblKe.SetBounds(250, 50, 260, 22);
             lblDari.UseMnemonic = false; lblKe.UseMnemonic = false;
             Controls.AddRange(new Control[] { txtDari, txtKe, lblDari, lblKe });
-            Tulisan("3. Centang jari yang mau disalin", 14, 90, 300);
+            Tulisan("3. Centang jari. Mau hapus saja? Nomor 2 boleh kosong.", 14, 90, 480);
             Tulisan("Tangan kiri", 14, 118, 200);
             Tulisan("Tangan kanan", 270, 118, 200);
             for (int i = 0; i < 10; i++)
@@ -49,7 +49,7 @@ namespace HrisDeviceTool
             tutup.Text = "Tutup"; tutup.SetBounds(406, 340, 100, 34);
             tutup.DialogResult = DialogResult.Cancel;
             CancelButton = tutup;
-            Controls.Add(btnSalin); Controls.Add(tutup);
+            btnHapus.Text = "Hapus jari dari ID asal"; btnHapus.SetBounds(190, 340, 200, 34); btnHapus.Click += delegate { HapusDicentang(); }; Controls.Add(btnHapus); Controls.Add(btnSalin); Controls.Add(tutup);
             txtDari.TextChanged += delegate { Muat(); };
             txtKe.TextChanged += delegate { Muat(); };
             Shown += delegate { Muat(); };
@@ -102,7 +102,7 @@ namespace HrisDeviceTool
                         bool ada = a.ContainsKey(f) && namaKe != null && dari != ke;
                         bool sama = ada && b.ContainsKey(f) && b[f] == a[f];
                         cek[f].Checked = false;
-                        cek[f].Enabled = ada && !sama;
+                        cek[f].Enabled = a.ContainsKey(f);
                         cek[f].Text = Nama[f] + (!a.ContainsKey(f) ? " (tidak ada)" : sama ? " (sudah sama)" : ada && b.ContainsKey(f) ? " (akan mengganti)" : "");
                     }
                 }
@@ -115,7 +115,57 @@ namespace HrisDeviceTool
         {
             bool ada = false;
             foreach (CheckBox c in cek) { if (c != null && c.Checked) { ada = true; } }
-            btnSalin.Enabled = ada;
+            btnSalin.Enabled = ada && namaKe != null && txtDari.Text.Trim() != txtKe.Text.Trim(); btnHapus.Enabled = ada;
+        }
+
+        void HapusDicentang()
+        {
+            string id = txtDari.Text.Trim();
+            List<int> pilih = new List<int>();
+            string daftar = "";
+            for (int f = 0; f < 10; f++)
+            {
+                if (cek[f].Checked) { pilih.Add(f); daftar += "\r\n- " + Nama[f] + (f < 5 ? " kiri" : " kanan"); }
+            }
+            if (MessageBox.Show(this, "Hapus jari berikut dari " + id + " " + namaDari + " di database?" + daftar + "\r\n\r\nMesin tidak berubah.", Text,
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) { return; }
+            Hapus(id, pilih);
+        }
+
+        void Hapus(string id, List<int> pilih)
+        {
+            try
+            {
+                string berkas = HdtDatabase.BerkasDefault();
+                using (SQLiteConnection c = HdtDatabase.Buka(berkas))
+                {
+                    if (Brankas.Buka(c) == null) { return; }
+                    HdtDatabase.Cadangkan(c, Path.Combine(Path.GetDirectoryName(berkas), "hdt_sebelum_hapus_jari_" + DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + ".sqlite"));
+                    using (SQLiteTransaction t = c.BeginTransaction())
+                    {
+                        foreach (int f in pilih)
+                        {
+                            using (SQLiteCommand cmd = new SQLiteCommand(
+                                "DELETE FROM template_master WHERE id_mesin = @i AND jari = @j; " +
+                                "INSERT INTO master_log (waktu, pengguna, peran, id_mesin, kolom, nilai_lama, nilai_baru, catatan) VALUES (@w, @u, @r, @i, 'template_master', @l, '', 'hapus jari')", c, t))
+                            {
+                                cmd.Parameters.AddWithValue("@i", id); cmd.Parameters.AddWithValue("@j", f);
+                                cmd.Parameters.AddWithValue("@w", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
+                                cmd.Parameters.AddWithValue("@u", Environment.UserName + "@" + Environment.MachineName);
+                                cmd.Parameters.AddWithValue("@r", Peran.NamaAktif);
+                                cmd.Parameters.AddWithValue("@l", "jari " + f);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+                        t.Commit();
+                    }
+                }
+                AuditLog.Kat = "sidik-jari";
+                AuditLog.Tulis(Text, "hapus " + pilih.Count + " jari ID " + id);
+                MessageBox.Show(this, pilih.Count + " jari dihapus dari " + id + " di database.", Text);
+            }
+            catch (Exception ex) { MessageBox.Show(this, "Gagal menghapus: " + ex.Message, Text); }
+            Muat();
         }
 
         void Salin()
@@ -144,7 +194,7 @@ namespace HrisDeviceTool
                 }
                 AuditLog.Kat = "sidik-jari";
                 AuditLog.Tulis(Text, pilih.Count + " jari dari ID " + dari + " ke ID " + ke);
-                MessageBox.Show(this, "Selesai. Mesin belum berubah.\r\nKalau " + ke + " sudah ada di mesin, hapus dulu, lalu kirim ulang.", Text);
+                if (MessageBox.Show(this, "Selesai disalin. Mesin belum berubah.\r\n\r\nHapus juga dari ID asal " + dari + " (pindahkan)?", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes) { Hapus(dari, pilih); }
                 Muat();
             }
             catch (Exception ex) { MessageBox.Show(this, "Gagal, tidak ada yang disalin: " + ex.Message, Text); }
