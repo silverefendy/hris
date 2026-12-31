@@ -77,6 +77,12 @@ namespace HrisDeviceTool
                 if (daftar.Visible) { daftar.BringToFront(); }
             }
 
+            public void Isi(string id)
+            {
+                teks.Text = id;
+                daftar.Visible = false;
+            }
+
             void Ambil(MethodInvoker berubah)
             {
                 Orang o = daftar.SelectedItem as Orang;
@@ -130,6 +136,11 @@ namespace HrisDeviceTool
             tutup.DialogResult = DialogResult.Cancel;
             CancelButton = tutup;
             Shown += delegate { Muat(); };
+        }
+
+        public SalinJariForm(string idAwal) : this()
+        {
+            if (idAwal.Length > 0) { asal.Isi(idAwal); }
         }
 
         void Tulisan(string teks, int x, int y, int w)

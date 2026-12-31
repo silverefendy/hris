@@ -43,19 +43,32 @@ namespace HrisDeviceTool
             txtCari.Location = new Point(34, 6);
             txtCari.Width = 240;
             txtCari.TextChanged += delegate { Isi(); };
-            FlowLayoutPanel aksi = new FlowLayoutPanel();
-            aksi.Dock = DockStyle.Top;
-            aksi.AutoSize = true;
-            aksi.Controls.Add(Gaya.Tombol("Karyawan baru...", 140, delegate { KaryawanBaru(); }));
-            aksi.Controls.Add(Gaya.Tombol("Ubah nama...", 110, delegate { UbahNama(); }));
-            aksi.Controls.Add(Gaya.Tombol("Konfirmasi terpilih...", 170, delegate { KonfirmasiTerpilih(); }));
-            aksi.Controls.Add(Gaya.Tombol("Selesaikan konflik...", 160, delegate { Selesaikan(); }));
-            aksi.Controls.Add(Gaya.Tombol("Pilih jari berbeda...", 160, delegate { if (Peran.Boleh("OnPilihJari")) { using (PilihJariForm f = new PilihJariForm()) { f.ShowDialog(this); } } }));
-            aksi.Controls.Add(Gaya.Tombol("Salin jari...", 110, delegate { if (Peran.Boleh("OnPilihJari")) { using (SalinJariForm f = new SalinJariForm()) { f.ShowDialog(this); } } }));
-            aksi.Controls.Add(Gaya.Tombol("Nonaktifkan", 100, delegate { Nonaktifkan(); }));
-            aksi.Controls.Add(Gaya.Tombol("Aktifkan", 80, delegate { Aktifkan(); }));
-            aksi.Controls.Add(Gaya.Tombol("Refresh", 100, delegate { Muat(); }));
-            aksi.Controls.Add(Gaya.Tombol("Export CSV", 100, delegate { Ekspor(); }));
+            Button bBaru = Gaya.Tombol("Karyawan baru...", 140, delegate { KaryawanBaru(); });
+            bBaru.BackColor = Color.FromArgb(47, 117, 181);
+            bBaru.ForeColor = Color.White;
+            Button bSidik = Lainnya.Tombol(
+                "Pilih jari berbeda...", (EventHandler)delegate { if (Peran.Boleh("OnPilihJari")) { using (PilihJariForm f = new PilihJariForm()) { f.ShowDialog(this); } } },
+                "Kelola jari (salin, pindah, hapus)...", (EventHandler)delegate { KelolaJari(); });
+            Button bUbah = Lainnya.Tombol(
+                "Ubah nama...", (EventHandler)delegate { UbahNama(); },
+                "Konfirmasi terpilih...", (EventHandler)delegate { KonfirmasiTerpilih(); },
+                "Selesaikan konflik...", (EventHandler)delegate { Selesaikan(); },
+                "Nonaktifkan", (EventHandler)delegate { Nonaktifkan(); },
+                "Aktifkan", (EventHandler)delegate { Aktifkan(); });
+            Button bSegar = Gaya.Tombol("Refresh", 90, delegate { Muat(); });
+            Button bLain = Lainnya.Tombol("Export CSV", (EventHandler)delegate { Ekspor(); });
+            bSidik.Text = "Sidik jari \u25BE";
+            bUbah.Text = "Ubah data \u25BE";
+            Button[] tombol = { bBaru, bSidik, bUbah, bSegar, bLain };
+            int[] lebar = { 140, 120, 120, 90, 90 };
+            int x = 290;
+            for (int i = 0; i < tombol.Length; i++)
+            {
+                tombol[i].Location = new Point(x, 4);
+                tombol[i].Size = new Size(lebar[i], 28);
+                baris1.Controls.Add(tombol[i]);
+                x += lebar[i] + 8;
+            }
             baris1.Controls.Add(lc);
             baris1.Controls.Add(txtCari);
 
@@ -108,10 +121,24 @@ namespace HrisDeviceTool
             };
 
             grid.MultiSelect = true;
+            ContextMenuStrip klikKanan = new ContextMenuStrip();
+            klikKanan.Items.Add("Kelola jari...", null, delegate { KelolaJari(); });
+            klikKanan.Items.Add("Ubah nama...", null, delegate { UbahNama(); });
+            klikKanan.Items.Add("Selesaikan konflik...", null, delegate { Selesaikan(); });
+            klikKanan.Items.Add("Nonaktifkan", null, delegate { Nonaktifkan(); });
+            klikKanan.Items.Add("Aktifkan", null, delegate { Aktifkan(); });
+            grid.CellMouseDown += delegate (object o, DataGridViewCellMouseEventArgs e)
+            {
+                if (e.Button != MouseButtons.Right || e.RowIndex < 0 || e.ColumnIndex < 0) { return; }
+                grid.ClearSelection();
+                grid.CurrentCell = grid.Rows[e.RowIndex].Cells[e.ColumnIndex];
+                grid.CurrentCell.Selected = true;
+                klikKanan.Show(Cursor.Position);
+            };
             Controls.Add(grid);
             Controls.Add(lblInfo);
             Controls.Add(baris2);
-            Controls.Add(aksi);
+            
             Controls.Add(baris1);
 
             Shown += delegate { Muat(); };
@@ -187,7 +214,7 @@ namespace HrisDeviceTool
             grid.ClearSelection();
             lblInfo.Text = semua.Count == 0
                 ? "Belum ada master user."
-                : "Menampilkan " + grid.Rows.Count + " dari " + semua.Count + " ID.   Pilih satu baris, lalu pakai tombol di kanan atas untuk mengubah.";
+                : "Menampilkan " + grid.Rows.Count + " dari " + semua.Count + " ID.   Pilih satu baris, lalu klik kanan untuk mengubah.";
         }
 
         BarisMaster Terpilih()
@@ -198,6 +225,14 @@ namespace HrisDeviceTool
                 return null;
             }
             return (BarisMaster)grid.CurrentRow.Tag;
+        }
+
+        void KelolaJari()
+        {
+            if (!Peran.Boleh("OnPilihJari")) return;
+            string id = "";
+            if (grid.SelectedCells.Count > 0 && grid.CurrentRow != null && grid.CurrentRow.Tag != null) { id = ((BarisMaster)grid.CurrentRow.Tag).Id; }
+            using (SalinJariForm f = new SalinJariForm(id)) { f.ShowDialog(this); }
         }
 
         void PilihId(string id)
