@@ -24,6 +24,7 @@ namespace HrisDeviceTool
         List<RencanaMesin> data = new List<RencanaMesin>();
         List<string[]> belumMasuk = new List<string[]>();
         bool mengisi;
+        int mesinLama;
         bool pemisahDiatur; Dictionary<string, string> deptId = new Dictionary<string, string>();
 
         // Lebar kolom dipakai sebagai bobot: kolom otomatis mengisi lebar tabel, tanpa scroll mendatar.
@@ -195,6 +196,7 @@ namespace HrisDeviceTool
                         List<SnapRow> snap = BacaSnapshot(c);
                         data = PenempatanRencana.Hitung(h.PerId, nama, snap, mesin, DateTime.Now, h.PerIdHapus, h.Konflik); deptId = BacaDept(c);
                         belumMasuk = PenempatanDb.DaftarBelumMasuk(c, h);
+                        SaringMesinLama();
                     }
                 }
                 IsiMesin();
@@ -207,6 +209,19 @@ namespace HrisDeviceTool
             {
                 UseWaitCursor = false;
             }
+        }
+
+        // Mesin yang sudah tidak ada di Devices disembunyikan. Datanya di database tidak dihapus.
+        void SaringMesinLama()
+        {
+            mesinLama = 0;
+            if (HubunganMesin.Nama == null) { return; }
+            List<string> aktif = HubunganMesin.Nama();
+            if (aktif.Count == 0) { return; }
+            mesinLama = data.RemoveAll(delegate (RencanaMesin rm)
+            {
+                return !aktif.Exists(delegate (string n) { return string.Equals(n, rm.Mesin, StringComparison.OrdinalIgnoreCase); });
+            });
         }
 
         RencanaMesin MesinTerpilih()
@@ -721,7 +736,7 @@ namespace HrisDeviceTool
                 gDetail.Rows[i].DefaultCellStyle.BackColor = WarnaKat(b.Kategori);
                 tampil++;
             }
-            lblInfo.Text = "Menampilkan " + tampil + " dari " + rm.Baris.Count;
+            lblInfo.Text = "Menampilkan " + tampil + " dari " + rm.Baris.Count + (mesinLama > 0 ? "  (" + mesinLama + " mesin lama disembunyikan)" : "");
         }
 
         static string Csv(string s)

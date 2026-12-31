@@ -162,6 +162,7 @@ namespace HrisDeviceTool
                 return null;
             };
             HubunganMesin.Tutup = delegate (object hubZk) { Done(hubZk); };
+            HubunganMesin.Nama = delegate { return st.Data.Mesin.ConvertAll(delegate (MesinItem x) { return x.Nama; }); };
             if (st.Data.Mesin.Count == 0)
                 Log("Belum ada mesin. Buka menu Devices lalu klik Add untuk mendaftarkan mesin pertama.");
             if (st.SecretsLocked)

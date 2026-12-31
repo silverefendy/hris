@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace HrisDeviceTool
 {
@@ -8,5 +8,6 @@ namespace HrisDeviceTool
     {
         public static Func<string, object> Buka;
         public static Action<object> Tutup;
+        public static Func<System.Collections.Generic.List<string>> Nama;
     }
 }
