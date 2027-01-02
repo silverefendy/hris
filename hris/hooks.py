@@ -292,6 +292,7 @@ app_include_js = [
     "/assets/hris/js/hris_dokumen.js",
     "/assets/hris/js/hris_cek_data.js",
     "/assets/hris/js/hris_employee_card.js",
+    "/assets/hris/js/hris_list_id.js",
 ]
 
 app_include_css = ["/assets/hris/css/hris_employee_card.css"]
