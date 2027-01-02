@@ -11,7 +11,7 @@ from frappe.utils.nestedset import get_ancestors_of
 
 DEPT = "HRIS Department"
 RULE = "HRIS Department Rule"
-PARAMETER = ("overtime_multiplier",)
+PARAMETER = ("overtime_multiplier", "holiday_overtime_multiplier")
 
 
 def pilih_nilai(rantai, aturan, tanggal, parameter):

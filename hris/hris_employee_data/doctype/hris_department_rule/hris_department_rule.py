@@ -4,7 +4,7 @@ from frappe.model.document import Document
 from frappe.model.naming import getseries
 from frappe.utils import flt, nowdate
 
-PARAMETER = ("overtime_multiplier",)
+PARAMETER = ("overtime_multiplier", "holiday_overtime_multiplier")
 
 
 class HRISDepartmentRule(Document):
@@ -16,6 +16,8 @@ class HRISDepartmentRule(Document):
     def validate(self):
         if flt(self.overtime_multiplier) < 0:
             frappe.throw(_("Pengali Lembur tidak boleh negatif."))
+        if flt(self.holiday_overtime_multiplier) < 0:
+            frappe.throw(_("Pengali Lembur Hari Libur tidak boleh negatif."))
         self.validate_komponen()
         if not (any(flt(self.get(p)) > 0 for p in PARAMETER) or self.get("components")):
             frappe.throw(_("Isi minimal satu parameter atau satu komponen. Aturan kosong tidak berguna."))
