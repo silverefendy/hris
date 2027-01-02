@@ -323,9 +323,9 @@
             "fieldname": "ktp_number",
             "fieldtype": "Data",
             "label": "No KTP",
-            "unique": 1,
             "permlevel": 1,
-            "description": "16 digit angka. Tidak boleh sama dengan karyawan lain."
+            "description": "16 digit angka. Tidak boleh sama dengan karyawan lain.",
+            "search_index": 1
         },
         {
             "fieldname": "npwp",
@@ -567,6 +567,14 @@
             "label": "Catatan Kelengkapan Data"
         },
         {
+            "fieldname": "data_sebelumnya",
+            "fieldtype": "Link",
+            "label": "Data Sebelumnya",
+            "options": "HRIS Employee",
+            "no_copy": 1,
+            "description": "Data lama orang yang sama (masuk kembali). Terisi otomatis dari No KTP."
+        },
+        {
             "default": "0",
             "fieldname": "foto_dicek",
             "fieldtype": "Check",
@@ -758,6 +766,6 @@
             "write": 1
         }
     ],
-    "modified": "2026-12-30 22:21:44.078484",
+    "modified": "2027-01-02 09:48:08.441366",
     "allow_import": 1
 }

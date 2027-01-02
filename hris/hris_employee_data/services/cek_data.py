@@ -44,7 +44,7 @@ def tandai(employee, bagian, nilai=1):
 	if nilai and bagian == "foto_dicek" and not frappe.db.get_value(DOCTYPE, employee, "image"):
 		frappe.throw(_("Karyawan ini belum punya foto."))
 	if nilai and bagian == "dokumen_dicek":
-		folder = frappe.get_all(df.DOCTYPE, filters={"employee": employee}, pluck="name")
+		folder = frappe.get_all(df.DOCTYPE, filters={"employee": ["in", df.rantai(employee)]}, pluck="name")
 		if not folder:
 			frappe.throw(_("Belum ada folder dokumen yang disambungkan."))
 		for nama in folder:

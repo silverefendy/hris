@@ -72,7 +72,7 @@
         const otomatis = f.status === "Otomatis";
         let isi = tabel(f.folder, f.berkas, employee);
         if (f.hilang) {
-            const calon = f.pindahan
+            const calon = (f.lama ? [] : f.pindahan)
                 .map((p) => `<li>${esc(p)} <button type="button" class="btn btn-xs btn-default hd-pindah" data-folder="${esc(p)}">Pakai folder ini</button></li>`)
                 .join("");
             isi = '<p class="text-danger">Folder tidak ditemukan (mungkin diganti nama atau dipindah).</p>' + (calon ? `<ul>${calon}</ul>` : "");
@@ -81,8 +81,10 @@
             `<div class="hd-blok" data-name="${esc(f.name)}" style="margin-bottom:18px">` +
             `<div><b>${esc(f.folder)}</b> ` +
             `<span class="indicator-pill ${otomatis ? "orange" : "green"}">${otomatis ? "Otomatis, belum dicek" : "Sudah dicek"}</span> ` +
-            (otomatis ? '<button type="button" class="btn btn-xs btn-default hd-cek">Sudah Dicek</button> ' : "") +
-            `<button type="button" class="btn btn-xs btn-default hd-lepas">Lepas</button></div>${isi}</div>`
+            (f.lama ? `<span class="text-muted">dari data lama ${esc(f.lama)}</span>` : "") +
+            (otomatis && !f.lama ? '<button type="button" class="btn btn-xs btn-default hd-cek">Sudah Dicek</button> ' : "") +
+            (f.lama ? "" : '<button type="button" class="btn btn-xs btn-default hd-lepas">Lepas</button>') +
+            `</div>${isi}</div>`
         );
     }
 
@@ -178,7 +180,7 @@
                 .then(ulang);
         });
         const tombol = '<p><button type="button" class="btn btn-sm btn-primary hd-pilih">Pilih Folder</button></p>';
-        return panggil("data", { employee: employee })
+        return panggil("data", { employee: employee }, "POST")
             .then((rows) => {
                 if (frm.doc.name !== employee) {
                     return;

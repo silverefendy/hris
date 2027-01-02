@@ -12,6 +12,10 @@ class HRISEmployee(Document):
     def validate(self):
         if not self.is_new() and self.has_value_changed("image"):
             self.foto_dicek = 0
+        if self.get("data_sebelumnya") and self.data_sebelumnya == self.name:
+            frappe.throw(_("Data Sebelumnya tidak boleh menunjuk ke data ini sendiri."))
+        if not self.is_new() and self.has_value_changed("data_sebelumnya"):
+            self.dokumen_dicek = 0
         self._cek_pph21()
         self._normalisasi()
         self._cek_ktp()
@@ -49,13 +53,22 @@ class HRISEmployee(Document):
             return
         if not re.fullmatch(r"\d{16}", self.ktp_number):
             frappe.throw(_("No KTP harus 16 digit angka."))
-        ada = frappe.db.get_value(
+        lain = frappe.get_all(
             "HRIS Employee",
-            {"ktp_number": self.ktp_number, "name": ["!=", self.name or ""]},
-            "name",
+            filters={"ktp_number": self.ktp_number, "name": ["!=", self.name or ""]},
+            fields=["name", "status"],
+            order_by="creation desc",
         )
-        if ada:
-            frappe.throw(_("No KTP sudah dipakai oleh dokumen {0}.").format(ada))
+        # Site yang belum migrate tetap memakai aturan lama (kolom masih unik).
+        boleh_resign = self.meta.has_field("data_sebelumnya")
+        bentrok = [
+            k.name for k in lain
+            if not boleh_resign or (self.status != "Resign" and k.status != "Resign")
+        ]
+        if bentrok:
+            frappe.throw(_("No KTP sudah dipakai oleh dokumen {0}.").format(bentrok[0]))
+        if boleh_resign and self.is_new() and not self.data_sebelumnya:
+            self.data_sebelumnya = next((k.name for k in lain if k.status == "Resign"), None)
 
     def _cek_id_finger(self):
         nilai = (self.attendance_device_id or "").strip()

@@ -209,6 +209,18 @@ def usulan(nama, indeks, terpakai, milik_sendiri=(), cari=""):
 
 
 # ---------- API untuk form ----------
+def rantai(employee):
+	"""Data ini diikuti data-data sebelumnya (orang yang sama)."""
+	hasil = [employee]
+	if frappe.get_meta("HRIS Employee").has_field("data_sebelumnya"):
+		while True:
+			lama = frappe.db.get_value("HRIS Employee", hasil[-1], "data_sebelumnya")
+			if not lama or lama in hasil:
+				break
+			hasil.append(lama)
+	return hasil
+
+
 def _karyawan(employee):
 	nama = frappe.db.get_value("HRIS Employee", employee, "employee_name")
 	if nama is None:
@@ -225,13 +237,16 @@ def data(employee):
 	hasil = []
 	for f in frappe.get_all(
 		DOCTYPE,
-		filters={"employee": employee},
-		fields=["name", "folder_path", "status", "fingerprint"],
+		filters={"employee": ["in", rantai(employee)]},
+		fields=["name", "employee", "folder_path", "status", "fingerprint"],
 		order_by="folder_path asc",
 	):
-		baris = {"name": f.name, "folder": f.folder_path, "status": f.status, "hilang": False, "pindahan": [], "berkas": []}
+		baris = {"lama": f.employee if f.employee != employee else "", "name": f.name, "folder": f.folder_path, "status": f.status, "hilang": False, "pindahan": [], "berkas": []}
 		try:
 			baris["berkas"] = daftar_berkas(lokasi(f.folder_path))
+			baru = sidik(baris["berkas"])
+			if baru and baru != f.fingerprint:
+				frappe.db.set_value(DOCTYPE, f.name, "fingerprint", baru, update_modified=False)
 		except FileNotFoundError:
 			baris["hilang"] = True
 			terpakai = set(frappe.get_all(DOCTYPE, pluck="folder_path"))
@@ -251,7 +266,7 @@ def pilihan(employee, cari="", muat_ulang=0):
 		nama,
 		indeks_folder(),
 		terpakai={s.folder_path for s in sambungan},
-		milik_sendiri=[s.folder_path for s in sambungan if s.employee == employee],
+		milik_sendiri=[s.folder_path for s in sambungan if s.employee in rantai(employee)],
 		cari=cari,
 	)
 
